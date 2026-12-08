@@ -1898,6 +1898,11 @@ def linux_select_boot(host, mode, *, reboot=True, user="root", port=22, identity
 FOTA_REMOTE_DIR = "/root/vf320-updates"
 
 
+# Reboot in the background so the SSH session can return first. The "&" sits inside a subshell:
+# ssh_checked_command appends "; __vf320_rc=$?", and "&;" is a shell syntax error.
+LINUX_REBOOT_COMMAND = "sync; ( (sleep 1; reboot) >/dev/null 2>&1 </dev/null & )"
+
+
 def linux_stage_fota(host, package, *, reboot=True, user="root", port=22, identity=None,
                      ssh_bin="ssh", scp_bin="scp", timeout=600.0):
     """Flash an HCFOTA package (bootloader, eromfs or firmware) without HCRTOS.
@@ -1937,8 +1942,7 @@ def linux_stage_fota(host, package, *, reboot=True, user="root", port=22, identi
                                  (out + status + f"expected {expect}\n").encode())
     if reboot:
         try:
-            _ssh_retry(ssh_checked_command, host,
-                       "sync; (sleep 1; reboot) >/dev/null 2>&1 </dev/null &", timeout=60.0, **ssh)
+            _ssh_retry(ssh_checked_command, host, LINUX_REBOOT_COMMAND, timeout=60.0, **ssh)
         except RemoteCommandError:
             pass                        # the session may die with the reboot
         out += "vf320sh: rebooting; do not cut power until Linux is back\n"

@@ -238,6 +238,14 @@ class VfBootFotaTest(unittest.TestCase):
         self.assertIn('fota=FAILED package="8192 0badc0de result=-16"', self.vf_boot("fota-status").stdout)
 
 
+class RebootCommandTest(unittest.TestCase):
+    def test_wrapped_reboot_command_is_valid_shell(self):
+        # the background "&" must not be followed by the wrapper's "; __vf320_rc=$?"
+        wrapped = vf._checked_shell_command(vf.LINUX_REBOOT_COMMAND, "__M__")
+        result = subprocess.run(["sh", "-n", "-c", wrapped], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+
 class LinuxFotaTest(unittest.TestCase):
     def setUp(self):
         import tempfile
