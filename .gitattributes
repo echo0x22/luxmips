@@ -1,0 +1,2 @@
+# Keep every file byte for byte: the kernel tree has a vendor file with CRLF line endings.
+* -text

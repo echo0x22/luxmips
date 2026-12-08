@@ -1,0 +1,87 @@
+# luxchess texts: Italiano (it), translated from en.lang (the source; same keys)
+# Format: key = value (UTF-8); "#" starts a comment; "\n" is a line break. Installed in
+# /usr/share/luxmips/lang/luxchess/ and read through luxmips/src/luxi18n.h (domain "luxchess").
+# Check after an edit: python3 luxmips/tools/luxi18n.py check luxmips/src/luxchess/lang
+@code = it
+@rtl = 0
+
+# The panel: title and what is being played
+title = Scacchi
+mode.vs_ai = Contro il computer
+mode.pvp = Due giocatori
+
+# The players' cards
+player.you = Tu
+player.computer = Computer
+side.white = Bianco
+side.black = Nero
+status.your_move = Tocca a te
+status.to_move = Muove
+status.thinking = Sta pensando
+status.hinting = Cerco un suggerimento
+# after "Your move · "
+status.check = scacco!
+status.winner = Vittoria
+status.lost = Sconfitta
+
+# The result card: a title and a line under it
+result.checkmate = Scacco matto
+result.stalemate = Stallo
+result.draw = Patta
+result.white_wins = Vince il Bianco
+result.black_wins = Vince il Nero
+result.you_win = Hai vinto!
+result.computer_wins = Vince il computer
+result.repetition = Triplice ripetizione
+result.fifty = Regola delle 50 mosse
+result.material = Materiale insufficiente per il matto
+
+# Key hints: what the remote's keys OK, BACK, PLAY and the arrows do
+key.move = Muovi
+key.cancel = Annulla
+key.menu = Menu
+key.change = Cambia
+key.choose = Scegli
+key.close = Chiudi
+key.start = Inizia
+# back to the board from the result card
+key.board = Scacchiera
+
+# The game menu
+menu.title = Menu partita
+menu.resume = Riprendi
+menu.new = Nuova partita…
+menu.undo = Annulla la mossa
+menu.hint = Suggerimento
+menu.level = Difficoltà
+menu.rotate = Rotazione scacchiera
+menu.flip = Capovolgi scacchiera
+menu.theme = Scacchiera
+menu.quit = Esci
+value.auto = Auto
+value.off = Off
+
+# The new-game card
+new.title = Nuova partita
+new.opponent = Avversario
+new.computer = Computer
+new.friend = Amico
+new.colour = Il mio colore
+new.random = Casuale
+new.start = Inizia la partita
+new.rotate_note = Dopo ogni mossa la scacchiera si gira verso chi deve muovere
+
+# Difficulty levels: 1-3 our own engine, 4-8 Stockfish (Master and Grandmaster are the top two)
+level.1 = Principiante
+level.2 = Apprendista
+level.3 = Dilettante
+level.4 = Intermedio
+level.5 = Giocatore di club
+level.6 = Esperto
+level.7 = Maestro
+level.8 = Grande maestro
+
+# Board colours
+theme.wood = Legno
+theme.tournament = Torneo
+theme.ice = Ghiaccio

@@ -1,0 +1,36 @@
+From: LuxMIPS <luxmips@local>
+Subject: [PATCH 2/2] usb: musb: hc16xx: safe static-PHY unbind guard
+
+In hc16xx_musb_exit(), do not call usb_put_phy() on the static
+hc_usb_phy[] struct whose .dev is NULL (which oopses on unbind).
+This allows unbinding/rebinding musb-hdrc.3.auto to run hcmusb_reset()
+(pulsing SYS reset 0x18800084 bit 29) if USB1 ever needs a hard
+controller reset without rebooting the SoC.
+
+Note: do NOT set SYS 0x1880007c bits 12/13 (tested 2026-11-28 in rc1130:
+switching the USB0/USB1 register clock on Linux's clock tree broke USB0
+device 3 enumeration in an infinite loop; HiChip's Linux SDK hcusb.c
+keeps the byte-write no-op for the same reason).
+
+---
+ drivers/usb/musb/hc16xx.c | 7 ++++---
+ 1 file changed, 4 insertions(+), 3 deletions(-)
+
+diff --git a/drivers/usb/musb/hc16xx.c b/drivers/usb/musb/hc16xx.c
+index 111111111111..222222222222 100644
+--- a/drivers/usb/musb/hc16xx.c
++++ b/drivers/usb/musb/hc16xx.c
+@@ -600,9 +600,10 @@ static int hc16xx_musb_exit(struct musb *musb)
+         data->set_phy_power(musb, 0);
+ 
+     /* probe-failure cleanup may run before xceiv is attached -- guard it
+-     * (a bare usb_put_phy(NULL) faulted at usb_put_phy+0x18 on 7.1). */
+-    if (!IS_ERR_OR_NULL(musb->xceiv))
+-        usb_put_phy(musb->xceiv);
++     * and never put the static hc_usb_phy[] transceiver whose .dev is NULL
++     * (which would fault in put_device() during unbind/rebind). */
++    if (!IS_ERR_OR_NULL(musb->xceiv) && musb->xceiv->dev)
++        usb_put_phy(musb->xceiv);
+ 
+     return 0;
+ }

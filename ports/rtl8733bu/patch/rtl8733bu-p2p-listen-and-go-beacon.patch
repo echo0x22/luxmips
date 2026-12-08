@@ -1,0 +1,35 @@
+Wi-Fi Direct with a standard wpa_supplicant (no Android private commands): answer P2P probe
+requests in Listen, and keep the P2P and WFD IEs in the GO beacon. Verified on the projector
+2026-12-05: in Listen the driver now hands probe requests to wpa_supplicant (before: none arrived),
+and the GO beacon carries the P2P (50 6f 9a 09) and WFD (50 6f 9a 0a) IEs (before: stripped).
+Apply after the two mainline patches, with patch -p1 in the driver's top directory.
+
+--- a/os_dep/linux/ioctl_cfg80211.c
++++ b/os_dep/linux/ioctl_cfg80211.c
+@@ -5353,9 +5353,11 @@
+ 	}
+ #endif /* CONFIG_P2P */
+ 
+-	/* pbss_network->IEs will not include p2p_ie, wfd ie */
+-	rtw_ies_remove_ie(pbuf, &len, _BEACON_IE_OFFSET_, _VENDOR_SPECIFIC_IE_, P2P_OUI, 4);
+-	rtw_ies_remove_ie(pbuf, &len, _BEACON_IE_OFFSET_, _VENDOR_SPECIFIC_IE_, WFD_OUI, 4);
++	/* The P2P and WFD IEs stay in pbss_network->IEs. Realtek removed them here and added them
++	 * back from p2p_beacon_ie / the WFD beacon IE, which only Android's private
++	 * SET_AP_WPS_P2P_IE command fills; with a standard wpa_supplicant the GO beaconed without
++	 * them, so no phone saw the Wi-Fi Direct group or the Miracast sink. Those buffers stay
++	 * empty here, so the IEs are not added twice. */
+ 
+ 	if (rtw_check_beacon_data(adapter, pbuf,  len) == _SUCCESS) {
+ #ifdef CONFIG_P2P
+@@ -8584,7 +8586,10 @@
+ 	padapter = (_adapter *)rtw_netdev_priv(ndev);
+ 	pwdev_priv = adapter_wdev_data(padapter);
+ 
+-	rtw_stypes_mask = BIT(IEEE80211_STYPE_AUTH >> 4);
++	/* Probe requests too: OnProbeReq() hands them to user space (wpa_supplicant answers with
++	 * mgmt_tx) only while this bit is set; without it a P2P device in Listen never answers and
++	 * no phone or laptop discovers it (the pre-5.8 path had the same case under "not_yet"). */
++	rtw_stypes_mask = BIT(IEEE80211_STYPE_AUTH >> 4) | BIT(IEEE80211_STYPE_PROBE_REQ >> 4);
+ 
+ #ifdef CONFIG_DEBUG_CFG80211
+ 	RTW_INFO(FUNC_ADPT_FMT " global_stypes:0x%08x interface_stypes:0x%08x\n",

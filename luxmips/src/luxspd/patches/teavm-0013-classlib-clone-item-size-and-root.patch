@@ -1,0 +1,41 @@
+--- a/classlib/src/main/java/org/teavm/classlib/java/lang/TObject.java
++++ b/classlib/src/main/java/org/teavm/classlib/java/lang/TObject.java
+@@ -38,6 +38,7 @@
+ import org.teavm.runtime.RuntimeArray;
+ import org.teavm.runtime.RuntimeClass;
+ import org.teavm.runtime.RuntimeObject;
++import org.teavm.runtime.ShadowStack;
+ import org.teavm.runtime.reflect.ClassInfo;
+ 
+ @Superclass("")
+@@ -435,19 +436,29 @@
+         int skip = Structure.sizeOf(RuntimeObject.class);
+         int size;
+         RuntimeObject copy;
++        // luxspd: allocating the copy can start a collection, and nothing held the original (a
++        // structure here, not a reference the compiler roots; clone() passes its receiver straight
++        // on): the collector could move it and the copy would come from where it had been. A
++        // shadow stack root keeps it alive and in place (the collector does not move rooted objects).
++        ShadowStack.allocStack(1);
++        ShadowStack.registerGCRoot(0, self);
+         if (cls.itemType == null) {
+             copy = Allocator.allocate(cls).toStructure();
+             size = cls.size;
+         } else {
+             RuntimeArray array = (RuntimeArray) self;
+             copy = Allocator.allocateArray(cls, array.size).toStructure();
+-            int itemSize = RuntimeClass.isPrimitive(cls) ? cls.itemType.size : Address.sizeOf();
++            // luxspd: the item type decides, not the array class (never primitive): every array
++            // was copied with pointer-sized items, past the end of the copy for float[] and int[] on
++            // 64-bit and for byte[], short[], char[], boolean[] on 32-bit (long[], double[] half copied)
++            int itemSize = RuntimeClass.isPrimitive(cls.itemType) ? cls.itemType.size : Address.sizeOf();
+             Address headerSize = Address.align(Address.fromInt(Structure.sizeOf(RuntimeArray.class)), itemSize);
+             size = itemSize * array.size + headerSize.toInt();
+         }
+         if (size > skip) {
+             Address.moveMemoryBlock(self.toAddress().add(skip), copy.toAddress().add(skip), size - skip);
+         }
++        ShadowStack.releaseStack(1);
+         return copy;
+     }
+ 

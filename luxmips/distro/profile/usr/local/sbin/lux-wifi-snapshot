@@ -1,0 +1,193 @@
+#!/bin/sh
+# lux-wifi-snapshot: the state of the Wi-Fi path for a stall report (docs/linux/WIFI_STALL_2026-11-23.md
+# §5). lux-netwatch writes it into its reports; it is also meant for a person on the UART.
+# The RTL8733BU (8733bu.ko) is alone on USB bus 2 (MUSB at 0x18850000); the root stick is on bus 1
+# (0x18844000).
+#   lux-wifi-snapshot [full]  driver counters; bus-2 MUSB registers twice, 1 s apart, and bus 1 once;
+#                             one gateway ping; the driver counters again (about 10 s after the
+#                             first); a verdict line; memory, threads, wpa_supplicant; last, the
+#                             reads that go over the dongle's control endpoint (each one bounded).
+#   lux-wifi-snapshot quick   driver counters and bus-2 registers twice (after a recovery step).
+# Read-only: the one write is the address for the driver's read_reg file. The MUSB reads skip every
+# register that clears on read (INTRTX/INTRRX at +0x02/+0x04, INTRUSB at +0x0a, the DMA interrupt
+# byte at +0x200), the FIFOs (+0x20..+0x5f) and INDEX (+0x0e): the flat window at +0x100 needs no
+# INDEX. The verdict says "pipe stuck" when the driver latch (SR/DS) is set, no URB was submitted
+# between the two driver samples, the bus-2 frame counter stands still, or a bus-2 bulk endpoint
+# or DMA channel holds the same transfer in both register samples.
+IF=wlan0
+P=/proc/net/rtl8733bu/$IF
+N=/sys/class/net/$IF
+SLEEP=${NETWATCH_SLEEP:-sleep}		# tests: a program that moves a simulated clock
+USB2=0x18850000
+USB1=0x18844000
+NL='
+'
+
+ishex() { case $1 in 0x*) case ${1#0x} in '' | *[!0-9a-fA-F]*) return 1 ;; esac ;; *) return 1 ;; esac; }
+
+gateway() {	# GW = the default gateway of $IF as a dotted quad, or empty
+	GW=
+	while read -r ifc dst gw rest; do
+		[ "$ifc" = "$IF" ] && [ "$dst" = 00000000 ] && [ "$gw" != 00000000 ] || continue
+		g=$((0x$gw))
+		GW=$((g & 255)).$((g >> 8 & 255)).$((g >> 16 & 255)).$((g >> 24 & 255))
+		return
+	done < /proc/net/route
+}
+
+driver_state() {	# §5.1, all from memory (no USB traffic); sets URB and LATCH
+	read -r up rest < /proc/uptime
+	echo "-- driver state at uptime ${up%%.*} s"
+	if [ -d "$P" ]; then
+		as=$(cat "$P/adapters_status" 2>&1)
+		echo "- adapters_status"; echo "$as"
+		case $as in *"dev status: SR"* | *"dev status: DS"*) LATCH=1 ;; esac
+		for f in sreset fwstate mlmext_state rx_signal; do echo "- $f"; cat "$P/$f"; done
+	else
+		echo "no $P (driver not loaded)"
+	fi
+	URB=-
+	[ -r "$N/device/../urbnum" ] && read -r URB < "$N/device/../urbnum"	# every URB, EP0 included
+	echo "urbnum $URB"
+	for s in carrier operstate statistics/tx_packets statistics/tx_dropped statistics/tx_errors \
+		statistics/rx_packets statistics/rx_dropped; do
+		echo "$s $(cat "$N/$s" 2>&1)"
+	done
+	grep '^intr ' /proc/stat | cut -c1-40		# all interrupts: per-line counts stay 0 here
+	grep -E 'HI:|NET_TX|NET_RX|TASKLET' /proc/softirqs
+	echo "sda stat $(cat /sys/block/sda/stat)"
+	echo "sda inflight $(cat /sys/block/sda/inflight)"
+}
+
+musb_regs() {	# §5.2: one sample of the registers of the MUSB at $1 (read-only, see the header)
+	command -v devmem >/dev/null 2>&1 || { echo "(no devmem: registers not read)"; return; }
+	b=$(($1))
+	echo "power $(devmem $((b + 0x01)) 8) devctl $(devmem $((b + 0x60)) 8)" \
+		"frame $(devmem $((b + 0x0c)) 16) $($SLEEP 0.1; devmem $((b + 0x0c)) 16)" \
+		"txe $(devmem $((b + 0x06)) 16) rxe $(devmem $((b + 0x08)) 16) usbe $(devmem $((b + 0x0b)) 8)"
+	for n in 0 1 2 3 4 5; do
+		e=$((b + 0x100 + 16 * n))
+		echo "ep$n txcsr $(devmem $((e + 2)) 16) rxcsr $(devmem $((e + 6)) 16)" \
+			"rxcount $(devmem $((e + 8)) 16) txtype $(devmem $((e + 10)) 8)" \
+			"rxtype $(devmem $((e + 12)) 8) txfa $(devmem $((b + 0x80 + 8 * n)) 8)" \
+			"rxfa $(devmem $((b + 0x84 + 8 * n)) 8)"
+	done
+	for c in 0 1 2 3 4 5 6 7; do
+		d=$((b + 0x204 + 16 * c))
+		echo "dma$c cntl $(devmem $d 16) addr $(devmem $((d + 4)) 32) count $(devmem $((d + 8)) 32)"
+	done
+}
+
+sys_words() {
+	command -v devmem >/dev/null 2>&1 || return
+	echo "-- sys words (0x18800034 bits 18-21: USB interrupt lines 50-53 asserted now)"
+	for a in 0x18800034 0x18800038 0x1880003c 0x18800064 0x1880007c 0x18800080 0x18800084; do
+		echo "$a $(devmem $a 32)"
+	done
+}
+
+busy() {	# the lines of one register sample that hold a transfer: bulk TXPKTRDY/RXPKTRDY, DMA ENABLE
+	while read -r w k1 v1 k2 v2 k3 v3 k4 v4 k5 v5 rest; do
+		case $w in
+		ep0) ;;
+		ep*)	# epN txcsr X rxcsr Y rxcount Z txtype T rxtype R ...: 0x6N = high-speed bulk
+			ishex "$v1" && ishex "$v4" && [ $((v1 & 1)) = 1 ] && [ $((v4 & 0xf0)) = 96 ] &&
+				echo "$w txcsr $v1 txtype $v4"
+			ishex "$v2" && ishex "$v5" && [ $((v2 & 1)) = 1 ] && [ $((v5 & 0xf0)) = 96 ] &&
+				echo "$w rxcsr $v2 rxcount $v3 rxtype $v5" ;;
+		dma*)	# dmaN cntl X addr Y count Z: bit 0 ENABLE, bit 8 BUSERROR
+			ishex "$v1" && [ $((v1 & 0x101)) != 0 ] && echo "$w cntl $v1 addr $v2 count $v3" ;;
+		esac
+	done <<EOF
+$1
+EOF
+}
+
+verdict() {	# $1 $2 = two bus-2 samples 1 s apart; URB_A/URB_B and LATCH from driver_state
+	why=
+	[ "$LATCH" = 1 ] && why="$why; driver latch (SR/DS)"
+	case $URB_A$URB_B in
+	'' | *[!0-9]*) ;;
+	*) [ "$URB_A" = "$URB_B" ] && why="$why; no URB submitted in 10 s (urbnum $URB_A)" ;;
+	esac
+	for s in "$1" "$2"; do
+		read -r x x x x x f1 f2 rest <<EOF
+${s%%"$NL"*}
+EOF
+		if ishex "$f1" && [ "$f1" = "$f2" ]; then why="$why; bus-2 frame counter stands at $f1"; break; fi
+	done
+	b2=$(busy "$2")
+	while read -r l; do
+		[ -n "$l" ] || continue
+		case "$NL$b2$NL" in *"$NL$l$NL"*) why="$why; $l in both samples" ;; esac
+	done <<EOF
+$(busy "$1")
+EOF
+	if [ -n "$why" ]; then echo "== verdict: pipe stuck: ${why#; }"; else echo "== verdict: pipe moving"; fi
+}
+
+memory() {
+	echo "-- memory"
+	cat /proc/meminfo /proc/buddyinfo /proc/swaps /proc/loadavg
+	echo "zram mm_stat $(cat /sys/block/zram0/mm_stat)"
+	grep -E '^(pswpin|pswpout|pgmajfault|allocstall_normal|compact_stall|compact_fail|workingset_refault_file|oom_kill) ' \
+		/proc/vmstat
+}
+
+threads() {
+	echo "-- threads (name pid state wchan)"
+	for d in /proc/[0-9]*; do
+		read -r c 2>/dev/null < "$d/comm" || continue
+		case $c in RTW_CMD_THREAD | kswapd0 | ksoftirqd/0 | wpa_supplicant | udhcpc) ;; *) continue ;; esac
+		s='?' w='?'
+		read -r x x s rest 2>/dev/null < "$d/stat"
+		read -r w 2>/dev/null < "$d/wchan"
+		echo "$c ${d#/proc/} $s ${w:-0}"
+	done
+}
+
+control_reads() {	# §5.3: over the dongle's EP0, last; each read is bounded by the USB timeouts
+	echo "-- dongle registers (over its control endpoint)"
+	[ -d "$P" ] || { echo "no $P"; return; }
+	echo "- trx_info"; timeout 20 cat "$P/trx_info"
+	# f0 sanity (0: latch set, 0xeaeaeaea: no answer), 210/20c TX DMA, 288 RX DMA, 284 RX waiting,
+	# 11c twice RX FIFO pointers, 204 free TX pages, 41a TX queues empty, 80 fw control, 1cc mailbox
+	for r in f0 210 20c 288 284 11c 11c 204 41a 80 1cc; do
+		echo "$r 4" > "$P/read_reg" && echo "reg 0x$r: $(timeout 10 cat "$P/read_reg")"
+	done
+}
+
+case ${1:-full} in
+quick)
+	echo "== lux-wifi-snapshot quick"
+	LATCH= URB_A= URB_B=
+	driver_state
+	S1=$(musb_regs $USB2); echo "-- musb bus 2 (Wi-Fi), sample 1"; echo "$S1"
+	$SLEEP 1
+	S2=$(musb_regs $USB2); echo "-- musb bus 2, sample 2 (1 s later)"; echo "$S2"
+	verdict "$S1" "$S2" ;;
+full)
+	echo "== lux-wifi-snapshot full"
+	LATCH=
+	driver_state; URB_A=$URB
+	S1=$(musb_regs $USB2); echo "-- musb bus 2 (Wi-Fi), sample 1"; echo "$S1"
+	$SLEEP 1
+	S2=$(musb_regs $USB2); echo "-- musb bus 2, sample 2 (1 s later)"; echo "$S2"
+	echo "-- musb bus 1 (root stick, for comparison)"; musb_regs $USB1
+	sys_words
+	gateway
+	if [ -n "$GW" ]; then
+		if ping -c 1 -W 2 "$GW" >/dev/null 2>&1; then echo "-- ping $GW: answered"
+		else echo "-- ping $GW: no answer"; fi
+	fi
+	$SLEEP 8
+	driver_state; URB_B=$URB
+	verdict "$S1" "$S2"
+	memory
+	threads
+	echo "-- wpa_supplicant"; timeout 5 wpa_cli -p /run/wpa_supplicant -i "$IF" status
+	control_reads ;;
+*)
+	echo "usage: lux-wifi-snapshot [full|quick]" >&2; exit 2 ;;
+esac
+exit 0

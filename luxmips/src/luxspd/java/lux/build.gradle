@@ -1,0 +1,137 @@
+// The LuxMIPS libGDX backend for SPD (Java side) and the TeaVM C generation.
+//   gradle :lux:generateC   -> lux/build/generated/c (C sources, compiled by ../Makefile)
+// TeaVM runs through our own small driver (src/builder, LuxBuild) with two fixes to TeaVM 0.16.0
+// compiled ahead of its jars (../patches/teavm-*.patch, applied by `make fetch` to the checkout
+// in scratchpad/third_party/dl-teavm).
+
+ext.gdxTeavmRoot = file(System.getenv('GDX_TEAVM_SRC') ?: "$rootDir/../../../../scratchpad/third_party/dl-gdx-teavm/gdx-teavm")
+ext.teavmRoot = file(System.getenv('TEAVM_SRC') ?: "$rootDir/../../../../scratchpad/third_party/dl-teavm/teavm")
+def teavmVersion = '0.16.0'
+
+// libGDX classes that cannot run under TeaVM as they are (JNI) are replaced by gdx-teavm's C
+// versions ("emu" sources, Apache-2.0), copied from its pinned checkout; ours override some.
+def emuSrc = layout.buildDirectory.dir('emu-src')
+tasks.register('copyEmu', Sync) {
+    from("$gdxTeavmRoot/backends/backend-glfw/emu") {
+        // program code cannot cast to TeaVM's classlib types (they stay distinct): LuxBuffers
+        filter { l -> l.replaceAll(/TNativeBufferUtil\.getAddress\(\(TBuffer\)\(Object\)(\w+)\)/, 'com.luxmips.spd.LuxBuffers.base($1)') }
+        include 'emu/com/badlogic/gdx/graphics/TPixmap.java'
+        include 'emu/com/badlogic/gdx/graphics/g2d/TGdx2DPixmap*.java'
+        include 'emu/com/badlogic/gdx/graphics/g2d/TPixmapNativeInterface.java'
+        include 'emu/com/badlogic/gdx/files/TFileHandle.java'
+        include 'emu/com/badlogic/gdx/utils/TBufferUtils.java'
+        include 'emu/com/badlogic/gdx/graphics/glutils/TETC1.java'     // links against ls_stubs.c
+        include 'emu/com/badlogic/gdx/utils/reflect/*.java'
+        include 'com/badlogic/gdx/utils/reflect/ArrayGen.java'
+    }
+    from("$gdxTeavmRoot/backends/backend-shared/emu") { include 'emu/com/badlogic/gdx/math/TMatrix4.java' }   // + teavm_matrix4.c
+    from("$gdxTeavmRoot/backends/backend-shared/src/main/java") { include '**/shared/utils/BufferAddressUtils.java' }
+    from("$gdxTeavmRoot/extensions/c/gdx-freetype-c/src/main/java") { include '**/*.java' }
+    // ours replace these
+    exclude { f -> !f.directory && file("src/main/java/" + f.relativePath.pathString).exists() }
+    into emuSrc
+}
+// TeaVM's java.lang.Object with its monitors in a table the GC sees, and cooperative
+// (borrowing) monitors (patches/teavm-0004), ahead of teavm-classlib
+def classlibSrc = layout.buildDirectory.dir('teavm-classlib-src')
+tasks.register('copyTeavmClasslib', Sync) {
+    from("$teavmRoot/classlib/src/main/java") {
+        include 'org/teavm/classlib/java/lang/TObject.java', 'org/teavm/classlib/java/lang/TObjectMonitors.java'
+        include 'org/teavm/classlib/java/util/zip/TDeflater.java'     // patches/teavm-0005
+        include 'org/teavm/classlib/java/lang/reflect/TConstructor.java'   // patches/teavm-0007
+        include 'org/teavm/classlib/java/util/regex/TAbstractCharClass.java'   // patches/teavm-0016
+    }
+    // TeaVM's garbage collector is Java compiled into the game (patches/teavm-0006)
+    // ... and its allocator (patches/teavm-0010: multi-dimensional arrays in one allocation)
+    from("$teavmRoot/core/src/main/java") { include 'org/teavm/runtime/GC.java', 'org/teavm/runtime/Allocator.java' }
+    // the C target's file system (patches/teavm-0011: a new file object held until it is returned)
+    from("$teavmRoot/core/src/main/java") { include 'org/teavm/backend/c/runtime/fs/CFileSystem.java' }
+    into classlibSrc
+}
+sourceSets.main.java.srcDirs += [emuSrc, classlibSrc]
+compileJava.dependsOn 'copyEmu', 'copyTeavmClasslib'
+
+// TeaVM itself, patched
+def patchSrc = layout.buildDirectory.dir('teavm-patch-src')
+tasks.register('copyTeavmPatch', Sync) {
+    from("$teavmRoot/core/src/main/java") {
+        include 'org/teavm/backend/lowlevel/transform/CoroutineTransformation.java'
+        include 'org/teavm/model/util/AsyncMethodFinder.java'
+        include 'org/teavm/backend/c/generate/CodeGenerationVisitor.java'
+        include 'org/teavm/reflection/ReflectionDependencyListener.java'   // patches/teavm-0014
+        filter { l -> l.replace('com.carrotsearch.hppc', 'org.teavm.hppc') }   // as relocated in the jars
+    }
+    from("$teavmRoot/core/src/main/resources") {
+        include 'org/teavm/backend/c/arrayclass.c'
+        include 'org/teavm/backend/c/file.c'      // patches/teavm-0015
+    }
+    into patchSrc
+    doLast {
+        def f = file("$teavmRoot/core/src/main/java/org/teavm/backend/lowlevel/transform/CoroutineTransformation.java")
+        if (!f.text.contains('originalBlockCount') || !file("$teavmRoot/classlib/src/main/java/org/teavm/classlib/java/lang/TObject.java").text.contains('stashOwner')
+                || !file("$teavmRoot/core/src/main/java/org/teavm/reflection/ReflectionDependencyListener.java").text.contains('forNameResults')
+                || !file("$teavmRoot/core/src/main/resources/org/teavm/backend/c/file.c").text.contains('fsync(fileno(handle))'))
+            throw new GradleException("TeaVM checkout $teavmRoot is not patched: run `make fetch` in luxmips/src/luxspd")
+    }
+}
+sourceSets {
+    teavmPatch {
+        java.srcDirs = [patchSrc]
+        resources.srcDirs = [patchSrc]
+        resources.include '**/*.c'
+    }
+    builder { java.srcDirs = ['src/builder/java'] }
+}
+compileTeavmPatchJava.dependsOn 'copyTeavmPatch'
+processTeavmPatchResources.dependsOn 'copyTeavmPatch'
+
+configurations { teavmTool }
+dependencies {
+    implementation project(':spd')
+    implementation "org.teavm:teavm-interop:$teavmVersion"
+    implementation "org.teavm:teavm-metaprogramming-api:$teavmVersion"
+    implementation "org.teavm:teavm-extension-spi:$teavmVersion"
+    implementation "org.teavm:teavm-classlib:$teavmVersion"
+    compileOnly "org.teavm:teavm-core:$teavmVersion"      // the compile-time plugin (teavm/LuxPlugin)
+    teavmTool "org.teavm:teavm-tooling:$teavmVersion"
+    teavmPatchImplementation "org.teavm:teavm-core:$teavmVersion"
+    teavmPatchImplementation "org.teavm:teavm-relocated-libs-hppc:$teavmVersion"
+    builderImplementation "org.teavm:teavm-tooling:$teavmVersion"
+}
+
+tasks.register('generateC', JavaExec) {
+    dependsOn sourceSets.main.runtimeClasspath, 'teavmPatchClasses', 'builderClasses'
+    def out = layout.buildDirectory.dir('generated/c').get().asFile
+    // patched TeaVM classes first, so they win over teavm-core's
+    classpath = sourceSets.teavmPatch.output + sourceSets.builder.output + configurations.teavmTool
+    mainClass = 'com.luxmips.spd.build.LuxBuild'
+    maxHeapSize = '6g'
+    systemProperty 'teavm.c.cooperativeMonitors', 'true'     // patches/teavm-0003
+    doFirst {
+        delete out
+        args = [out.path, 'com.luxmips.spd.LuxLauncher',
+                // TeaVM's own GC heap (MiB): grows from min to max on demand. SPD's live heap is
+                // 7-12 MB on the JVM (laptop probe); textures, sounds and fonts live outside it.
+                System.getenv('LUXSPD_HEAP_MIN') ?: '6', System.getenv('LUXSPD_HEAP_MAX') ?: '24',
+                System.getenv('LUXSPD_OBFUSCATE') ?: '1',
+                (sourceSets.main.runtimeClasspath).files.join(File.pathSeparator)]
+    }
+    doLast {
+        def registries = new File(out, 'all.txt').readLines().findAll { it.endsWith('/LuxControllers.c') }
+        if (registries != ['classes/com/luxmips/spd/LuxControllers.c'])
+            throw new GradleException("Expected one shared LuxControllers in the game, found $registries")
+    }
+}
+
+// Run the native-event Java routing against SPD and its real gdx-controllers jar on a JVM.
+sourceSets {
+    controllerTest {
+        compileClasspath += sourceSets.main.runtimeClasspath
+        runtimeClasspath += sourceSets.main.runtimeClasspath
+    }
+}
+tasks.register('checkPadControls', JavaExec) {
+    classpath = sourceSets.controllerTest.runtimeClasspath
+    mainClass = 'com.luxmips.spd.PadControlsTest'
+}
+check.dependsOn 'checkPadControls'

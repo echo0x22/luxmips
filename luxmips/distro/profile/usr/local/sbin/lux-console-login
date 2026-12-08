@@ -1,0 +1,11 @@
+#!/bin/sh
+# init respawns this child; unsupported kernels leave it asleep beside the splash.
+# The projector screen logs in as root by itself: one user, and
+# the screen is only reachable in person. The serial console (ttyS0) still asks for a password.
+while [ ! -f /run/lux-console.issue ]; do
+	sleep 1
+done
+# Console palette = "Ashen Ember", the LuxMIPS Konsole scheme (index 0 is also the background,
+# 7 the default text, 8-15 the bold/intense colours). Linux-console OSC P sequences.
+printf '\033]P00c0e10\033]P1c83329\033]P24eb238\033]P3dcb748\033]P45b80ba\033]P5b475c9\033]P64eabb3\033]P7f5f3ef\033]P870767c\033]P9ec4b3c\033]PA7bc15d\033]PBe9ba63\033]PC76a1c9\033]PDc491d8\033]PE70c2b9\033]PFfaf8f4' > /dev/tty1 2>/dev/null
+exec /sbin/getty -n -l /usr/local/sbin/lux-autologin -f /run/lux-console.issue 38400 tty1 linux

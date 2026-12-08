@@ -1,0 +1,10 @@
+# luxairplay: Svenska (sv); English (en.lang) is the source, the keys and printf conversions match it.
+@code = sv
+@name = Svenska
+@rtl = 0
+
+air.caps = Telefon och ljud
+air.who.playing = Tar emot ljud
+air.who.waiting = iPhone eller iPad på samma Wi-Fi
+air.line1 = Öppna menyn för ljudutgång i Kontrollcenter och välj LuxMIPS Audio.
+air.line2 = Skriv det här lösenordet när du blir tillfrågad. BACK går tillbaka.

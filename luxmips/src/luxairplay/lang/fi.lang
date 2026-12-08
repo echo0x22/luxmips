@@ -1,0 +1,10 @@
+# luxairplay: Suomi (fi); English (en.lang) is the source, the keys and printf conversions match it.
+@code = fi
+@name = Suomi
+@rtl = 0
+
+air.caps = Puhelin ja ääni
+air.who.playing = Vastaanotetaan ääntä
+air.who.waiting = iPhone tai iPad samassa Wi-Fissä
+air.line1 = Avaa Ohjauskeskuksessa äänen ulostulon valikko ja valitse LuxMIPS Audio.
+air.line2 = Anna tämä salasana, kun sitä kysytään. BACK palaa.

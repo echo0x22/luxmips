@@ -1,0 +1,22 @@
+# luxpad (controller setup): the prompts mkassets.py renders into the language packs; en.lang is the master.
+# "BACK" is the remote's key and stays as it is.
+@code = zh-CN
+@rtl = 0
+title = 手柄设置
+done = 完成！按键已保存
+footer = 遥控器上的 BACK: 退出
+step.triangle = 按右侧的“上”按钮
+step.circle = 按右侧的“右”按钮
+step.cross = 按右侧的“下”按钮
+step.square = 按右侧的“左”按钮
+step.l1 = 上肩键，左
+step.r1 = 上肩键，右
+step.l2 = 下扳机，左（靠后的那个）
+step.r2 = 下扳机，右（靠后的那个）
+step.options = 触控板“右边”的小按钮
+step.create = 触控板“左边”的小按钮
+step.ps = 带标志的圆形按钮
+step.touchpad = 按下大触控板
+step.left_up = 左摇杆推到最“上”
+step.right_right = 右摇杆推到最“右”
+step.dpad_up = 左侧方向键:“上”

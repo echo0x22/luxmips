@@ -1,0 +1,38 @@
+luxanti: GC tuning in every Lua environment, the mode of luxcdb worlds, request_http_api stub
+
+diff --git a/builtin/game/misc.lua b/builtin/game/misc.lua
+--- a/builtin/game/misc.lua
++++ b/builtin/game/misc.lua
+@@ -321,3 +321,9 @@
+ 		end
+ 	end
+ end
++
++-- luxanti: built without cURL: answer as for a mod that is not trusted, instead of having no
++-- such function (some games call it unconditionally)
++if not core.request_http_api then
++	function core.request_http_api() return nil end
++end
+diff --git a/builtin/init.lua b/builtin/init.lua
+--- a/builtin/init.lua
++++ b/builtin/init.lua
+@@ -49,7 +49,19 @@
+ dofile(commonpath .. "serialize.lua")
+ dofile(commonpath .. "misc_helpers.lua")
+ 
++-- luxanti (LuxMIPS): a tighter garbage collector in every Lua environment, before any mod loads
++collectgarbage("setpause", 110)
++collectgarbage("setstepmul", 300)
++
+ if INIT == "game" then
++	-- luxanti starts worlds without the main menu: a world made by luxcdb gets the mode that the
++	-- menu would take from its world.mt (builtin/mainmenu/common.lua)
++	local wmt = Settings(core.get_worldpath() .. DIR_DELIM .. "world.mt")
++	if wmt:get("luxcdb_mode") then
++		for _, k in ipairs({"creative_mode", "enable_damage"}) do
++			if wmt:get(k) then core.settings:set_bool(k, wmt:get_bool(k)) end
++		end
++	end
+ 	dofile(scriptdir .. "game" .. DIR_DELIM .. "init.lua")
+ 	assert(not core.get_http_api)
+ elseif INIT == "mainmenu" then

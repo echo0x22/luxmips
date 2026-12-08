@@ -1,0 +1,59 @@
+# luxcdb (Luanti content from ContentDB): Tiếng Việt. English (en.lang) is the master; every language has the same keys.
+# Texts luxcdb writes into the files LuxMenu shows (done file, games.tsv). Installed as
+# /usr/share/luxmips/lang/luxcdb/vi.lang; luxi18n.py check luxmips/src/luxcdb/lang
+@code = vi
+
+# Errors in /run/luxcdb/done that LuxMenu shows as they are (codes space, type, exists)
+err.space_needs = Cần %llu MB, còn trống %lld MB
+
+# any other "space" error (the technical text goes to the log)
+err.no_space = USB đã đầy
+err.type_none = Không tìm thấy mod, gói mod hoặc trò chơi hợp lệ
+
+# %s: what it is instead (type.*)
+err.type_not_txp = Không phải gói kết cấu (%s)
+
+# first %s: the type asked for, second: the type found (type.*)
+err.type_wrong = Cần: %s, tìm thấy: %s
+
+# %s: the package name
+err.type_folder = Cài đặt: không tìm được tên thư mục phù hợp cho %s
+
+# first %s: the type (type.*), second: the folder name
+err.exists = Đã cài một nội dung khác (%s) tên %s
+
+# any other "exists" error
+err.exists_folder = Đã có thư mục cùng tên
+
+# content types in the messages above
+type.nothing = không có
+type.mod = mod
+type.modpack = gói mod
+type.game = trò chơi
+type.texture_pack = gói kết cấu
+type.unknown = không rõ
+
+# Notes of the catalogue (catalog/catalog.tsv, "note" column) and of built-in games: the key is
+# "note." + the English note in lower case, every run of other characters as "_", at most 48
+# characters (cdb_note() in cdb_util.c); a note without a key stays English
+note.built_in = Có sẵn
+note.builds_16_levels_on_the_first_start = Tạo 16 màn chơi ở lần chạy đầu
+note.classic_minetest_its_mapgen_gc_comes_from_patch_ = Minetest cổ điển; GC của trình tạo bản đồ lấy từ bản vá 0007
+note.content_alcohol_tobacco = Nội dung: rượu bia, thuốc lá
+note.content_alcohol_tobacco_gambling_gore_horror_vio = Nội dung: rượu bia, thuốc lá, cờ bạc, máu me, kinh dị, bạo lực
+note.contentdb_serves_release_0_4_to_5_18 = ContentDB cung cấp bản 0.4 cho 5.18
+note.content_horror = Nội dung: kinh dị
+note.crashes_on_5_18 = Bị lỗi trên 5.18
+note.crashes_on_5_18_strict_vectors = Bị lỗi trên 5.18 (vector nghiêm ngặt)
+note.crashes_on_v6 = Bị lỗi với v6
+note.does_not_load = Không tải được
+note.garbage_collector_churn = Bộ thu gom rác hoạt động nhiều
+note.gore_garbage_collector_churn = Máu me; bộ thu gom rác hoạt động nhiều
+note.if_the_first_start_fails_start_it_again = Nếu lần chạy đầu thất bại, hãy chạy lại
+note.images_106_mb_as_shipped = Hình ảnh 106 MB như bản gốc
+note.images_94_mb_22_mb_even_at_256_px_crashes_on_v6 = Hình ảnh 94 MB: +22 MB ngay cả ở 256 px; bị lỗi với v6
+note.learn_the_basics = Học những điều cơ bản
+note.lua_heap_grew_to_313_mb_in_15_s = Bộ nhớ heap Lua tăng lên 313 MB trong 15 giây
+note.needs_a_trusted_mod_ffi = Cần mod tin cậy (FFI)
+note.server_10_24x_minetest_game_at_idle = Máy chủ khi rảnh gấp 10-24 lần Minetest Game
+note.survival_sim = Mô phỏng sinh tồn

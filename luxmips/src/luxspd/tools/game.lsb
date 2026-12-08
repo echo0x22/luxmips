@@ -1,0 +1,9 @@
+# start a new game (warrior), dismiss the region story, walk around depth 1
+wait 10
+newgame WARRIOR
+continue
+wait 30
+shot game1
+walk 120
+shot game2
+quit

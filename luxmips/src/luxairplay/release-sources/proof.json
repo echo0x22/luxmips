@@ -1,0 +1,240 @@
+{
+  "Go": {
+    "additional_generated_files": [
+      "go/src/internal/runtime/sys/zversion.go"
+    ],
+    "built_using_installed_go": "4496f3b77d1a3f0697c19442d502d3b46428bd607f413950535ee65bc40a7d61",
+    "built_using_official_go_source": "4496f3b77d1a3f0697c19442d502d3b46428bd607f413950535ee65bc40a7d61",
+    "final_elf_sha256": "4496f3b77d1a3f0697c19442d502d3b46428bd607f413950535ee65bc40a7d61",
+    "selected_files_differing_from_upstream": [],
+    "selected_source_files": 1121,
+    "settings": [
+      "\tpath\tluxmips.local/airvideo",
+      "\tmod\tluxmips.local/airvideo\t(devel)\t",
+      "\tbuild\t-buildmode=exe",
+      "\tbuild\t-compiler=gc",
+      "\tbuild\t-tags=nethttpomithttp2",
+      "\tbuild\t-trimpath=true",
+      "\tbuild\tDefaultGODEBUG=containermaxprocs=0,cryptocustomrand=1,decoratemappings=0,gotestjsonbuildtext=1,httpcookiemaxnum=0,httpservecontentmaxranges=1,multipathtcp=0,randseednop=0,rsa1024min=0,tlsmlkem=0,tlssecpmlkem=0,tlssha1=1,tracebacklabels=0,updatemaxprocs=0,urlmaxqueryparams=0,urlstrictcolons=0,x509rsacrt=0,x509sha256skid=0,x509sslcertoverrideplatform=0,x509usepolicies=0",
+      "\tbuild\tCGO_ENABLED=0",
+      "\tbuild\tGOARCH=mipsle",
+      "\tbuild\tGOEXPERIMENT=nodwarf5",
+      "\tbuild\tGOOS=linux",
+      "\tbuild\tGOMIPS=softfloat"
+    ],
+    "stdlib_packages": 189
+  },
+  "archive_mapping_to_final_links": {
+    "luxairannounce": {
+      "libavahi-common.a": "build/deps/usr/lib/mipsel-linux-gnu/libavahi-common.a",
+      "libavahi-core.a": "build/deps/usr/lib/mipsel-linux-gnu/libavahi-core.a",
+      "libc.a": "mips32el--glibc--stable-2025.08-1.tar.xz",
+      "libgcc.a": "mips32el--glibc--stable-2025.08-1.tar.xz",
+      "libgcc_eh.a": "mips32el--glibc--stable-2025.08-1.tar.xz",
+      "libpthread.a": "mips32el--glibc--stable-2025.08-1.tar.xz"
+    },
+    "luxairgroup": {
+      "libc.a": "mips32el--glibc--stable-2025.08-1.tar.xz",
+      "libgcc.a": "mips32el--glibc--stable-2025.08-1.tar.xz",
+      "libgcc_eh.a": "mips32el--glibc--stable-2025.08-1.tar.xz"
+    },
+    "luxairmirror": {
+      "libairplay.a": "mirroring/build/obj-engine/uxplay/lib/libairplay.a",
+      "libatomic.a": "mips32el--glibc--stable-2025.08-1.tar.xz",
+      "libc.a": "mips32el--glibc--stable-2025.08-1.tar.xz",
+      "libcrypto.a": "build/deps/usr/lib/mipsel-linux-gnu/libcrypto.a",
+      "libdl.a": "mips32el--glibc--stable-2025.08-1.tar.xz",
+      "libdnssd.a": "mirroring/build/obj-engine/uxplay/mdnsd/libdnssd.a",
+      "libfairplay_v2.a": "mirroring/build/obj-engine/uxplay/fairplay_v2/libfairplay_v2.a",
+      "libgcc.a": "mips32el--glibc--stable-2025.08-1.tar.xz",
+      "libgcc_eh.a": "mips32el--glibc--stable-2025.08-1.tar.xz",
+      "libllhttp.a": "mirroring/build/obj-engine/uxplay/llhttp/libllhttp.a",
+      "libm.a": "mips32el--glibc--stable-2025.08-1.tar.xz",
+      "libplayfair.a": "mirroring/build/obj-engine/uxplay/playfair/libplayfair.a",
+      "libplist-2.0.a": "mirroring/build/deps/lib/libplist-2.0.a",
+      "libpthread.a": "mips32el--glibc--stable-2025.08-1.tar.xz"
+    },
+    "luxairmirror-render": {
+      "libavcodec.a": "mirroring/build/ffmpeg-soft/lib/libavcodec.a",
+      "libavutil.a": "mirroring/build/ffmpeg-soft/lib/libavutil.a",
+      "libc.a": "mipsel-linux-muslsf-cross.tgz",
+      "libgcc.a": "mipsel-linux-muslsf-cross.tgz",
+      "libgcc_eh.a": "mipsel-linux-muslsf-cross.tgz",
+      "libm.a": "mipsel-linux-muslsf-cross.tgz",
+      "libpthread.a": "mipsel-linux-muslsf-cross.tgz"
+    },
+    "luxairplay": {
+      "libc.a": "mips32el--glibc--stable-2025.08-1.tar.xz",
+      "libgcc.a": "mips32el--glibc--stable-2025.08-1.tar.xz",
+      "libgcc_eh.a": "mips32el--glibc--stable-2025.08-1.tar.xz",
+      "libm.a": "mips32el--glibc--stable-2025.08-1.tar.xz"
+    },
+    "luxairvideo-player": {
+      "libc.a": "mips32el--glibc--stable-2025.08-1.tar.xz",
+      "libfaad_fixed.a": "video/build/faad/libfaad_fixed.a",
+      "libgcc.a": "mips32el--glibc--stable-2025.08-1.tar.xz",
+      "libgcc_eh.a": "mips32el--glibc--stable-2025.08-1.tar.xz",
+      "libpthread.a": "mips32el--glibc--stable-2025.08-1.tar.xz"
+    },
+    "shairport-sync": {
+      "libatomic.a": "mips32el--glibc--stable-2025.08-1.tar.xz",
+      "libavahi-common.a": "build/deps/usr/lib/mipsel-linux-gnu/libavahi-common.a",
+      "libavahi-core.a": "build/deps/usr/lib/mipsel-linux-gnu/libavahi-core.a",
+      "libavcodec.a": "build/ffmpeg/lib/libavcodec.a",
+      "libavformat.a": "build/ffmpeg/lib/libavformat.a",
+      "libavutil.a": "build/ffmpeg/lib/libavutil.a",
+      "libc.a": "mips32el--glibc--stable-2025.08-1.tar.xz",
+      "libconfig.a": "build/deps/usr/lib/mipsel-linux-gnu/libconfig.a",
+      "libcrypto.a": "build/deps/usr/lib/mipsel-linux-gnu/libcrypto.a",
+      "libgcc.a": "mips32el--glibc--stable-2025.08-1.tar.xz",
+      "libgcc_eh.a": "mips32el--glibc--stable-2025.08-1.tar.xz",
+      "libm.a": "mips32el--glibc--stable-2025.08-1.tar.xz",
+      "libpopt.a": "build/deps/usr/lib/mipsel-linux-gnu/libpopt.a",
+      "libpthread.a": "mips32el--glibc--stable-2025.08-1.tar.xz",
+      "librt.a": "mips32el--glibc--stable-2025.08-1.tar.xz",
+      "libssl.a": "build/deps/usr/lib/mipsel-linux-gnu/libssl.a",
+      "libstdc++.a": "mips32el--glibc--stable-2025.08-1.tar.xz",
+      "libswresample.a": "build/ffmpeg/lib/libswresample.a"
+    }
+  },
+  "compiled_source_file_checks_against_unpack_and_project_patches": {
+    "FFmpeg files compared in each of two build trees": 4956,
+    "UxPlay": 74,
+    "faad2": 110,
+    "libplist": 53,
+    "shairport": 142
+  },
+  "debian_patches_applied_without_fuzz": {
+    "avahi": 23,
+    "libconfig": 1,
+    "openssl": 23,
+    "popt": 1
+  },
+  "independently_rebuilt_softfloat_libc": {
+    "both_in_identical_order": true,
+    "identical_named_object_payloads": 1405,
+    "rebuilt_object_count": 1405,
+    "rebuilt_sha256": "1dd0f27ba993d86ca97da6cfc0d1e3109c82341a4c7480f3b525659eaad32417",
+    "sdk_object_count": 1405,
+    "sdk_sha256": "1dd0f27ba993d86ca97da6cfc0d1e3109c82341a4c7480f3b525659eaad32417"
+  },
+  "independently_recompiled_luxairplay_translation_units": {
+    "../luxcast/lxscreen.c": "bdb74c0a7a8fe7eee62dc3ebc7011bc1de465808b41813ee57881172007ca6d3",
+    "../luxcast/lxui.c": "fb38bcf8a29b2843ee14f2bd7e4d856dc9add1eb730ea4129cb6138f4f61f8fa",
+    "../luxterm/qrcodegen.c": "0baf55bdac6064a8958b4c189f4540d25ec263c42c20cdffa1875141ebbd3ae8",
+    "receiver.c": "85a6bdc5bc5d2432fb1dd99ccde6cd0f8e056c5a8089683c6e4758dad9c6c3b1"
+  },
+  "regenerated_lxfont_h_sha256": "a38bea27cfc8a8c8c849cc3de479fafe2e5cb364993cbf66bdec60bed9614050",
+  "runtime_kit": {
+    "Bootlin": {
+      "archive": "mips32el--glibc--stable-2025.08-1.tar.xz",
+      "gcc": "14.3.0",
+      "sdk_files_matching_final_links": {
+        "crt1.o": "94838130818b8281ac73e1ee65b6039cedae260d217c873c96240423eb8008c1",
+        "crtbeginT.o": "6f420826ce369ae4225e5b08d62be9190049bd589fbde913f365939adc466c82",
+        "crtend.o": "82620cb309b180a838ba39d8c66b5d726e68718a93bdc175f7a6c05b4b152e30",
+        "crti.o": "429156905159593dc920425d89a35c3104b7a419e72d632e556fb11ce5037af1",
+        "crtn.o": "315e779eca2496f06e59b404d1dfabea4c47e5383becd62a4fa3ca6d2a620255",
+        "libatomic.a": "d422e5b4b9e5851fd813b3052b55ef1309d9997bf58d1b7fb37581fdf4b46cf6",
+        "libc.a": "6dada597f76bb68da1c8a56b6b100448d2226c984aed31f6f15040ee90e6653b",
+        "libdl.a": "f0a17a43c74d2fe5474fa2fd29c8f14799e777d7d75a2cc4d11c20a6e7b161c5",
+        "libgcc.a": "05b0eb0193dd9885fa0e417afd48d5f1f5f21278f68fa6445e297f3177c1d593",
+        "libgcc_eh.a": "b7d62f5e75b5fdd624095842c4df3934644e066ad075713220029d108456d47b",
+        "libm.a": "46d8923d664b811e50bc1c3e06f629cbcac22cef0db6b8ece62e773922543b68",
+        "libpthread.a": "f0a17a43c74d2fe5474fa2fd29c8f14799e777d7d75a2cc4d11c20a6e7b161c5",
+        "librt.a": "f0a17a43c74d2fe5474fa2fd29c8f14799e777d7d75a2cc4d11c20a6e7b161c5",
+        "libstdc++.a": "65d77322bf0b0fa51b0ba5741b71352f15c8f0867d5f8b62e02640751024f544"
+      },
+      "sha256": "1085fe6b13d74205ef6e92d1d40fb3960bf6e4bad50555c723fa07416cb53c1c",
+      "target": "mipsel-buildroot-linux-gnu"
+    },
+    "musl.cc": {
+      "archive": "mipsel-linux-muslsf-cross.tgz",
+      "gcc": "11.2.1",
+      "sdk_files_matching_final_links": {
+        "crti.o": "b027499c92526de3b14331d7a7996007d0b763fdbad14cc8e96e191cad0be801",
+        "crtn.o": "b347a8b8b18750c0fe1f7d76aa988fadf2616269deddd47bb89188a2faf45655",
+        "libc.a": "1dd0f27ba993d86ca97da6cfc0d1e3109c82341a4c7480f3b525659eaad32417",
+        "libgcc.a": "b941cc559fd7bde0cfe431f263643a43d555c18cda36ff2acfa5041de591122c",
+        "libgcc_eh.a": "080cf00402d094873aecb0a7de53c5b2bd6df9e2b13edb7431757014dd88455a",
+        "libm.a": "f0a17a43c74d2fe5474fa2fd29c8f14799e777d7d75a2cc4d11c20a6e7b161c5",
+        "libpthread.a": "f0a17a43c74d2fe5474fa2fd29c8f14799e777d7d75a2cc4d11c20a6e7b161c5"
+      },
+      "sha256": "a61c3bbf9fbb0be80fe2abdb4ea8b6f5afdf664b5b4104a3784a326270905216",
+      "target": "mipsel-linux-muslsf"
+    }
+  },
+  "standalone_faad_from_pinned_git_archive": {
+    "ar_without_timestamps": "e5844b07af79cdeb41349b2203e33e5133ed4157bcda12af7e41d5d5c328b3f5",
+    "built_sha256": "804bafc47ebeb3a7bbe5938aa4ba2e86994f7b3dab64277116c389e637cc8cfe",
+    "final_sha256": "139f5d6fd5f884056cabd6c02a5a2cd4dcdb8b50d7756c3fa5f834a2fa2ccee6",
+    "members": 38
+  },
+  "two_offline_build_trees_archive_comparison": {
+    "build/ffmpeg/lib/libavcodec.a": {
+      "members": 53,
+      "same_ar_except_header_mtimes": true,
+      "same_archive_bytes": true
+    },
+    "build/ffmpeg/lib/libavformat.a": {
+      "members": 29,
+      "same_ar_except_header_mtimes": true,
+      "same_archive_bytes": true
+    },
+    "build/ffmpeg/lib/libavutil.a": {
+      "members": 95,
+      "same_ar_except_header_mtimes": true,
+      "same_archive_bytes": true
+    },
+    "build/ffmpeg/lib/libswresample.a": {
+      "members": 9,
+      "same_ar_except_header_mtimes": true,
+      "same_archive_bytes": true
+    },
+    "mirroring/build/deps/lib/libplist-2.0.a": {
+      "members": 10,
+      "same_ar_except_header_mtimes": true,
+      "same_archive_bytes": true
+    },
+    "mirroring/build/ffmpeg-soft/lib/libavcodec.a": {
+      "members": 68,
+      "same_ar_except_header_mtimes": true,
+      "same_archive_bytes": true
+    },
+    "mirroring/build/ffmpeg-soft/lib/libavutil.a": {
+      "members": 95,
+      "same_ar_except_header_mtimes": true,
+      "same_archive_bytes": true
+    },
+    "mirroring/build/obj-engine/uxplay/fairplay_v2/libfairplay_v2.a": {
+      "members": 1,
+      "same_ar_except_header_mtimes": true,
+      "same_archive_bytes": false
+    },
+    "mirroring/build/obj-engine/uxplay/lib/libairplay.a": {
+      "members": 20,
+      "same_ar_except_header_mtimes": true,
+      "same_archive_bytes": false
+    },
+    "mirroring/build/obj-engine/uxplay/llhttp/libllhttp.a": {
+      "members": 3,
+      "same_ar_except_header_mtimes": true,
+      "same_archive_bytes": false
+    },
+    "mirroring/build/obj-engine/uxplay/mdnsd/libdnssd.a": {
+      "members": 2,
+      "same_ar_except_header_mtimes": true,
+      "same_archive_bytes": false
+    },
+    "mirroring/build/obj-engine/uxplay/playfair/libplayfair.a": {
+      "members": 5,
+      "same_ar_except_header_mtimes": true,
+      "same_archive_bytes": false
+    },
+    "video/build/faad/libfaad_fixed.a": {
+      "members": 38,
+      "same_ar_except_header_mtimes": true,
+      "same_archive_bytes": false
+    }
+  }
+}

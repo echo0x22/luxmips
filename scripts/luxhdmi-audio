@@ -1,0 +1,407 @@
+#!/usr/bin/env python3
+"""Route PipeWire playback to the connected LuxMIPS HDMI input."""
+import argparse
+from contextlib import contextmanager
+import fcntl
+import json
+import os
+from pathlib import Path
+import re
+import secrets
+import signal
+import subprocess
+import sys
+import time
+
+ASOUND = Path('/proc/asound')
+SINK = 'luxmips_hdmi'
+
+
+def run(*args):
+    p = subprocess.run(args, capture_output=True, text=True, timeout=8,
+                       env={**os.environ, 'LC_ALL': 'C'})
+    if p.returncode:
+        raise RuntimeError(p.stderr.strip() or f'{args[0]} exited with {p.returncode}')
+    return p.stdout.strip()
+
+
+def control(card, key, value=None):
+    if value is not None:
+        run('amixer', '-q', '-c', card, 'cset', key, value)
+    result = run('amixer', '-c', card, 'cget', key)
+    match = re.search(r'^\s*: values=(.*)$', result, re.M)
+    if not match:
+        raise ValueError(f'Cannot read ALSA control {key}')
+    return match[1].strip()
+
+
+def lux_eld(raw):
+    eld = bytes(int(b, 16) for b in raw.split(',') if b)
+    if len(eld) < 20 or eld[0] >> 3 != 2 or eld[5] & 12 or eld[16:20] != bytes.fromhex('32 b8 20 03'):
+        return False
+    name_end = 20 + (eld[4] & 31)
+    end = name_end + 3 * (eld[5] >> 4)
+    if end > min(len(eld), 4 + eld[2] * 4) or eld[20:name_end] != b'LuxMIPS HDMI':
+        return False
+    return any(eld[i] >> 3 == 1 and (eld[i] & 7) >= 1 and eld[i+1] & 4 and eld[i+2] & 1
+               for i in range(name_end, end, 3))
+
+
+def ports():
+    for carddir in sorted(ASOUND.glob('card[0-9]*')):
+        card = (carddir / 'id').read_text().strip()
+        for path in carddir.glob('pcm*p/info'):
+            info = dict(line.split(': ', 1) for line in path.read_text().splitlines() if ': ' in line)
+            # Generic HDA uses its HDMI PCM index in both the PCM id and IEC958 control index.
+            pcm_index = re.fullmatch(r'HDMI (\d+)', info.get('id', ''))
+            if not pcm_index or info.get('stream') != 'PLAYBACK':
+                continue
+            yield dict(card=card, number=info['card'], dev=int(info['device']), index=int(pcm_index[1]))
+
+
+def jack(out):
+    return control(out['card'], f"iface=CARD,name='HDMI/DP,pcm={out['dev']} Jack'")
+
+
+def projector(out):
+    return lux_eld(control(out['card'], f"iface=PCM,name=ELD,device={out['dev']}"))
+
+
+def busy(out):
+    pcm = ASOUND / ('card' + out['number']) / f"pcm{out['dev']}p"
+    return any(p.read_text().strip() != 'closed' for p in pcm.glob('sub*/status'))
+
+
+def device(out):
+    return f"hw:{out['card']},{out['dev']}"
+
+
+def switch(out):
+    return f"iface=MIXER,name='IEC958 Playback Switch',index={out['index']}"
+
+
+def sinks():
+    return json.loads(run('pactl', '-f', 'json', 'list', 'sinks'))
+
+
+def inputs():
+    return json.loads(run('pactl', '-f', 'json', 'list', 'sink-inputs'))
+
+
+def stream_key(stream):
+    props = stream['properties']
+    return [stream['index'], props.get('object.serial'), stream.get('client'), props.get('application.process.id')]
+
+
+def move_if_present(stream, target):
+    try:
+        run('pactl', 'move-sink-input', str(stream['index']), target)
+    except RuntimeError:
+        # A short-lived application can finish between listing and moving it.
+        if any(stream_key(item) == stream_key(stream) for item in inputs()):
+            raise
+
+
+def desktop_route(state, target, path):
+    if state.get('route'):
+        if (state['route']['target'] != target['name'] or
+                state['route']['serial'] != target['properties'].get('object.serial')):
+            raise RuntimeError('The HDMI sink changed. Run stop before selecting a new output.')
+        print(f"Desktop routing already configured for {target['name']}.")
+        return
+    previous = run('pactl', 'get-default-sink')
+    entries = {s['name']: s for s in sinks()}
+    old = entries.get(previous)
+    before = [] if not old or previous == target['name'] else [
+        stream_key(s) for s in inputs() if s['sink'] == old['index'] and not s.get('corked')
+        and s['properties'].get('object.serial') is not None]
+    # Save before changing the default. WirePlumber may immediately move the
+    # applications following it, before explicit move-sink-input calls begin.
+    state['route'] = dict(previous=previous, target=target['name'], inputs=before,
+                          serial=target['properties'].get('object.serial'))
+    write_state(path, state)
+    try:
+        if previous != target['name']:
+            run('pactl', 'set-default-sink', target['name'])
+        for stream in inputs():
+            if stream_key(stream) in before and stream['sink'] == old['index']:
+                move_if_present(stream, target['name'])
+    except BaseException:
+        restore_route(state['route'])
+        del state['route']
+        write_state(path, state)
+        raise
+    print(f"Desktop audio output: {target['name']}")
+
+
+def restore_route(route):
+    entries = {s['name']: s for s in sinks()}
+    source = entries.get(route['target'])
+    previous = route['previous']
+    if previous not in entries or previous == route['target']:
+        return
+    if source and source['properties'].get('object.serial') != route['serial']:
+        return
+    if run('pactl', 'get-default-sink') == route['target']:
+        run('pactl', 'set-default-sink', previous)
+    if source:
+        for stream in inputs():
+            if stream_key(stream) in route['inputs'] and stream['sink'] == source['index']:
+                move_if_present(stream, previous)
+
+
+def matches(sink, out):
+    p = sink['properties']
+    paths = {device(out), f"hw:{out['number']},{out['dev']}"}
+    return (p.get('api.alsa.path') in paths or
+            (str(p.get('alsa.device')) == str(out['dev']) and
+             (p.get('alsa.id') == out['card'] or str(p.get('alsa.card')) == out['number'])))
+
+
+def owned_module(token):
+    # pactl's JSON omits module indices on PipeWire. The tabular list includes them.
+    marker = 'luxmips.owner=' + token
+    for line in run('pactl', 'list', 'short', 'modules').splitlines():
+        fields = line.split('\t')
+        if len(fields) >= 3 and fields[0].isdigit() and fields[1] == 'module-alsa-sink':
+            if 'sink_name=' + SINK in fields[2].split() and marker in fields[2]:
+                return fields[0]
+    return None
+
+
+def stop(state, path):
+    if not state:
+        print('No output managed by luxhdmi-audio.')
+        return
+    if state.get('route'):
+        restore_route(state['route'])
+    module = owned_module(state['token']) if state.get('token') else None
+    if module is not None:
+        run('pactl', 'unload-module', module)
+    if state['restore_switch']:
+        # A different monitor or sound server may now own this PCM.
+        for out in ports():
+            if device(out) == device(state) and out['index'] == state['index']:
+                active = [s for s in sinks() if matches(s, out)]
+                borrowed = state.get('borrowed')
+                same_borrower = borrowed and any(s['name'] == borrowed['name'] and
+                            s['properties'].get('object.serial') == borrowed['serial'] for s in active)
+                foreign = any(s['properties'].get('luxmips.owner') != state.get('token') or
+                              not state.get('token') for s in active)
+                if (same_borrower or (not foreign and not busy(out))) and (jack(out) == 'off' or projector(out)):
+                    if control(out['card'], switch(out)) == 'on' and control(out['card'], switch(out), 'off') != 'off':
+                        raise RuntimeError('Cannot restore the original IEC958 switch.')
+                break
+    path.unlink(missing_ok=True)
+    print('Stopped LuxMIPS HDMI output.')
+
+
+def write_state(path, state):
+    temp = path.with_suffix('.tmp')
+    temp.write_text(json.dumps(state))
+    temp.replace(path)
+
+
+def action(command, state, path):
+    if command == 'stop':
+        return stop(state, path)
+    found = [out for out in ports() if jack(out) == 'on' and projector(out)]
+    if not found:
+        print('No connected LuxMIPS HDMI input advertising stereo 48 kHz.')
+        return 0 if command == 'status' else 1
+    if len(found) != 1:
+        raise RuntimeError('Multiple LuxMIPS HDMI inputs are connected.')
+    out = found[0]
+    entries = sinks()
+    existing = next((s for s in entries if matches(s, out)), None)
+    owner = owned_module(state['token']) if state and state.get('token') else None
+    if not existing and owner is not None and device(state) == device(out):
+        existing = next((s for s in entries if s['name'] == SINK and
+                         s['properties'].get('luxmips.owner') == state['token']), None)
+    cur = control(out['card'], switch(out))
+    if cur not in ('on', 'off'):
+        raise RuntimeError('Unexpected IEC958 switch value.')
+    print(f"{device(out)}, IEC958 switch {cur}, sink {existing['name'] if existing else 'unavailable'}")
+    if command == 'status':
+        return 0
+    if existing:
+        if command == 'use':
+            if state and device(state) != device(out):
+                raise RuntimeError('Another LuxMIPS port is managed. Run stop before switching ports.')
+            borrowed_now = not state
+            if borrowed_now:
+                state = {**out, 'token': None, 'restore_switch': cur == 'off',
+                         'borrowed': dict(name=existing['name'], serial=existing['properties'].get('object.serial'))}
+                write_state(path, state)
+            try:
+                if cur == 'off' and control(out['card'], switch(out), 'on') != 'on':
+                    raise RuntimeError('Cannot enable the HDMI switch.')
+                desktop_route(state, existing, path)
+            except BaseException:
+                if borrowed_now:
+                    stop(state, path)
+                raise
+        return 0
+    if owner is not None or any(s['name'] == SINK for s in entries):
+        raise RuntimeError('Sink name already in use. Existing output retained.')
+    if state:
+        stop(state, path)
+        cur = control(out['card'], switch(out))
+    if busy(out):
+        raise RuntimeError('The HDMI playback PCM is already in use.')
+    previous = run('pactl', 'get-default-sink')
+    state = {**out, 'token': secrets.token_hex(16), 'restore_switch': cur == 'off'}
+    write_state(path, state)
+    try:
+        props = f"sink_properties='node.description=LuxMIPS-HDMI priority.session=1 luxmips.owner={state['token']}'"
+        run('pactl', 'load-module', 'module-alsa-sink', 'device=' + device(out),
+            'sink_name=' + SINK, 'format=s16le', 'channels=2', 'rate=48000', props)
+        for _ in range(20):
+            if any(s['name'] == SINK and s['properties'].get('luxmips.owner') == state['token'] for s in sinks()):
+                break
+            time.sleep(.05)
+        else:
+            raise RuntimeError('PipeWire did not publish the new HDMI sink.')
+        if not owned_module(state['token']):
+            raise RuntimeError('Cannot verify ownership of the new HDMI module.')
+        if previous and previous != SINK and run('pactl', 'get-default-sink') == SINK:
+            run('pactl', 'set-default-sink', previous)
+        if jack(out) != 'on' or not projector(out):
+            raise RuntimeError('The connected display changed during startup.')
+        if cur == 'off' and control(out['card'], switch(out), 'on') != 'on':
+            raise RuntimeError('The HDMI switch did not turn on.')
+        if command == 'use':
+            target = next(s for s in sinks() if s['properties'].get('luxmips.owner') == state['token'])
+            desktop_route(state, target, path)
+    except BaseException:
+        stop(state, path)
+        raise
+    if command == 'start':
+        print(f'Available for individual applications: {SINK}')
+    return 0
+
+
+@contextmanager
+def transaction(path):
+    with (path.parent / 'lock').open('a') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        yield json.loads(path.read_text()) if path.exists() else None
+
+
+def capture_active(board, ssh_bin):
+    from vf320sh import ssh_checked_command
+    result = ssh_checked_command(board, 'cat /sys/devices/platform/hc16xx-hdmirx/status',
+                                 timeout=4, ssh_bin=ssh_bin)
+    lines = set(result.stdout.splitlines())
+    if b'state=locked' in lines and b'vin=1' in lines:
+        return True
+    if b'state=off' in lines and b'vin=0' in lines:
+        return False
+    # Acquisition, relock and teardown are transient, as is a partial sample.
+    return None
+
+
+def watch_sample(board, ssh_bin):
+    if not any(jack(out) == 'on' and projector(out) for out in ports()):
+        return False
+    return capture_active(board, ssh_bin)
+
+
+def adopt_route(path):
+    with transaction(path) as state:
+        if state and state.get('route') and not state.get('watch'):
+            state['watch'] = True
+            write_state(path, state)
+            print('Watching the existing desktop HDMI route.', flush=True)
+
+
+def watch_transition(path, active, latched):
+    # A manual stop suppresses reacquisition until the next viewer session.
+    if active is None:
+        return latched
+    with transaction(path) as state:
+        if not active:
+            if state and state.get('watch'):
+                stop(state, path)
+            return False
+        if state or latched:
+            return True
+        if action('use', None, path) == 0:
+            state = json.loads(path.read_text())
+            state['watch'] = True
+            write_state(path, state)
+            return True
+        return False
+
+
+def watch(path, board, ssh_bin, adopt):
+    with (path.parent / 'watch.lock').open('a') as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise RuntimeError('A LuxMIPS HDMI audio watcher is already running.') from None
+        done = False
+
+        def finish(*_):
+            nonlocal done
+            done = True
+
+        signal.signal(signal.SIGTERM, finish)
+        signal.signal(signal.SIGINT, finish)
+        unavailable = False
+        latched = False
+        last_error = None
+        print(f'Watching the HDMI input on {board}. Ctrl-C ends watching.', flush=True)
+        try:
+            if adopt:
+                adopt_route(path)
+            while not done:
+                try:
+                    active = watch_sample(board, ssh_bin)
+                    unavailable = False
+                except (OSError, RuntimeError, ValueError, subprocess.TimeoutExpired) as exc:
+                    if not unavailable:
+                        print(f'Cannot confirm HDMI capture: {exc}', file=sys.stderr)
+                    unavailable = True
+                    active = None
+                try:
+                    latched = watch_transition(path, active, latched)
+                    last_error = None
+                except (OSError, RuntimeError, ValueError, subprocess.TimeoutExpired) as exc:
+                    if str(exc) != last_error:
+                        print(f'HDMI routing: {exc}', file=sys.stderr)
+                    last_error = str(exc)
+                for _ in range(12):
+                    if done:
+                        break
+                    time.sleep(.25)
+        finally:
+            watch_transition(path, False, latched)
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('command', choices=['start', 'use', 'watch', 'status', 'stop'])
+    p.add_argument('--board', default='luxmips.local', help='projector SSH host for watch')
+    p.add_argument('--ssh-bin', default='ssh', help='OpenSSH executable used by vf320sh for watch')
+    p.add_argument('--adopt', action='store_true', help='watch an existing manual use route and restore it on exit')
+    args = p.parse_args()
+    if args.adopt and args.command != 'watch':
+        p.error('--adopt applies to watch')
+    # One transaction per desktop user. Runtime state expires on logout.
+    folder = Path(os.environ['XDG_RUNTIME_DIR']) / 'luxhdmi-audio'
+    path = folder / 'state.json'
+    if args.command in ('status', 'stop') and not folder.exists():
+        return action(args.command, None, path)
+    folder.mkdir(mode=0o700, exist_ok=True)
+    if args.command == 'watch':
+        return watch(path, args.board, args.ssh_bin, args.adopt)
+    with transaction(path) as state:
+        return action(args.command, state, path)
+
+
+if __name__ == '__main__':
+    try:
+        sys.exit(main())
+    except (OSError, ValueError, RuntimeError, KeyError, subprocess.TimeoutExpired) as error:
+        sys.exit(f'luxhdmi-audio: {error}')

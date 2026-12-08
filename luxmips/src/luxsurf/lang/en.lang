@@ -1,0 +1,52 @@
+# luxsurf (the web browser): English. English (en.lang) is the master; every language has the same keys.
+# Installed as /usr/share/luxmips/lang/luxsurf/en.lang; luxi18n.py check luxmips/src/luxsurf/lang
+@code = en
+
+# Start page (res/start.tmpl.html, made by tools/mkstart.py)
+page.title = New tab
+
+# %s: the toolbar button's label (toolbar.block)
+page.adblock = ad blocking: the %s button at the top
+page.search = Search DuckDuckGo or type an address
+
+# the search button (LuxMenu kb.find)
+page.search_go = Search
+page.sites = Sites
+# under the brand: what the browser cannot do, said before anyone tries
+page.basic = Lightweight browser without JavaScript. Great for Wikipedia, docs and plain articles; video sites, social networks and web apps will not work.
+
+# the Wikipedia edition of this language (host name, not a translation)
+page.wikipedia = en.wikipedia.org
+
+# the remote hint line: OK, BACK and PLAY are the remote's key names and stay as they are
+hint.arrows_key = Arrows
+hint.arrows = select
+hint.ok = opens
+hint.back = goes back, hold to exit
+hint.play = keyboard
+
+# On-screen keyboard (frontend/lux_nav.c)
+osk.hint_field = Type into field...  (BACK / PLAY to close)
+osk.hint_address = Address or search...  (BACK / PLAY to close)
+
+# key labels (the keys are 88-316 px wide at 15 px: keep them short)
+osk.shift = Shift
+osk.space = Space
+
+# deletes the character before the cursor
+osk.del = Del
+
+# opens what was typed in the address bar
+osk.go = Go
+
+# Enter in a page field (submits a form)
+osk.enter = Enter
+
+# Toolbar buttons. NOT USED YET: the labels are in NetSurf's gui.c (patches/netsurf-0001-luxsurf.patch);
+# they are here so that the patch only needs lux_text("toolbar.home") etc. (see frontend/lux_nav.h).
+toolbar.home = Home
+toolbar.block = Block
+toolbar.block_off = Block: off
+
+# %u: requests blocked on this page
+toolbar.block_count = Block: %u

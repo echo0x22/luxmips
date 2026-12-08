@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The projector menu's palette (docs/linux/ui/LUXMENU_DESIGN.md 6): Ashen Ember and warm light. -->
+<resources>
+    <color name="ember">#FF050403</color>
+    <color name="wall">#FF050403</color>
+    <color name="surface">#FF16181B</color>
+    <color name="surface2">#FF1F2125</color>
+    <color name="ink">#FFFFF0DA</color>
+    <color name="beam">#FFFFF4E4</color>
+    <color name="lux">#FFFFD696</color>
+    <color name="amber">#FFF5A63C</color>
+    <color name="dim">#FFBEAC94</color>
+    <color name="mute">#FF948572</color>
+    <color name="line">#FF463D33</color>
+    <color name="red">#FFFF6054</color>
+    <color name="green">#FF78E4A0</color>
+    <color name="blue">#FF60AAFF</color>
+    <color name="cyan">#FF68D6CE</color>
+    <color name="violet">#FFAC7CFF</color>
+</resources>

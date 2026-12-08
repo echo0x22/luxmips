@@ -1,0 +1,87 @@
+# luxchess texts: Türkçe (tr), translated from en.lang (the source; same keys)
+# Format: key = value (UTF-8); "#" starts a comment; "\n" is a line break. Installed in
+# /usr/share/luxmips/lang/luxchess/ and read through luxmips/src/luxi18n.h (domain "luxchess").
+# Check after an edit: python3 luxmips/tools/luxi18n.py check luxmips/src/luxchess/lang
+@code = tr
+@rtl = 0
+
+# The panel: title and what is being played
+title = Satranç
+mode.vs_ai = Bilgisayara karşı
+mode.pvp = İki oyuncu
+
+# The players' cards
+player.you = Sen
+player.computer = Bilgisayar
+side.white = Beyaz
+side.black = Siyah
+status.your_move = Sıra sende
+status.to_move = Hamle sırası
+status.thinking = Düşünüyor
+status.hinting = İpucu aranıyor
+# after "Your move · "
+status.check = şah!
+status.winner = Kazandı
+status.lost = Kaybetti
+
+# The result card: a title and a line under it
+result.checkmate = Şah mat
+result.stalemate = Pat
+result.draw = Berabere
+result.white_wins = Beyaz kazandı
+result.black_wins = Siyah kazandı
+result.you_win = Kazandın!
+result.computer_wins = Bilgisayar kazandı
+result.repetition = Üç kez tekrar
+result.fifty = 50 hamle kuralı
+result.material = Mat için yeterli taş yok
+
+# Key hints: what the remote's keys OK, BACK, PLAY and the arrows do
+key.move = Oyna
+key.cancel = İptal
+key.menu = Menü
+key.change = Değiştir
+key.choose = Seç
+key.close = Kapat
+key.start = Başlat
+# back to the board from the result card
+key.board = Tahtaya dön
+
+# The game menu
+menu.title = Oyun menüsü
+menu.resume = Devam et
+menu.new = Yeni oyun…
+menu.undo = Hamleyi geri al
+menu.hint = İpucu
+menu.level = Zorluk
+menu.rotate = Tahtayı döndür
+menu.flip = Tahtayı çevir
+menu.theme = Tahta
+menu.quit = Çık
+value.auto = Otomatik
+value.off = Kapalı
+
+# The new-game card
+new.title = Yeni oyun
+new.opponent = Rakip
+new.computer = Bilgisayar
+new.friend = Arkadaş
+new.colour = Rengim
+new.random = Rastgele
+new.start = Oyunu başlat
+new.rotate_note = Her hamleden sonra tahta, sırası gelen oyuncuya doğru döner
+
+# Difficulty levels: 1-3 our own engine, 4-8 Stockfish (Master and Grandmaster are the top two)
+level.1 = Acemi
+level.2 = Öğrenci
+level.3 = Amatör
+level.4 = Orta seviye
+level.5 = Kulüp oyuncusu
+level.6 = Güçlü oyuncu
+level.7 = Usta
+level.8 = Büyükusta
+
+# Board colours
+theme.wood = Ahşap
+theme.tournament = Turnuva
+theme.ice = Buz

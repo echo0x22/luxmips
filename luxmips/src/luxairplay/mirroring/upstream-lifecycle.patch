@@ -1,0 +1,250 @@
+--- /dev/null
++++ b/lib/media_lifecycle.h
+@@ -0,0 +1,12 @@
++/* SPDX-License-Identifier: LGPL-2.1-or-later */
++#ifndef MEDIA_LIFECYCLE_H
++#define MEDIA_LIFECYCLE_H
++enum media_event {
++    MEDIA_NONE,
++    CTRL_FIN, CTRL_RESET, CTRL_TIMEOUT, CTRL_PARSE, CTRL_IO, CTRL_REQUESTED,
++    CTRL_RESPONSE_CLOSE, CTRL_SERVER_STOP,
++    TEARDOWN_FULL, TEARDOWN_110, TEARDOWN_96, TEARDOWN_BOTH,
++    MIRROR_HEADER_FIN, MIRROR_PAYLOAD_FIN, MIRROR_TCP_RESET, MIRROR_IO,
++    MIRROR_UNSUPPORTED, MEDIA_EVENT_COUNT
++};
++#endif
+--- a/lib/httpd.h
++++ b/lib/httpd.h
+@@ -17,6 +17,7 @@
+ 
+ #include "logger.h"
+ #include "http_request.h"
++#include "media_lifecycle.h"
+ #include "http_response.h"
+ 
+ typedef struct httpd_s httpd_t;
+@@ -34,7 +35,7 @@
+     void* (*conn_init)(void *opaque, unsigned char *local, int locallen, unsigned char *remote,
+                        int remotelen, unsigned int zone_id);
+     void  (*conn_request)(void *ptr, http_request_t *request, http_response_t **response);
+-    void  (*conn_destroy)(void *ptr);
++    void  (*conn_destroy)(void *ptr, enum media_event reason);
+ };
+ typedef struct httpd_callbacks_s httpd_callbacks_t;
+ bool httpd_nohold(httpd_t *httpd);
+--- a/lib/httpd.c
++++ b/lib/httpd.c
+@@ -208,7 +208,7 @@
+ }
+ 
+ static void
+-httpd_remove_connection(httpd_t *httpd, http_connection_t *connection, int sock_err)
++httpd_remove_connection(httpd_t *httpd, http_connection_t *connection, int sock_err, enum media_event reason)
+ {
+     int socket_fd = connection->socket_fd;
+     if (sock_err) {
+@@ -226,7 +226,7 @@
+     logger_log(httpd->logger, LOGGER_DEBUG, "removing connection type %s socket %d conn %p", typename[connection->type],
+                socket_fd, connection->user_data);
+     if (connection->user_data) {
+-        httpd->callbacks.conn_destroy(connection->user_data);
++        httpd->callbacks.conn_destroy(connection->user_data, reason);
+         connection->user_data = NULL;
+     }
+     if (socket_fd != -1) {
+@@ -411,14 +411,14 @@
+                 continue;
+             }
+             if (connection->pending_remove) {
+-                httpd_remove_connection(httpd, connection, 0);
++                httpd_remove_connection(httpd, connection, 0, CTRL_REQUESTED);
+                 continue;
+             }
+             if (now - connection->last_active > timeout_limit) {
+                 logger_log(httpd->logger, LOGGER_WARNING,
+                            "httpd closing dead connection on socket %d after timeout_limit = %d seconds of inactivity",
+                             connection->socket_fd, timeout_limit);
+-                httpd_remove_connection(httpd, connection, 0);
++                httpd_remove_connection(httpd, connection, 0, CTRL_TIMEOUT);
+                 continue;
+             }
+             socket_fd = connection->socket_fd;
+@@ -500,13 +500,15 @@
+ 
+             int ret = (int) recv(connection->socket_fd, buffer, sizeof(buffer), 0);
+             if (ret == 0) {
+-                httpd_remove_connection(httpd, connection, 0);
++                httpd_remove_connection(httpd, connection, 0, CTRL_FIN);
+                 continue;
+             } else if (ret == -1) {
+                 if (errno == SOCKET_ERRORNAME(EAGAIN) || errno == SOCKET_ERRORNAME(EWOULDBLOCK) || errno == SOCKET_ERRORNAME(EINTR)) {
+                     continue;
+                 } else {
+-                    httpd_remove_connection(httpd, connection, SOCKET_GET_ERROR());
++                    int err = SOCKET_GET_ERROR();
++                    httpd_remove_connection(httpd, connection, err,
++                        err == SOCKET_ERRORNAME(ECONNRESET) ? CTRL_RESET : CTRL_IO);
+                     continue;
+                 }
+             } else {
+@@ -518,7 +520,7 @@
+                 ret = http_request_add_event_data(connection->request, buffer, (size_t) recv_datalen);
+                 if (ret != 0) {
+                     logger_log(httpd->logger, LOGGER_ERR, "httd error in adding event data (too large?)): size = %d", recv_datalen);		  
+-                    httpd_remove_connection(httpd, connection, 0);
++                    httpd_remove_connection(httpd, connection, 0, CTRL_PARSE);
+                     continue;
+                 }
+                 size_t header_len = 0;
+@@ -557,7 +559,7 @@
+                            http_request_get_error_description(connection->request),
+                            data);
+                 free (data);
+-                httpd_remove_connection(httpd, connection, 0);
++                httpd_remove_connection(httpd, connection, 0, CTRL_PARSE);
+                 continue;
+             }
+ 
+@@ -608,7 +610,7 @@
+ 
+                     if (http_response_get_disconnect(response)) {
+                         logger_log(httpd->logger, LOGGER_INFO, "Disconnecting on software request");
+-                        httpd_remove_connection(httpd, connection, 0);
++                        httpd_remove_connection(httpd, connection, 0, CTRL_RESPONSE_CLOSE);
+                     }
+                     http_response_destroy(response);
+                 } else {
+@@ -635,7 +637,7 @@
+             continue;
+         }
+         logger_log(httpd->logger, LOGGER_INFO, "Removing connection for socket %d", connection->socket_fd);
+-        httpd_remove_connection(httpd, connection, 0);
++        httpd_remove_connection(httpd, connection, 0, CTRL_SERVER_STOP);
+     }
+ 
+     /* Close server sockets since they are not used any more */
+--- a/lib/raop.h
++++ b/lib/raop.h
+@@ -19,6 +19,7 @@
+ #define RAOP_H
+ 
+ #include "dnssd.h"
++#include "media_lifecycle.h"
+ #include "stream.h"
+ #include "raop_ntp.h"
+ #include "airplay_video.h"
+@@ -90,6 +91,7 @@
+     /* Enrollment receives only the client public key authenticated by PIN setup.
+      * Events expose fixed phase codes; the opaque connection token is never logged. */
+     bool (*enroll_pin_key)(void *cls, const char *pk);
++    void (*media_event)(void *cls, enum media_event event, bool owner);
+     void (*pin_event)(void *cls, const void *connection, enum pin_event event);
+     void* cls;
+ 
+--- a/lib/raop.c
++++ b/lib/raop.c
+@@ -565,11 +565,13 @@
+ }
+ 
+ static void
+-conn_destroy(void *ptr) {
++conn_destroy(void *ptr, enum media_event reason) {
+     raop_conn_t *conn = ptr;
+     raop_t *raop = conn->raop;
+     logger_log(raop->logger, LOGGER_DEBUG, "Destroying connection");
+ 
++    if (raop->callbacks.media_event)
++        raop->callbacks.media_event(raop->callbacks.cls, reason, conn->raop_rtp_mirror != NULL);
+     if (raop->callbacks.conn_destroy) {
+         raop->callbacks.conn_destroy(raop->callbacks.cls);
+     }
+@@ -591,6 +593,8 @@
+         raop->callbacks.video_flush(raop->callbacks.cls);
+     }
+ 
++    if (raop->callbacks.media_event)
++        raop->callbacks.media_event(raop->callbacks.cls, MEDIA_NONE, false);
+     free(conn->local);
+     free(conn->remote);
+     pairing_session_destroy(conn->session);
+--- a/lib/raop_handlers.h
++++ b/lib/raop_handlers.h
+@@ -1355,9 +1355,15 @@
+         }
+     }
+     plist_free(req_root_node);
++    if (raop->callbacks.media_event)
++        raop->callbacks.media_event(raop->callbacks.cls,
++            teardown_96 ? (teardown_110 ? TEARDOWN_BOTH : TEARDOWN_96) :
++            (teardown_110 ? TEARDOWN_110 : TEARDOWN_FULL), conn->raop_rtp_mirror != NULL);
+     logger_log(raop->logger, LOGGER_DEBUG, "TEARDOWN request,  96=%d, 110=%d", teardown_96, teardown_110);
+   
+-    http_response_add_header(response, "Connection", "close");
++    /* An audio-only stop leaves the video session on this control socket. */
++    if (!teardown_96 || teardown_110)
++        http_response_add_header(response, "Connection", "close");
+   
+     if (teardown_96) {
+         if (conn->raop_rtp) {
+@@ -1396,4 +1402,6 @@
+             raop->callbacks.video_reset(raop->callbacks.cls, RESET_TYPE_HLS_SHUTDOWN);
+         }
+     }
+-}
++    if (raop->callbacks.media_event)
++        raop->callbacks.media_event(raop->callbacks.cls, MEDIA_NONE, false);
++}
+--- a/lib/raop_rtp_mirror.c
++++ b/lib/raop_rtp_mirror.c
+@@ -187,6 +187,7 @@
+     unsigned char* payload = NULL;
+     unsigned int readstart = 0;
+     bool conn_reset = false;
++    enum media_event exit_reason = MEDIA_NONE;
+     uint64_t ntp_timestamp_nal = 0;
+     uint64_t ntp_timestamp_raw = 0;
+     uint64_t ntp_timestamp_remote = 0;
+@@ -307,6 +308,8 @@
+             if (payload == NULL && ret == 0) {
+                 logger_log(raop_rtp_mirror->logger, LOGGER_DEBUG,
+                            "raop_rtp_mirror tcp socket was closed by client (recv returned 0); got %d bytes of 128 byte header",readstart);
++                if (raop_rtp_mirror->callbacks.media_event)
++                    raop_rtp_mirror->callbacks.media_event(raop_rtp_mirror->callbacks.cls, MIRROR_HEADER_FIN, true);
+                 FD_CLR(stream_fd, &rfds);
+                 stream_fd = -1;
+                 continue;
+@@ -315,7 +318,8 @@
+                 if (sock_err == SOCKET_ERRORNAME(EAGAIN) || sock_err == SOCKET_ERRORNAME(EWOULDBLOCK)) continue; // Timeouts can happen even if the connection is fine
+                 logger_log(raop_rtp_mirror->logger, LOGGER_ERR,
+                            "raop_rtp_mirror error  in header recv: %d %s", sock_err, SOCKET_ERROR_STRING(sock_err));
+-                if (sock_err == SOCKET_ERRORNAME(ECONNRESET)) conn_reset = true;; 
++                exit_reason = sock_err == SOCKET_ERRORNAME(ECONNRESET) ? MIRROR_TCP_RESET : MIRROR_IO;
++                if (sock_err == SOCKET_ERRORNAME(ECONNRESET)) conn_reset = true; 
+                 break;
+             }
+ 
+@@ -383,12 +387,14 @@
+             }
+ 
+             if (ret == 0) {
++                exit_reason = MIRROR_PAYLOAD_FIN;
+                 logger_log(raop_rtp_mirror->logger, LOGGER_ERR, "raop_rtp_mirror tcp socket was closed by client (recv returned 0)");
+                 break;
+             } else if (ret == -1) {
+                 int sock_err = SOCKET_GET_ERROR();
+                 if (sock_err == SOCKET_ERRORNAME(EAGAIN) || sock_err == SOCKET_ERRORNAME(EWOULDBLOCK)) continue; // Timeouts can happen even if the connection is fine
+                 logger_log(raop_rtp_mirror->logger, LOGGER_ERR, "raop_rtp_mirror error in recv: %d %s", sock_err, SOCKET_ERROR_STRING(sock_err));
++                exit_reason = sock_err == SOCKET_ERRORNAME(ECONNRESET) ? MIRROR_TCP_RESET : MIRROR_IO;
+                 if (errno == SOCKET_ERRORNAME(ECONNRESET)) conn_reset = true;
+                 break;
+             }
+@@ -847,6 +853,9 @@
+             }
+         }
+     }
++    if (unsupported_codec) exit_reason = MIRROR_UNSUPPORTED;
++    if (exit_reason != MEDIA_NONE && raop_rtp_mirror->callbacks.media_event)
++        raop_rtp_mirror->callbacks.media_event(raop_rtp_mirror->callbacks.cls, exit_reason, true);
+     if (payload) {
+         free(payload);
+     }

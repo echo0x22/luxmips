@@ -1,0 +1,13 @@
+# luxdlna: 简体中文 (zh-CN); English (en.lang) is the source, the keys and printf conversions match it.
+@code = zh-CN
+@name = 简体中文
+@rtl = 0
+
+dlna.caps = 来自播放器的视频
+dlna.ask.title = 播放此视频？
+dlna.ask.line1 = 按 OK 允许此发送端。
+dlna.failed = 无法播放此视频流。
+dlna.ready = Wi-Fi 已就绪
+dlna.ready.line1 = 在 DLNA 应用中选择 %s。
+dlna.line2 = AAC / Opus 以系统音量播放。按 BACK 关闭。
+dlna.label = 来自播放器的视频

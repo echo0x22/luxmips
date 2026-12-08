@@ -1,0 +1,84 @@
+#!/bin/bash
+# prism-port — cross-build a port recipe into a .prism package (binhost side).
+#
+# A port lives in luxmips/prism/ports/<name>/recipe.sh and defines:
+#   NAME VERSION SRC_URL SRC_SHA256        metadata (CLASS defaults to userland,
+#   [CLASS] [REQUIRES]                      REQUIRES to empty)
+#   build()     cwd = unpacked source; $CC $CXX $STRIP $CFLAGS $LDFLAGS $JOBS set
+#   package()   install into $DEST (payload root — $DEST/usr/local/bin/x -> /usr/local/bin/x)
+#
+# Sources are cached in ports/.distfiles (sha256-pinned), builds run in
+# ports/.work/<name> (both gitignored). Output lands in repo/packages and the
+# repo is reindexed — a running prism-serve picks it up immediately.
+#
+# Toolchain and flags: toolchain-7x, tuned for the 74Kc, static (the device has busybox and
+# only a partial donor glibc), stripped.
+#
+# Usage: prism-port <name>... | --list
+set -euo pipefail
+HERE="$(cd "$(dirname "$0")" && pwd)"
+PRISM="$(cd "$HERE/.." && pwd)"
+REPO_DIR="$PRISM/repo"
+PORTS="$PRISM/ports"
+DIST="$PORTS/.distfiles"
+WORK="$PORTS/.work"
+TC="$(cd "$PRISM/../../clean_dev/linux_modern/toolchain-7x/bin" && pwd)"
+
+export PATH="$TC:$PATH"
+export CC=mipsel-linux-gcc CXX=mipsel-linux-g++ STRIP=mipsel-linux-strip
+export AR=mipsel-linux-ar RANLIB=mipsel-linux-ranlib
+export CFLAGS="${CFLAGS:--O2 -march=mips32r2 -mtune=74kc -fomit-frame-pointer}"
+export LDFLAGS="${LDFLAGS:--static}"
+export JOBS="$(nproc)"
+
+if [ "${1:-}" = "--list" ] || [ $# -eq 0 ]; then
+	echo "ports:"
+	for r in "$PORTS"/*/recipe.sh; do
+		[ -f "$r" ] || continue
+		(unset NAME VERSION; . "$r"; printf '  %-12s %s\n' "$NAME" "$VERSION")
+	done
+	exit 0
+fi
+
+build_port() {
+	local recipe="$PORTS/$1/recipe.sh"
+	[ -f "$recipe" ] || { echo "no such port: $1 ($recipe)"; return 1; }
+	(
+	CLASS=userland REQUIRES=""
+	. "$recipe"
+	echo "== $NAME $VERSION =="
+
+	mkdir -p "$DIST" "$WORK"
+	local src="$DIST/${SRC_FILE:-$(basename "$SRC_URL")}"
+	if [ ! -f "$src" ]; then
+		echo "  fetch $SRC_URL"
+		curl -fsSL -o "$src.part" "$SRC_URL" && mv "$src.part" "$src"
+	fi
+	echo "$SRC_SHA256  $src" | sha256sum -c --quiet \
+		|| { echo "  sha256 MISMATCH for $src"; return 1; }
+
+	local wd="$WORK/$NAME"
+	rm -rf "$wd"
+	mkdir -p "$wd/src" "$wd/dest"
+	case "$src" in
+	*.tar.gz|*.tgz|*.tar.bz2|*.tar.xz)
+		tar -xf "$src" -C "$wd/src" --strip-components=1 ;;
+	*)	cp "$src" "$wd/src/" ;;
+	esac
+
+	export DEST="$wd/dest"
+	cd "$wd/src"
+	build
+	package
+	[ -n "$(find "$DEST" -type f)" ] || { echo "  package() left \$DEST empty"; return 1; }
+
+	"$HERE/prism-build" "$DEST" --name "$NAME" --version "$VERSION" \
+		--class "$CLASS" ${REQUIRES:+--requires "$REQUIRES"} \
+		-o "$REPO_DIR/packages"
+	)
+}
+
+for name in "$@"; do
+	build_port "$name"
+done
+"$HERE/prism-index" "$REPO_DIR"

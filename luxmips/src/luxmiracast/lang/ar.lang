@@ -1,0 +1,23 @@
+# luxmiracast: العربية (ar); English (en.lang) is the source, the keys and printf conversions match it.
+@code = ar
+@name = العربية
+@rtl = 1
+
+mc.ready.who = جاهز على Wi-Fi. اضغط OK لقبول الاتصال.
+mc.ready.lan = الكمبيوتر وAndroid: اضغط Win+K أو «شاشة لاسلكية» / LuxLink أو GNOME Network Displays.
+mc.p2p_state = وضع Wi-Fi Direct: %s
+mc.net_state = الشبكة %s
+mc.on = تشغيل
+mc.off = إيقاف
+mc.ask.title = جهاز
+mc.ask.p2p = يريد عرض شاشته هنا (Wi-Fi Direct)
+mc.ask.lan = يريد عرض شاشته هنا (الشبكة)
+mc.ask.pin = أدخل رمز PIN هذا على الجهاز.
+mc.ask.ok = اضغط OK للسماح لهذا المرسل.
+mc.ask.deny = BACK يرفض الطلب.
+mc.msg.back = BACK للعودة إلى البث.
+mc.connecting.title = جار الاتصال…
+mc.ended.title = انتهى البث
+mc.ended.who = جاهز لاتصال جديد.
+mc.stopping.title = جار الإيقاف…
+mc.playing = BACK للإيقاف

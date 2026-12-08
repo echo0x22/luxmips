@@ -1,0 +1,23 @@
+# luxmiracast: Suomi (fi); English (en.lang) is the source, the keys and printf conversions match it.
+@code = fi
+@name = Suomi
+@rtl = 0
+
+mc.ready.who = Valmiina Wi-Fissä. Hyväksy yhteys painamalla OK.
+mc.ready.lan = PC ja Android: Win+K, Langaton näyttö / LuxLink tai GNOME Network Displays.
+mc.p2p_state = Wi-Fi Direct %s
+mc.net_state = Verkko %s
+mc.on = päällä
+mc.off = pois
+mc.ask.title = Laite
+mc.ask.p2p = Haluaa näyttää näyttönsä täällä (Wi-Fi Direct)
+mc.ask.lan = Haluaa näyttää näyttönsä täällä (verkko)
+mc.ask.pin = Anna tämä PIN-koodi laitteella.
+mc.ask.ok = Salli tämä lähettäjä painamalla OK.
+mc.ask.deny = BACK hylkää pyynnön.
+mc.msg.back = BACK palaa Peilaukseen.
+mc.connecting.title = Yhdistetään…
+mc.ended.title = Peilaus päättyi
+mc.ended.who = Valmiina uuteen yhteyteen.
+mc.stopping.title = Lopetetaan…
+mc.playing = BACK lopettaa

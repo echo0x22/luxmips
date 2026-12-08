@@ -1,0 +1,59 @@
+# luxcdb (Luanti content from ContentDB): Ελληνικά. English (en.lang) is the master; every language has the same keys.
+# Texts luxcdb writes into the files LuxMenu shows (done file, games.tsv). Installed as
+# /usr/share/luxmips/lang/luxcdb/el.lang; luxi18n.py check luxmips/src/luxcdb/lang
+@code = el
+
+# Errors in /run/luxcdb/done that LuxMenu shows as they are (codes space, type, exists)
+err.space_needs = Χρειάζεται %llu MB, ελεύθερα %lld MB
+
+# any other "space" error (the technical text goes to the log)
+err.no_space = Το USB στικ είναι γεμάτο
+err.type_none = Δεν βρέθηκε έγκυρο mod, πακέτο mod ή παιχνίδι
+
+# %s: what it is instead (type.*)
+err.type_not_txp = Δεν είναι πακέτο υφών (%s)
+
+# first %s: the type asked for, second: the type found (type.*)
+err.type_wrong = Αναμενόταν: %s, βρέθηκε: %s
+
+# %s: the package name
+err.type_folder = Εγκατάσταση: δεν βρέθηκε κατάλληλο όνομα φακέλου για %s
+
+# first %s: the type (type.*), second: the folder name
+err.exists = Είναι ήδη εγκατεστημένο άλλο περιεχόμενο (%s) με όνομα %s
+
+# any other "exists" error
+err.exists_folder = Υπάρχει ήδη φάκελος με αυτό το όνομα
+
+# content types in the messages above
+type.nothing = τίποτα
+type.mod = mod
+type.modpack = πακέτο mod
+type.game = παιχνίδι
+type.texture_pack = πακέτο υφών
+type.unknown = άγνωστο
+
+# Notes of the catalogue (catalog/catalog.tsv, "note" column) and of built-in games: the key is
+# "note." + the English note in lower case, every run of other characters as "_", at most 48
+# characters (cdb_note() in cdb_util.c); a note without a key stays English
+note.built_in = Ενσωματωμένο
+note.builds_16_levels_on_the_first_start = Δημιουργεί 16 επίπεδα στην πρώτη εκκίνηση
+note.classic_minetest_its_mapgen_gc_comes_from_patch_ = Κλασικό Minetest· το GC της γεννήτριας χαρτών προέρχεται από το patch 0007
+note.content_alcohol_tobacco = Περιεχόμενο: αλκοόλ, καπνός
+note.content_alcohol_tobacco_gambling_gore_horror_vio = Περιεχόμενο: αλκοόλ, καπνός, τζόγος, αίμα, τρόμος, βία
+note.contentdb_serves_release_0_4_to_5_18 = Το ContentDB δίνει την έκδοση 0.4 για το 5.18
+note.content_horror = Περιεχόμενο: τρόμος
+note.crashes_on_5_18 = Κολλάει στο 5.18
+note.crashes_on_5_18_strict_vectors = Κολλάει στο 5.18 (αυστηρά διανύσματα)
+note.crashes_on_v6 = Κολλάει με v6
+note.does_not_load = Δεν φορτώνει
+note.garbage_collector_churn = Μεγάλος φόρτος συλλογής απορριμμάτων
+note.gore_garbage_collector_churn = Αίμα· μεγάλος φόρτος συλλογής απορριμμάτων
+note.if_the_first_start_fails_start_it_again = Αν η πρώτη εκκίνηση αποτύχει, ξεκινήστε το ξανά
+note.images_106_mb_as_shipped = Εικόνες 106 MB όπως διατίθενται
+note.images_94_mb_22_mb_even_at_256_px_crashes_on_v6 = Εικόνες 94 MB: +22 MB ακόμη και στα 256 px· κολλάει με v6
+note.learn_the_basics = Μάθετε τα βασικά
+note.lua_heap_grew_to_313_mb_in_15_s = Η μνήμη Lua έφτασε τα 313 MB σε 15 s
+note.needs_a_trusted_mod_ffi = Χρειάζεται έμπιστο mod (FFI)
+note.server_10_24x_minetest_game_at_idle = Διακομιστής σε αδράνεια 10-24x το Minetest Game
+note.survival_sim = Προσομοίωση επιβίωσης

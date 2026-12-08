@@ -1,0 +1,139 @@
+#!/usr/bin/env python3
+"""prism-index — (re)generate index.tsv + index.sha256 for a prism repo dir.
+
+Usage: prism-index <repo-dir>     # expects <repo-dir>/packages/*.prism
+Index columns: name version arch class sha256 size filename
+"""
+import hashlib
+import os
+import re
+import subprocess
+import sys
+import tarfile
+
+
+ARCH = "mipsel"
+CLASSES = {
+    "core", "kernel", "firmware", "driver", "userland", "tool", "debug",
+    "experimental", "dtb",
+}
+TOKEN_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+-]*$")
+SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
+
+
+def sha256_file(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 16), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def version_compare(left, right):
+    if left == right:
+        return 0
+    env = os.environ.copy()
+    env["LC_ALL"] = "C"
+    result = subprocess.run(
+        ["sort", "-V"], input=f"{left}\n{right}\n", text=True,
+        capture_output=True, check=True, env=env,
+    )
+    ordered = result.stdout.splitlines()
+    if ordered == [left, right]:
+        return -1
+    if ordered == [right, left]:
+        return 1
+    raise ValueError(f"cannot compare versions {left!r} and {right!r}")
+
+
+def package_record(full, filename):
+    try:
+        with tarfile.open(full) as archive:
+            member = archive.getmember("manifest")
+            if not member.isfile():
+                raise ValueError("manifest is not a regular file")
+            manifest_file = archive.extractfile(member)
+            if manifest_file is None:
+                raise ValueError("manifest is unreadable")
+            manifest = manifest_file.read().decode("utf-8")
+    except (KeyError, tarfile.TarError, UnicodeDecodeError) as exc:
+        raise ValueError(f"invalid package {filename}: {exc}") from exc
+
+    fields = {}
+    for line in manifest.splitlines():
+        if ": " not in line or line.startswith(("F ", "D ", "L ")):
+            continue
+        key, value = line.split(": ", 1)
+        if key in fields:
+            raise ValueError(f"invalid package {filename}: duplicate manifest key {key!r}")
+        fields[key] = value
+    missing = [key for key in ("Name", "Version", "Arch", "Class")
+               if not fields.get(key)]
+    if missing:
+        raise ValueError(f"invalid package {filename}: missing {', '.join(missing)}")
+    name = fields["Name"]
+    version = fields["Version"]
+    arch = fields["Arch"]
+    package_class = fields["Class"]
+    if not TOKEN_RE.fullmatch(name):
+        raise ValueError(f"invalid package name in {filename}: {name!r}")
+    if not TOKEN_RE.fullmatch(version):
+        raise ValueError(f"invalid version in {filename}: {version!r}")
+    if arch != ARCH:
+        raise ValueError(f"unsupported architecture in {filename}: {arch!r}")
+    if package_class not in CLASSES:
+        raise ValueError(f"invalid class in {filename}: {package_class!r}")
+    if package_class in ("kernel", "driver"):
+        kernel_release = fields.get("Kernel-Release", "")
+        if not TOKEN_RE.fullmatch(kernel_release):
+            raise ValueError(
+                f"invalid package {filename}: Class {package_class} requires Kernel-Release"
+            )
+    expected = f"{name}_{version}_{arch}.prism"
+    if filename != expected:
+        raise ValueError(f"package filename mismatch: {filename!r} != {expected!r}")
+    digest = sha256_file(full)
+    if not SHA256_RE.fullmatch(digest):
+        raise ValueError(f"invalid sha256 for {filename}")
+    return {
+        "name": name,
+        "version": version,
+        "arch": arch,
+        "class": package_class,
+        "sha256": digest,
+        "size": os.path.getsize(full),
+        "filename": filename,
+    }
+
+
+def main():
+    repo = sys.argv[1] if len(sys.argv) > 1 else "."
+    pkgdir = os.path.join(repo, "packages")
+    selected = {}
+    for fn in sorted(os.listdir(pkgdir)):
+        if not fn.endswith(".prism"):
+            continue
+        full = os.path.join(pkgdir, fn)
+        record = package_record(full, fn)
+        key = (record["name"], record["arch"])
+        previous = selected.get(key)
+        if previous is None or version_compare(previous["version"], record["version"]) < 0:
+            selected[key] = record
+    rows = []
+    for key in sorted(selected):
+        record = selected[key]
+        rows.append("\t".join([
+            record["name"], record["version"], record["arch"], record["class"],
+            record["sha256"], str(record["size"]), record["filename"],
+        ]))
+    index = "\n".join(rows) + "\n"
+    with open(os.path.join(repo, "index.tsv"), "w") as f:
+        f.write(index)
+    isha = hashlib.sha256(index.encode()).hexdigest()
+    with open(os.path.join(repo, "index.sha256"), "w") as f:
+        f.write(f"{isha}  index.tsv\n")
+    print(f"indexed {len(rows)} packages; index sha256 {isha[:16]}…")
+
+
+if __name__ == "__main__":
+    main()

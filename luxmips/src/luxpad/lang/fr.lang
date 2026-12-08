@@ -1,0 +1,22 @@
+# luxpad (controller setup): the prompts mkassets.py renders into the language packs; en.lang is the master.
+# "BACK" is the remote's key and stays as it is.
+@code = fr
+@rtl = 0
+title = Réglage de la manette
+done = Terminé ! Les boutons sont enregistrés
+footer = BACK sur la télécommande : quitter
+step.triangle = Appuyez sur le bouton du HAUT à droite
+step.circle = Appuyez sur le bouton de DROITE à droite
+step.cross = Appuyez sur le bouton du BAS à droite
+step.square = Appuyez sur le bouton de GAUCHE à droite
+step.l1 = Bouton de tranche supérieur, GAUCHE
+step.r1 = Bouton de tranche supérieur, DROIT
+step.l2 = Gâchette inférieure, GAUCHE (celle du fond)
+step.r2 = Gâchette inférieure, DROITE (celle du fond)
+step.options = Petit bouton à DROITE du pavé tactile
+step.create = Petit bouton à GAUCHE du pavé tactile
+step.ps = Le bouton rond avec le logo
+step.touchpad = Appuyez sur le grand pavé tactile
+step.left_up = Stick gauche tout en HAUT
+step.right_right = Stick droit tout à DROITE
+step.dpad_up = Croix à gauche : HAUT

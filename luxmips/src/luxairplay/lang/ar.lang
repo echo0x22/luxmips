@@ -1,0 +1,10 @@
+# luxairplay: العربية (ar); English (en.lang) is the source, the keys and printf conversions match it.
+@code = ar
+@name = العربية
+@rtl = 1
+
+air.caps = الهاتف والصوت
+air.who.playing = جار استقبال الصوت
+air.who.waiting = iPhone أو iPad على نفس شبكة Wi-Fi
+air.line1 = في مركز التحكم، افتح قائمة إخراج الصوت واختر LuxMIPS Audio.
+air.line2 = أدخل كلمة المرور هذه عند طلبها. اضغط BACK للرجوع.

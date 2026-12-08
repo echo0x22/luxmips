@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The projector speaks plain HTTP/WebSocket on the local network (luxremote authenticates every
+     command with HMAC; the token never crosses the air). -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

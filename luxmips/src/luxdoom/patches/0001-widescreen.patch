@@ -1,0 +1,461 @@
+diff --color -ru orig/am_map.c src/am_map.c
+--- orig/am_map.c	2026-11-16 22:43:31.639407241 +0100
++++ src/am_map.c	2026-11-16 22:44:36.758152275 +0100
+@@ -1323,7 +1323,7 @@
+ 	    fx = CXMTOF(markpoints[i].x);
+ 	    fy = CYMTOF(markpoints[i].y);
+ 	    if (fx >= f_x && fx <= f_w - w && fy >= f_y && fy <= f_h - h)
+-		V_DrawPatch(fx, fy, marknums[i]);
++		V_DrawPatch(fx - WIDESCREENDELTA, fy, marknums[i]);
+ 	}
+     }
+ 
+diff --color -ru orig/d_main.c src/d_main.c
+--- orig/d_main.c	2026-11-16 22:43:31.639407241 +0100
++++ src/d_main.c	2026-11-16 22:44:36.757845067 +0100
+@@ -288,7 +288,7 @@
+ 			y = 4;
+ 		else
+ 			y = viewwindowy+4;
+-		V_DrawPatchDirect(viewwindowx + (scaledviewwidth - 68) / 2, y,
++		V_DrawPatchDirect(viewwindowx + (scaledviewwidth - 68) / 2 - WIDESCREENDELTA, y,
+ 							  W_CacheLumpName (DEH_String("M_PAUSE"), PU_CACHE));
+     }
+ 
+diff --color -ru orig/f_finale.c src/f_finale.c
+--- orig/f_finale.c	2026-11-16 22:43:31.639407241 +0100
++++ src/f_finale.c	2026-11-16 22:44:36.759029518 +0100
+@@ -284,7 +284,7 @@
+ 	}
+ 		
+ 	w = SHORT (hu_font[c]->width);
+-	if (cx+w > SCREENWIDTH)
++	if (cx+w > ORIGWIDTH)
+ 	    break;
+ 	V_DrawPatch(cx, cy, hu_font[c]);
+ 	cx+=w;
+@@ -581,7 +581,7 @@
+     int		count;
+ 	
+     column = (column_t *)((byte *)patch + LONG(patch->columnofs[col]));
+-    desttop = I_VideoBuffer + x;
++    desttop = I_VideoBuffer + x + WIDESCREENDELTA; // [luxdoom]
+ 
+     // step through the posts in a column
+     while (column->topdelta != 0xff )
+@@ -624,7 +624,10 @@
+     if (scrolled < 0)
+ 	scrolled = 0;
+ 		
+-    for ( x=0 ; x<SCREENWIDTH ; x++)
++    for ( x=0 ; x<SCREENHEIGHT*SCREENWIDTH ; x++) // [luxdoom] black pillars
++	if (x % SCREENWIDTH < WIDESCREENDELTA || x % SCREENWIDTH >= WIDESCREENDELTA + ORIGWIDTH)
++	    I_VideoBuffer[x] = 0;
++    for ( x=0 ; x<ORIGWIDTH ; x++)
+     {
+ 	if (x+scrolled < 320)
+ 	    F_DrawPatchCol (x, p1, x+scrolled);
+@@ -636,7 +639,7 @@
+ 	return;
+     if (finalecount < 1180)
+     {
+-        V_DrawPatch((SCREENWIDTH - 13 * 8) / 2,
++        V_DrawPatch((ORIGWIDTH - 13 * 8) / 2,
+                     (SCREENHEIGHT - 8 * 8) / 2, 
+                     W_CacheLumpName(DEH_String("END0"), PU_CACHE));
+ 	laststage = 0;
+@@ -653,7 +656,7 @@
+     }
+ 	
+     DEH_snprintf(name, 10, "END%i", stage);
+-    V_DrawPatch((SCREENWIDTH - 13 * 8) / 2, 
++    V_DrawPatch((ORIGWIDTH - 13 * 8) / 2, 
+                 (SCREENHEIGHT - 8 * 8) / 2, 
+                 W_CacheLumpName (name,PU_CACHE));
+ }
+diff --color -ru orig/hu_lib.c src/hu_lib.c
+--- orig/hu_lib.c	2026-11-16 22:43:31.639930973 +0100
++++ src/hu_lib.c	2026-11-16 22:44:36.759938249 +0100
+@@ -111,7 +111,7 @@
+ 	    && c <= '_')
+ 	{
+ 	    w = SHORT(l->f[c - l->sc]->width);
+-	    if (x+w > SCREENWIDTH)
++	    if (x+w > ORIGWIDTH)
+ 		break;
+ 	    V_DrawPatchDirect(x, l->y, l->f[c - l->sc]);
+ 	    x += w;
+@@ -119,14 +119,14 @@
+ 	else
+ 	{
+ 	    x += 4;
+-	    if (x >= SCREENWIDTH)
++	    if (x >= ORIGWIDTH)
+ 		break;
+ 	}
+     }
+ 
+     // draw the cursor if requested
+     if (drawcursor
+-	&& x + SHORT(l->f['_' - l->sc]->width) <= SCREENWIDTH)
++	&& x + SHORT(l->f['_' - l->sc]->width) <= ORIGWIDTH)
+     {
+ 	V_DrawPatchDirect(x, l->y, l->f['_' - l->sc]);
+     }
+diff --color -ru orig/i_video.h src/i_video.h
+--- orig/i_video.h	2026-11-16 22:43:31.639930973 +0100
++++ src/i_video.h	2026-11-16 22:44:36.756926938 +0100
+@@ -24,7 +24,11 @@
+ 
+ // Screen width and height.
+ 
+-#define SCREENWIDTH  320
++// [luxdoom] widescreen as in Crispy Doom: 432 x 200 with Doom's 1.2 pixel aspect is 16:9 (1.8:1,
++// within 1.3 %). The 3D view widens; 320-wide graphics are drawn centred, WIDESCREENDELTA in.
++#define SCREENWIDTH  432
++#define ORIGWIDTH    320
++#define WIDESCREENDELTA ((SCREENWIDTH - ORIGWIDTH) / 2)
+ #define SCREENHEIGHT 200
+ 
+ // Screen width used for "squash" scale functions
+diff --color -ru orig/m_menu.c src/m_menu.c
+--- orig/m_menu.c	2026-11-16 22:43:31.639930973 +0100
++++ src/m_menu.c	2026-11-16 22:44:36.759609209 +0100
+@@ -1390,7 +1390,7 @@
+ 	}
+ 		
+ 	w = SHORT (hu_font[c]->width);
+-	if (cx+w > SCREENWIDTH)
++	if (cx+w > ORIGWIDTH)
+ 	    break;
+ 	V_DrawPatchDirect(cx, cy, hu_font[c]);
+ 	cx+=w;
+@@ -1992,7 +1992,7 @@
+                 start += strlen(string);
+             }
+ 
+-	    x = SCREENWIDTH/2 - M_StringWidth(string) / 2;
++	    x = ORIGWIDTH/2 - M_StringWidth(string) / 2;
+ 	    M_WriteText(x, y, string);
+ 	    y += SHORT(hu_font[0]->height);
+ 	}
+diff --color -ru orig/r_draw.c src/r_draw.c
+--- orig/r_draw.c	2026-11-16 22:43:31.640930980 +0100
++++ src/r_draw.c	2026-11-16 22:44:36.757617238 +0100
+@@ -877,34 +877,34 @@
+     patch = W_CacheLumpName(DEH_String("brdr_t"),PU_CACHE);
+ 
+     for (x=0 ; x<scaledviewwidth ; x+=8)
+-	V_DrawPatch(viewwindowx+x, viewwindowy-8, patch);
++	V_DrawPatch(-WIDESCREENDELTA+viewwindowx+x, viewwindowy-8, patch);
+     patch = W_CacheLumpName(DEH_String("brdr_b"),PU_CACHE);
+ 
+     for (x=0 ; x<scaledviewwidth ; x+=8)
+-	V_DrawPatch(viewwindowx+x, viewwindowy+viewheight, patch);
++	V_DrawPatch(-WIDESCREENDELTA+viewwindowx+x, viewwindowy+viewheight, patch);
+     patch = W_CacheLumpName(DEH_String("brdr_l"),PU_CACHE);
+ 
+     for (y=0 ; y<viewheight ; y+=8)
+-	V_DrawPatch(viewwindowx-8, viewwindowy+y, patch);
++	V_DrawPatch(-WIDESCREENDELTA+viewwindowx-8, viewwindowy+y, patch);
+     patch = W_CacheLumpName(DEH_String("brdr_r"),PU_CACHE);
+ 
+     for (y=0 ; y<viewheight ; y+=8)
+-	V_DrawPatch(viewwindowx+scaledviewwidth, viewwindowy+y, patch);
++	V_DrawPatch(-WIDESCREENDELTA+viewwindowx+scaledviewwidth, viewwindowy+y, patch);
+ 
+     // Draw beveled edge. 
+-    V_DrawPatch(viewwindowx-8,
++    V_DrawPatch(-WIDESCREENDELTA+viewwindowx-8,
+                 viewwindowy-8,
+                 W_CacheLumpName(DEH_String("brdr_tl"),PU_CACHE));
+     
+-    V_DrawPatch(viewwindowx+scaledviewwidth,
++    V_DrawPatch(-WIDESCREENDELTA+viewwindowx+scaledviewwidth,
+                 viewwindowy-8,
+                 W_CacheLumpName(DEH_String("brdr_tr"),PU_CACHE));
+     
+-    V_DrawPatch(viewwindowx-8,
++    V_DrawPatch(-WIDESCREENDELTA+viewwindowx-8,
+                 viewwindowy+viewheight,
+                 W_CacheLumpName(DEH_String("brdr_bl"),PU_CACHE));
+     
+-    V_DrawPatch(viewwindowx+scaledviewwidth,
++    V_DrawPatch(-WIDESCREENDELTA+viewwindowx+scaledviewwidth,
+                 viewwindowy+viewheight,
+                 W_CacheLumpName(DEH_String("brdr_br"),PU_CACHE));
+ 
+diff --color -ru orig/r_main.c src/r_main.c
+--- orig/r_main.c	2026-11-16 22:43:31.640930980 +0100
++++ src/r_main.c	2026-11-16 22:44:36.760265826 +0100
+@@ -97,6 +97,11 @@
+ // from clipangle to -clipangle.
+ angle_t			xtoviewangle[SCREENWIDTH+1];
+ 
++// [luxdoom] widescreen as in Crispy Doom: the same number of pixels shows the same part of the
++// scene as in 320-wide rendering, the wide view just sees more at the sides
++static int		viewwidth_nonwide, scaledviewwidth_nonwide;
++static fixed_t		centerxfrac_nonwide;
++
+ lighttable_t*		scalelight[LIGHTLEVELS][MAXLIGHTSCALE];
+ lighttable_t*		scalelightfixed[MAXLIGHTSCALE];
+ lighttable_t*		zlight[LIGHTLEVELS][MAXLIGHTZ];
+@@ -550,7 +555,7 @@
+     //
+     // Calc focallength
+     //  so FIELDOFVIEW angles covers SCREENWIDTH.
+-    focallength = FixedDiv (centerxfrac,
++    focallength = FixedDiv (centerxfrac_nonwide,
+ 			    finetangent[FINEANGLES/4+FIELDOFVIEW/2] );
+ 	
+     for (i=0 ; i<FINEANGLES/2 ; i++)
+@@ -622,7 +627,7 @@
+ 	startmap = ((LIGHTLEVELS-1-i)*2)*NUMCOLORMAPS/LIGHTLEVELS;
+ 	for (j=0 ; j<MAXLIGHTZ ; j++)
+ 	{
+-	    scale = FixedDiv ((SCREENWIDTH/2*FRACUNIT), (j+1)<<LIGHTZSHIFT);
++	    scale = FixedDiv ((ORIGWIDTH/2*FRACUNIT), (j+1)<<LIGHTZSHIFT);
+ 	    scale >>= LIGHTSCALESHIFT;
+ 	    level = startmap - scale/DISTMAP;
+ 	    
+@@ -677,23 +682,35 @@
+ 
+     if (setblocks == 11)
+     {
++	scaledviewwidth_nonwide = ORIGWIDTH;
+ 	scaledviewwidth = SCREENWIDTH;
+ 	viewheight = SCREENHEIGHT;
+     }
++    else if (setblocks == 10)
++    {
++	scaledviewwidth_nonwide = ORIGWIDTH;
++	scaledviewwidth = SCREENWIDTH;
++	viewheight = 168;
++    }
+     else
+     {
+-	scaledviewwidth = setblocks*32;
++	scaledviewwidth_nonwide = setblocks*32;
+ 	viewheight = (setblocks*168/10)&~7;
++	scaledviewwidth = (viewheight*SCREENWIDTH/168 + 7) & ~7;	// [luxdoom] same shape, wide
++	if (scaledviewwidth > SCREENWIDTH)
++	    scaledviewwidth = SCREENWIDTH;
+     }
+     
+     detailshift = setdetail;
+     viewwidth = scaledviewwidth>>detailshift;
++    viewwidth_nonwide = scaledviewwidth_nonwide>>detailshift;
+ 	
+     centery = viewheight/2;
+     centerx = viewwidth/2;
+     centerxfrac = centerx<<FRACBITS;
+     centeryfrac = centery<<FRACBITS;
+-    projection = centerxfrac;
++    centerxfrac_nonwide = (viewwidth_nonwide/2)<<FRACBITS;
++    projection = centerxfrac_nonwide;
+ 
+     if (!detailshift)
+     {
+@@ -715,8 +732,8 @@
+     R_InitTextureMapping ();
+     
+     // psprite scales
+-    pspritescale = FRACUNIT*viewwidth/SCREENWIDTH;
+-    pspriteiscale = FRACUNIT*SCREENWIDTH/viewwidth;
++    pspritescale = FRACUNIT*viewwidth_nonwide/ORIGWIDTH;
++    pspriteiscale = FRACUNIT*ORIGWIDTH/viewwidth_nonwide;
+     
+     // thing clipping
+     for (i=0 ; i<viewwidth ; i++)
+@@ -727,7 +744,7 @@
+     {
+ 	dy = ((i-viewheight/2)<<FRACBITS)+FRACUNIT/2;
+ 	dy = abs(dy);
+-	yslope[i] = FixedDiv ( (viewwidth<<detailshift)/2*FRACUNIT, dy);
++	yslope[i] = FixedDiv ( (viewwidth_nonwide<<detailshift)/2*FRACUNIT, dy);
+     }
+ 	
+     for (i=0 ; i<viewwidth ; i++)
+@@ -743,7 +760,7 @@
+ 	startmap = ((LIGHTLEVELS-1-i)*2)*NUMCOLORMAPS/LIGHTLEVELS;
+ 	for (j=0 ; j<MAXLIGHTSCALE ; j++)
+ 	{
+-	    level = startmap - j*SCREENWIDTH/(viewwidth<<detailshift)/DISTMAP;
++	    level = startmap - j*ORIGWIDTH/(viewwidth_nonwide<<detailshift)/DISTMAP;
+ 	    
+ 	    if (level < 0)
+ 		level = 0;
+diff --color -ru orig/st_lib.c src/st_lib.c
+--- orig/st_lib.c	2026-11-16 22:43:31.640930980 +0100
++++ src/st_lib.c	2026-11-16 22:44:36.758458943 +0100
+@@ -115,7 +115,7 @@
+     if (n->y - ST_Y < 0)
+ 	I_Error("drawNum: n->y - ST_Y < 0");
+ 
+-    V_CopyRect(x, n->y - ST_Y, st_backing_screen, w*numdigits, h, x, n->y);
++    V_CopyRect(x + WIDESCREENDELTA, n->y - ST_Y, st_backing_screen, w*numdigits, h, x + WIDESCREENDELTA, n->y);
+ 
+     // if non-number, do not draw it
+     if (num == 1994)
+@@ -223,7 +223,7 @@
+ 	    if (y - ST_Y < 0)
+ 		I_Error("updateMultIcon: y - ST_Y < 0");
+ 
+-	    V_CopyRect(x, y-ST_Y, st_backing_screen, w, h, x, y);
++	    V_CopyRect(x + WIDESCREENDELTA, y-ST_Y, st_backing_screen, w, h, x + WIDESCREENDELTA, y);
+ 	}
+ 	V_DrawPatch(mi->x, mi->y, mi->p[*mi->inum]);
+ 	mi->oldinum = *mi->inum;
+@@ -275,7 +275,7 @@
+ 	if (*bi->val)
+ 	    V_DrawPatch(bi->x, bi->y, bi->p);
+ 	else
+-	    V_CopyRect(x, y-ST_Y, st_backing_screen, w, h, x, y);
++	    V_CopyRect(x + WIDESCREENDELTA, y-ST_Y, st_backing_screen, w, h, x + WIDESCREENDELTA, y);
+ 
+ 	bi->oldval = *bi->val;
+     }
+diff --color -ru orig/st_stuff.c src/st_stuff.c
+--- orig/st_stuff.c	2026-11-16 22:43:31.640930980 +0100
++++ src/st_stuff.c	2026-11-16 22:44:36.758670562 +0100
+@@ -254,7 +254,7 @@
+ #define ST_OUTHEIGHT		1
+ 
+ #define ST_MAPTITLEX \
+-    (SCREENWIDTH - ST_MAPWIDTH * ST_CHATFONTWIDTH)
++    (ORIGWIDTH - ST_MAPWIDTH * ST_CHATFONTWIDTH)
+ 
+ #define ST_MAPTITLEY		0
+ #define ST_MAPHEIGHT		1
+@@ -420,6 +420,16 @@
+     {
+         V_UseBuffer(st_backing_screen);
+ 
++	// [luxdoom] the wide status bar: the flat of the view border on both sides of the
++	// 320-wide bar, as Crispy Doom does
++	{
++	    byte *src = W_CacheLumpName(DEH_String(gamemode == commercial ? "GRNROCK" : "FLOOR7_2"), PU_CACHE);
++	    int x, y;
++
++	    for (y = 0; y < ST_HEIGHT; y++)
++		for (x = 0; x < SCREENWIDTH; x++)
++		    st_backing_screen[y * SCREENWIDTH + x] = src[((y + ST_Y) & 63) * 64 + (x & 63)];
++	}
+ 	V_DrawPatch(ST_X, 0, sbar);
+ 
+ 	if (netgame)
+diff --color -ru orig/v_video.c src/v_video.c
+--- orig/v_video.c	2026-11-16 22:43:31.640930980 +0100
++++ src/v_video.c	2026-11-16 22:44:36.757311262 +0100
+@@ -149,6 +149,21 @@
+     y -= SHORT(patch->topoffset);
+     x -= SHORT(patch->leftoffset);
+ 
++    // [luxdoom] 320-wide coordinates -> centred in the wide screen; a full-screen picture
++    // (title, intermission, help, finale) gets black pillars instead of stale pixels
++    if (x == 0 && y == 0 && SHORT(patch->width) == ORIGWIDTH && SHORT(patch->height) == SCREENHEIGHT)
++    {
++        int r;
++
++        for (r = 0; r < SCREENHEIGHT; r++)
++        {
++            memset(dest_screen + r * SCREENWIDTH, 0, WIDESCREENDELTA);
++            memset(dest_screen + r * SCREENWIDTH + WIDESCREENDELTA + ORIGWIDTH, 0,
++                   SCREENWIDTH - WIDESCREENDELTA - ORIGWIDTH);
++        }
++    }
++    x += WIDESCREENDELTA;
++
+     // haleyjd 08/28/10: Strife needs silent error checking here.
+     if(patchclip_callback)
+     {
+@@ -212,6 +227,7 @@
+  
+     y -= SHORT(patch->topoffset); 
+     x -= SHORT(patch->leftoffset); 
++    x += WIDESCREENDELTA; // [luxdoom]
+ 
+     // haleyjd 08/28/10: Strife needs silent error checking here.
+     if(patchclip_callback)
+diff --color -ru orig/wi_stuff.c src/wi_stuff.c
+--- orig/wi_stuff.c	2026-11-16 22:43:31.640930980 +0100
++++ src/wi_stuff.c	2026-11-16 22:44:36.759311990 +0100
+@@ -420,13 +420,13 @@
+     if (gamemode != commercial || wbs->last < NUMCMAPS)
+     {
+         // draw <LevelName> 
+-        V_DrawPatch((SCREENWIDTH - SHORT(lnames[wbs->last]->width))/2,
++        V_DrawPatch((ORIGWIDTH - SHORT(lnames[wbs->last]->width))/2,
+                     y, lnames[wbs->last]);
+ 
+         // draw "Finished!"
+         y += (5*SHORT(lnames[wbs->last]->height))/4;
+ 
+-        V_DrawPatch((SCREENWIDTH - SHORT(finished->width)) / 2, y, finished);
++        V_DrawPatch((ORIGWIDTH - SHORT(finished->width)) / 2, y, finished);
+     }
+     else if (wbs->last == NUMCMAPS)
+     {
+@@ -439,7 +439,7 @@
+         // bits of memory at this point, but let's try to be accurate
+         // anyway.  This deliberately triggers a V_DrawPatch error.
+ 
+-        patch_t tmp = { SCREENWIDTH, SCREENHEIGHT, 1, 1, 
++        patch_t tmp = { ORIGWIDTH, SCREENHEIGHT, 1, 1, 
+                         { 0, 0, 0, 0, 0, 0, 0, 0 } };
+ 
+         V_DrawPatch(0, y, &tmp);
+@@ -454,14 +454,14 @@
+     int y = WI_TITLEY;
+ 
+     // draw "Entering"
+-    V_DrawPatch((SCREENWIDTH - SHORT(entering->width))/2,
++    V_DrawPatch((ORIGWIDTH - SHORT(entering->width))/2,
+ 		y,
+                 entering);
+ 
+     // draw level
+     y += (5*SHORT(lnames[wbs->next]->height))/4;
+ 
+-    V_DrawPatch((SCREENWIDTH - SHORT(lnames[wbs->next]->width))/2,
++    V_DrawPatch((ORIGWIDTH - SHORT(lnames[wbs->next]->width))/2,
+ 		y, 
+                 lnames[wbs->next]);
+ 
+@@ -489,7 +489,7 @@
+ 	bottom = top + SHORT(c[i]->height);
+ 
+ 	if (left >= 0
+-	    && right < SCREENWIDTH
++	    && right < ORIGWIDTH
+ 	    && top >= 0
+ 	    && bottom < SCREENHEIGHT)
+ 	{
+@@ -1459,21 +1459,21 @@
+     WI_drawLF();
+ 
+     V_DrawPatch(SP_STATSX, SP_STATSY, kills);
+-    WI_drawPercent(SCREENWIDTH - SP_STATSX, SP_STATSY, cnt_kills[0]);
++    WI_drawPercent(ORIGWIDTH - SP_STATSX, SP_STATSY, cnt_kills[0]);
+ 
+     V_DrawPatch(SP_STATSX, SP_STATSY+lh, items);
+-    WI_drawPercent(SCREENWIDTH - SP_STATSX, SP_STATSY+lh, cnt_items[0]);
++    WI_drawPercent(ORIGWIDTH - SP_STATSX, SP_STATSY+lh, cnt_items[0]);
+ 
+     V_DrawPatch(SP_STATSX, SP_STATSY+2*lh, sp_secret);
+-    WI_drawPercent(SCREENWIDTH - SP_STATSX, SP_STATSY+2*lh, cnt_secret[0]);
++    WI_drawPercent(ORIGWIDTH - SP_STATSX, SP_STATSY+2*lh, cnt_secret[0]);
+ 
+     V_DrawPatch(SP_TIMEX, SP_TIMEY, timepatch);
+-    WI_drawTime(SCREENWIDTH/2 - SP_TIMEX, SP_TIMEY, cnt_time);
++    WI_drawTime(ORIGWIDTH/2 - SP_TIMEX, SP_TIMEY, cnt_time);
+ 
+     if (wbs->epsd < 3)
+     {
+-	V_DrawPatch(SCREENWIDTH/2 + SP_TIMEX, SP_TIMEY, par);
+-	WI_drawTime(SCREENWIDTH - SP_TIMEX, SP_TIMEY, cnt_par);
++	V_DrawPatch(ORIGWIDTH/2 + SP_TIMEX, SP_TIMEY, par);
++	WI_drawTime(ORIGWIDTH - SP_TIMEX, SP_TIMEY, cnt_par);
+     }
+ 
+ }

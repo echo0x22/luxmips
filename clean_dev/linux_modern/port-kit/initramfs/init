@@ -1,0 +1,89 @@
+#!/bin/busybox sh
+/bin/busybox --install -s /bin
+mount -t proc     proc  /proc  2>/dev/null
+mount -t sysfs    sysfs /sys   2>/dev/null
+mount -t devtmpfs dev   /dev   2>/dev/null
+
+# --- wait for the USB rootfs disk (sda3) to enumerate (async MUSB) ---
+i=0
+while [ $i -lt 30 ]; do
+	[ -b /dev/sda3 ] && break
+	sleep 0.3
+	i=$((i + 1))
+done
+
+# --- optional LuxMIPS root: bootargs lux.rootdir=/luxmips picks a subdir of
+# --- sda3 as / (rollback = boot a dtb without the parameter -> Debian) ---
+LUXDIR=
+for arg in $(cat /proc/cmdline); do
+	case "$arg" in lux.rootdir=*) LUXDIR="${arg#lux.rootdir=}" ;; esac
+done
+
+# --- the stick may go away and come back (luxmips/src/luxstick): a device-mapper device that
+# --- waits instead of failing over each of its partitions, and a guard that stays in RAM.
+# --- lux.stickguard=0, a missing module or any failure: the plain partitions, as before.
+ROOTDEV=/dev/sda3
+GUARD=1
+for arg in $(cat /proc/cmdline); do
+	case "$arg" in lux.stickguard=0) GUARD=0 ;; esac
+done
+if [ "$GUARD" = 1 ] && [ -b /dev/sda3 ] && [ -x /bin/luxstick ]; then
+	for m in dm-mod dm-multipath dm-round-robin; do
+		[ ! -f /lib/modules/$m.ko ] || insmod /lib/modules/$m.ko 2>/dev/null
+	done
+	# the guard keeps its own view of /dev and /sys: ours move into the new root below
+	mkdir -p /guard/dev /guard/sys
+	mount -t devtmpfs dev /guard/dev 2>/dev/null
+	mount -t sysfs sysfs /guard/sys 2>/dev/null
+	if /bin/luxstick start sda /guard; then
+		ROOTDEV=/dev/lux/root
+	else
+		echo "VF320: no stick guard - booting from the plain partitions"
+		umount /guard/dev 2>/dev/null
+		umount /guard/sys 2>/dev/null
+	fi
+fi
+
+# --- switch_root into the rootfs on sda3 (f2fs) if present ---
+if [ -b /dev/sda3 ]; then
+	mkdir -p /newroot
+	if mount -t f2fs "$ROOTDEV" /newroot 2>/dev/null; then
+		if [ -n "$LUXDIR" ] && [ -x "/newroot$LUXDIR/sbin/init" ]; then
+			# bind the subdir so switch_root sees a mountpoint; keep the
+			# full volume reachable at /mnt/stick inside the new root
+			mkdir -p /luxroot
+			if mount --bind "/newroot$LUXDIR" /luxroot 2>/dev/null; then
+				echo "VF320: lux.rootdir=$LUXDIR -> switch_root into LuxMIPS"
+				mkdir -p /luxroot/mnt/stick 2>/dev/null
+				mount --move /newroot /luxroot/mnt/stick 2>/dev/null
+				mount --move /proc /luxroot/proc 2>/dev/null
+				mount --move /sys  /luxroot/sys  2>/dev/null
+				mount --move /dev  /luxroot/dev  2>/dev/null
+				exec switch_root /luxroot /sbin/init
+				echo "VF320: LuxMIPS switch_root FAILED - trying /sbin/init on sda3"
+				mount --move /luxroot/mnt/stick /newroot 2>/dev/null
+				umount /luxroot 2>/dev/null
+			fi
+		elif [ -n "$LUXDIR" ]; then
+			echo "VF320: lux.rootdir=$LUXDIR has no executable sbin/init - falling back to sda3 root"
+		fi
+		if [ -x /newroot/sbin/init ]; then
+			echo "VF320: rootfs found on /dev/sda3 -> switch_root into it"
+			mount --move /proc /newroot/proc 2>/dev/null
+			mount --move /sys  /newroot/sys  2>/dev/null
+			mount --move /dev  /newroot/dev  2>/dev/null
+			exec switch_root /newroot /sbin/init
+			# if switch_root failed, fall through to the RAM shell
+			echo "VF320: switch_root FAILED - dropping to RAM shell"
+		fi
+	fi
+	umount /newroot 2>/dev/null
+fi
+
+# --- fallback: RAM shell (no distro on sda3, or mount failed) ---
+echo
+echo "  === VF320 7.2 - RAM shell (no rootfs on /dev/sda3; USB alive) ==="
+uname -a
+echo ">>> Put a distro on /dev/sda3 (f2fs) with /sbin/init to boot it."
+echo ">>> f2fs write test: mount -t f2fs /dev/sda3 /mnt; dd if=/dev/zero of=/mnt/t bs=64k count=64 conv=fsync"
+while true; do setsid cttyhack /bin/sh; sleep 1; done

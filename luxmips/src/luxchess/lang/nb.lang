@@ -1,0 +1,87 @@
+# luxchess texts: Norsk (nb), translated from en.lang (the source; same keys)
+# Format: key = value (UTF-8); "#" starts a comment; "\n" is a line break. Installed in
+# /usr/share/luxmips/lang/luxchess/ and read through luxmips/src/luxi18n.h (domain "luxchess").
+# Check after an edit: python3 luxmips/tools/luxi18n.py check luxmips/src/luxchess/lang
+@code = nb
+@rtl = 0
+
+# The panel: title and what is being played
+title = Sjakk
+mode.vs_ai = Mot datamaskinen
+mode.pvp = To spillere
+
+# The players' cards
+player.you = Du
+player.computer = Datamaskin
+side.white = Hvit
+side.black = Svart
+status.your_move = Ditt trekk
+status.to_move = I trekket
+status.thinking = Tenker
+status.hinting = Leter etter et tips
+# after "Your move · "
+status.check = sjakk!
+status.winner = Vinner
+status.lost = Tapt
+
+# The result card: a title and a line under it
+result.checkmate = Sjakkmatt
+result.stalemate = Patt
+result.draw = Remis
+result.white_wins = Hvit vinner
+result.black_wins = Svart vinner
+result.you_win = Du vant!
+result.computer_wins = Datamaskinen vinner
+result.repetition = Tre like stillinger
+result.fifty = 50-trekksregelen
+result.material = For lite materiell til matt
+
+# Key hints: what the remote's keys OK, BACK, PLAY and the arrows do
+key.move = Trekk
+key.cancel = Avbryt
+key.menu = Meny
+key.change = Endre
+key.choose = Velg
+key.close = Lukk
+key.start = Start
+# back to the board from the result card
+key.board = Til brettet
+
+# The game menu
+menu.title = Spillmeny
+menu.resume = Fortsett
+menu.new = Nytt parti…
+menu.undo = Ta tilbake trekk
+menu.hint = Tips
+menu.level = Nivå
+menu.rotate = Drei brettet
+menu.flip = Snu brettet
+menu.theme = Brett
+menu.quit = Avslutt
+value.auto = Auto
+value.off = Av
+
+# The new-game card
+new.title = Nytt parti
+new.opponent = Motstander
+new.computer = Datamaskin
+new.friend = Venn
+new.colour = Min farge
+new.random = Tilfeldig
+new.start = Start partiet
+new.rotate_note = Etter hvert trekk dreier brettet seg mot spilleren som er i trekket
+
+# Difficulty levels: 1-3 our own engine, 4-8 Stockfish (Master and Grandmaster are the top two)
+level.1 = Nybegynner
+level.2 = Lærling
+level.3 = Hobbyspiller
+level.4 = Viderekommen
+level.5 = Klubbspiller
+level.6 = Sterk klubbspiller
+level.7 = Mester
+level.8 = Stormester
+
+# Board colours
+theme.wood = Tre
+theme.tournament = Turnering
+theme.ice = Is

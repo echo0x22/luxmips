@@ -1,0 +1,27 @@
+#!/bin/bash
+# prism-serve — serve a prism repo over HTTP for the VF320 (binhost).
+# Usage: prism-serve [repo-dir] [port]   (default: luxmips/prism/repo 8720)
+set -euo pipefail
+REPO="${1:-$(cd "$(dirname "$0")/.." && pwd)/repo}"
+PORT="${2:-8720}"
+if [ ! -f "$REPO/index.tsv" ] && [ ! -f "$REPO/stable/index.tsv" ] && [ ! -f "$REPO/testing/index.tsv" ]; then
+	echo "no index.tsv or channel index in $REPO — run prism-index" >&2
+	exit 1
+fi
+echo "serving $REPO on 0.0.0.0:$PORT"
+# A VPN or several NICs can make more than one address valid. Show the choices
+# on the serving machine so the device uses an address on its own network.
+hosts=()
+if [[ -n ${PRISM_ADVERTISE_HOST:-} ]]; then
+	hosts=("$PRISM_ADVERTISE_HOST")
+else
+	mapfile -t hosts < <(ip -4 -o addr show up scope global | awk '{split($4, a, "/"); print a[1]}')
+fi
+echo 'Device /etc/prism/repo.url takes one reachable channel URL per line.'
+for host in "${hosts[@]}"; do
+	for channel in '' '/stable' '/testing'; do
+		[[ -f "$REPO$channel/index.tsv" ]] && printf '  http://%s:%s%s\n' "$host" "$PORT" "$channel"
+	done
+done
+cd "$REPO"
+exec python3 -m http.server "$PORT" --bind 0.0.0.0

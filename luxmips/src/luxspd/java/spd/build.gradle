@@ -1,0 +1,15 @@
+// SPD's sources, compiled as they are (no file of SPD is edited)
+sourceSets.main.java.srcDirs = [
+    "$spdRoot/SPD-classes/src/main/java",
+    "$spdRoot/core/src/main/java",
+    "$spdRoot/services/src/main/java",
+    "$spdRoot/services/updates/debugUpdates/src/main/java",
+    "$spdRoot/services/news/debugNews/src/main/java",
+]
+sourceSets.main.resources.srcDirs = []
+dependencies {
+    api "com.badlogicgames.gdx:gdx:$gdxVersion"
+    api "com.badlogicgames.gdx-controllers:gdx-controllers-core:$gdxControllersVersion"
+    api "com.badlogicgames.gdx:gdx-freetype:$gdxVersion"
+    api "org.json:json:20170516"
+}

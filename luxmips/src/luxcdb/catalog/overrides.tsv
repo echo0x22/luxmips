@@ -1,0 +1,42 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# luxcdb catalogue: what the measured numbers alone do not say (DESIGN-content.md section 9, Study C).
+# One row per game; "-" keeps the generated value. Columns:
+#key	class	fixes	flags	mapgen	note
+Wuzzy/tutorial	A	-	-	singlenode	Learn the basics
+maccam912/backcountry	A	-	beta	v7	Survival sim
+sfan5/minetest_classic	A	cap256	-	v6	Classic Minetest; its mapgen GC comes from patch 0007
+Just_Visiting/agent_x	A	-	-	-	-
+Hume2/boxworld3d	A	-	-	-	-
+Just_Visiting/labyrinth	A	-	-	-	-
+yaman/alter	A	-	-	-	-
+StarNinjas/jail_escape	A	-	wip	-	-
+Pixelo789/thinkingwitharrows	A	-	-	-	ContentDB serves release 0.4 to 5.18
+GoodClover/cavegame	A	-	-	v7	-
+Linuxdirk/void	A	-	-	v7	Crashes on v6
+luk3yx/prang	A	cap256	-	-	-
+MisterE/slide_space	A	cap256	-	-	-
+jgordon510/sokoblox_game	A	cap256	-	-	-
+NO11/balloonair	A	cap256	-	carpathian	-
+NO11/the_unexpected_gambit	A	cap256	-	flat	-
+Wuzzy/eyeballs	A	-	gc	-	Gore; garbage-collector churn
+Wuzzy/shadow_forest	A	-	gc	-	Garbage-collector churn
+Nathan.S/sss	C	-	-	v7	Images 94 MB: +22 MB even at 256 px; crashes on v6
+Warr1024/nodecore	B	-	cpu	v6	Server 10-24x Minetest Game at idle
+Warr1024/nodecore_alpha	B	-	cpu	v6	Server 10-24x Minetest Game at idle
+Wuzzy/glitch	B	-	firststart	-	Builds 16 levels on the first start
+Warr1024/klots	B	cap256	-	-	-
+aerkiaga/nodeverse	B	cap256	-	-	-
+logalog/minegistic	B	cap256	gc	-	Images 106 MB as shipped
+Sumianvoice/extra_ordinance	C	cap256,range64	-	-	-
+Just_Visiting/littlelady	B	-	retry	-	If the first start fails, start it again
+1248/castrum	C	-	cpu	-	-
+Wuzzy/cow	C	-	gc	-	Lua heap grew to 313 MB in 15 s
+AFCM/subway_miner	X	-	-	-	Crashes on 5.18 (strict vectors)
+regulus/regulus_mtgamejam_2023	X	-	-	-	Crashes on 5.18
+regulus/regulus_mtgj2024	X	-	-	-	Crashes on 5.18
+wsor4035/farlands_reloaded	X	-	-	-	Crashes on 5.18 (strict vectors)
+Signal_/artifact	X	-	-	-	Crashes on 5.18 (strict vectors)
+MisterE/blockbomber	X	-	-	-	Crashes on 5.18 (strict vectors)
+Ms_Elodie/blockcolor	X	-	-	-	Does not load
+AiTechEye/xaenvironment	X	-	-	-	Does not load
+siegment/loria	X	-	-	-	Needs a trusted mod (FFI)

@@ -1,0 +1,117 @@
+luxdoom: R_GetColumn skips W_CacheLumpNum while the zone is unchanged.
+
+The walls ask for the same few patch lumps column after column, and every call went through
+W_CacheLumpNum and Z_ChangeTag (I_Error checks, tag store). Z_Generation counts the zone
+operations that can move, free or retag a block (Z_Malloc, Z_Free, a Z_ChangeTag that changes
+the tag, Z_ChangeUser); while it is unchanged, W_CacheLumpNum would return the same pointer and
+its Z_ChangeTag to PU_CACHE would be a no-op, so an 8-entry lump -> pointer table answers
+instead. The slow paths are out of line and tail-called: with LTO, R_GenerateComposite was
+inlined and R_GetColumn saved nine registers on every call. Same pictures; -3.0 % instructions
+per timedemo frame (FreeDM demos 1-3 under qemu).
+--- orig/r_data.c
++++ src/r_data.c
+@@ -379,6 +379,30 @@
+ //
+ // R_GetColumn
+ //
++// [luxdoom] R_GetColumn's slow paths, out of line and reached by tail calls, so that its
++// fast path needs no stack frame. The walls ask for the same few patches column after
++// column: while the zone is unchanged (Z_Generation), W_CacheLumpNum would return the same
++// pointer and its Z_ChangeTag to PU_CACHE would change nothing, so the call is skipped.
++static struct { int lump; unsigned int gen; byte *data; } columnlumps[8];
++
++static __attribute__((noinline)) byte *R_ColumnFromLump(int lump, int ofs)
++{
++    unsigned int k = lump & 7;
++
++    columnlumps[k].data = W_CacheLumpNum(lump, PU_CACHE);
++    columnlumps[k].lump = lump;
++    columnlumps[k].gen = Z_Generation;
++    return columnlumps[k].data + ofs;
++}
++
++static __attribute__((noinline)) byte *R_ColumnFromComposite(int tex, int ofs)
++{
++    if (!texturecomposite[tex])
++	R_GenerateComposite (tex);
++
++    return texturecomposite[tex] + ofs;
++}
++
+ byte*
+ R_GetColumn
+ ( int		tex,
+@@ -392,12 +416,15 @@
+     ofs = texturecolumnofs[tex][col];
+     
+     if (lump > 0)
+-	return (byte *)W_CacheLumpNum(lump,PU_CACHE)+ofs;
++    {
++	unsigned int k = lump & 7;
+ 
+-    if (!texturecomposite[tex])
+-	R_GenerateComposite (tex);
++	if (columnlumps[k].lump == lump && columnlumps[k].gen == Z_Generation)
++	    return columnlumps[k].data + ofs;
++	return R_ColumnFromLump(lump, ofs);
++    }
+ 
+-    return texturecomposite[tex] + ofs;
++    return R_ColumnFromComposite(tex, ofs);
+ }
+ 
+ 
+--- orig/z_zone.h
++++ src/z_zone.h
+@@ -59,6 +59,8 @@
+ void    Z_CheckHeap (void);
+ void    Z_ChangeTag2 (void *ptr, int tag, char *file, int line);
+ void    Z_ChangeUser(void *ptr, void **user);
++// [luxdoom] changes whenever a block may have moved, been freed or changed its tag
++extern unsigned int Z_Generation;
+ int     Z_FreeMemory (void);
+ unsigned int Z_ZoneSize(void);
+ 
+--- orig/z_zone.c
++++ src/z_zone.c
+@@ -123,10 +123,15 @@
+ //
+ // Z_Free
+ //
++// [luxdoom] see z_zone.h
++unsigned int Z_Generation;
++
+ void Z_Free (void* ptr)
+ {
+     memblock_t*		block;
+     memblock_t*		other;
++
++    Z_Generation++;
+ 	
+     block = (memblock_t *) ( (byte *)ptr - sizeof(memblock_t));
+ 
+@@ -194,6 +199,7 @@
+     memblock_t*	base;
+     void *result;
+ 
++    Z_Generation++;	// [luxdoom] may purge blocks
+     size = (size + MEM_ALIGN - 1) & ~(MEM_ALIGN - 1);
+     
+     // scan through the block list,
+@@ -440,6 +446,8 @@
+         I_Error("%s:%i: Z_ChangeTag: an owner is required "
+                 "for purgable blocks", file, line);
+ 
++    if (block->tag != tag)
++        Z_Generation++;	// [luxdoom]
+     block->tag = tag;
+ }
+ 
+@@ -454,6 +462,7 @@
+         I_Error("Z_ChangeUser: Tried to change user for invalid block!");
+     }
+ 
++    Z_Generation++;	// [luxdoom]
+     block->user = user;
+     *user = ptr;
+ }

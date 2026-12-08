@@ -1,0 +1,13 @@
+# luxdlna: Svenska (sv); English (en.lang) is the source, the keys and printf conversions match it.
+@code = sv
+@name = Svenska
+@rtl = 0
+
+dlna.caps = Video från spelare
+dlna.ask.title = Spela upp videon?
+dlna.ask.line1 = Tryck OK för att tillåta den här avsändaren.
+dlna.failed = Strömmen kunde inte spelas upp.
+dlna.ready = Redo på Wi-Fi
+dlna.ready.line1 = Välj %s i en DLNA-app.
+dlna.line2 = AAC / Opus med systemvolym. BACK stänger.
+dlna.label = Video från spelare

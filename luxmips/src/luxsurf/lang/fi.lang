@@ -1,0 +1,52 @@
+# luxsurf (the web browser): Suomi. English (en.lang) is the master; every language has the same keys.
+# Installed as /usr/share/luxmips/lang/luxsurf/fi.lang; luxi18n.py check luxmips/src/luxsurf/lang
+@code = fi
+
+# Start page (res/start.tmpl.html, made by tools/mkstart.py)
+page.title = Uusi välilehti
+
+# %s: the toolbar button's label (toolbar.block)
+page.adblock = mainosten esto: %s-painike ylhäällä
+page.search = Hae DuckDuckGolla tai kirjoita osoite
+
+# the search button (LuxMenu kb.find)
+page.search_go = Etsi
+page.sites = Sivustot
+# under the brand: what the browser cannot do, said before anyone tries
+page.basic = Hyvin yksinkertainen selain ilman JavaScriptiä. Artikkelit, Wikipedia ja yksinkertaiset sivut toimivat; YouTube, Reddit, some ja verkkosovellukset eivät.
+
+# the Wikipedia edition of this language (host name, not a translation)
+page.wikipedia = fi.wikipedia.org
+
+# the remote hint line: OK, BACK and PLAY are the remote's key names and stay as they are
+hint.arrows_key = Nuolet
+hint.arrows = valitse
+hint.ok = avaa
+hint.back = takaisin, pidä pohjassa lopettaaksesi
+hint.play = näppäimistö
+
+# On-screen keyboard (frontend/lux_nav.c)
+osk.hint_field = Kirjoita kenttään...  (BACK / PLAY sulkee)
+osk.hint_address = Osoite tai haku...  (BACK / PLAY sulkee)
+
+# key labels (the keys are 88-316 px wide at 15 px: keep them short)
+osk.shift = Vaihto
+osk.space = Välilyönti
+
+# deletes the character before the cursor
+osk.del = Poista
+
+# opens what was typed in the address bar
+osk.go = Siirry
+
+# Enter in a page field (submits a form)
+osk.enter = Enter
+
+# Toolbar buttons. NOT USED YET: the labels are in NetSurf's gui.c (patches/netsurf-0001-luxsurf.patch);
+# they are here so that the patch only needs lux_text("toolbar.home") etc. (see frontend/lux_nav.h).
+toolbar.home = Koti
+toolbar.block = Esto
+toolbar.block_off = Esto: pois
+
+# %u: requests blocked on this page
+toolbar.block_count = Esto: %u

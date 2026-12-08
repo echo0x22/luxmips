@@ -1,0 +1,59 @@
+# luxcdb (Luanti content from ContentDB): 简体中文. English (en.lang) is the master; every language has the same keys.
+# Texts luxcdb writes into the files LuxMenu shows (done file, games.tsv). Installed as
+# /usr/share/luxmips/lang/luxcdb/zh-CN.lang; luxi18n.py check luxmips/src/luxcdb/lang
+@code = zh-CN
+
+# Errors in /run/luxcdb/done that LuxMenu shows as they are (codes space, type, exists)
+err.space_needs = 需要 %llu MB，可用 %lld MB
+
+# any other "space" error (the technical text goes to the log)
+err.no_space = U 盘已满
+err.type_none = 找不到有效的模组、模组包或游戏
+
+# %s: what it is instead (type.*)
+err.type_not_txp = 不是材质包（%s）
+
+# first %s: the type asked for, second: the type found (type.*)
+err.type_wrong = 应为：%s，实为：%s
+
+# %s: the package name
+err.type_folder = 安装：找不到适合 %s 的文件夹名
+
+# first %s: the type (type.*), second: the folder name
+err.exists = 已安装另一个%s，名称为 %s
+
+# any other "exists" error
+err.exists_folder = 已有同名文件夹
+
+# content types in the messages above
+type.nothing = 无
+type.mod = 模组
+type.modpack = 模组包
+type.game = 游戏
+type.texture_pack = 材质包
+type.unknown = 未知
+
+# Notes of the catalogue (catalog/catalog.tsv, "note" column) and of built-in games: the key is
+# "note." + the English note in lower case, every run of other characters as "_", at most 48
+# characters (cdb_note() in cdb_util.c); a note without a key stays English
+note.built_in = 内置
+note.builds_16_levels_on_the_first_start = 首次启动时生成 16 个关卡
+note.classic_minetest_its_mapgen_gc_comes_from_patch_ = 经典 Minetest；其地图生成 GC 来自补丁 0007
+note.content_alcohol_tobacco = 内容：烟酒
+note.content_alcohol_tobacco_gambling_gore_horror_vio = 内容：烟酒、赌博、血腥、恐怖、暴力
+note.contentdb_serves_release_0_4_to_5_18 = ContentDB 为 5.18 提供 0.4 版
+note.content_horror = 内容：恐怖
+note.crashes_on_5_18 = 在 5.18 上崩溃
+note.crashes_on_5_18_strict_vectors = 在 5.18 上崩溃（严格向量）
+note.crashes_on_v6 = 使用 v6 时崩溃
+note.does_not_load = 无法加载
+note.garbage_collector_churn = 垃圾回收频繁
+note.gore_garbage_collector_churn = 血腥；垃圾回收频繁
+note.if_the_first_start_fails_start_it_again = 如果首次启动失败，请再启动一次
+note.images_106_mb_as_shipped = 原始图像 106 MB
+note.images_94_mb_22_mb_even_at_256_px_crashes_on_v6 = 图像 94 MB：即使 256 px 也 +22 MB；使用 v6 时崩溃
+note.learn_the_basics = 学习基础
+note.lua_heap_grew_to_313_mb_in_15_s = Lua 堆在 15 秒内增长到 313 MB
+note.needs_a_trusted_mod_ffi = 需要受信任的模组（FFI）
+note.server_10_24x_minetest_game_at_idle = 空闲时服务器负载为 Minetest Game 的 10-24 倍
+note.survival_sim = 生存模拟

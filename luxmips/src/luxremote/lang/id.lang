@@ -1,0 +1,6 @@
+# LuxRemote: the pairing code on the wall (mkweb.py renders these lines into web.h; the daemon
+# reads this catalog for the projector's language). "BACK" is the remote's key and stays as it is.
+@code = id
+@rtl = 0
+wall.scan = Pindai kode dengan kamera ponsel Anda
+wall.back = BACK — tutup

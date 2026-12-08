@@ -1,0 +1,13 @@
+ext {
+    spdRoot = file(System.getenv('SPD_SRC') ?: "$rootDir/../../../../scratchpad/third_party/dl-spd/shattered-pixel-dungeon")
+    gdxVersion = '1.14.0'          // SPD v4.0.3 asks for 1.14.2; kept at 1.14.0, the version the pinned gdx-teavm emulation was made for
+    gdxControllersVersion = '2.2.4'
+    appVersionName = '4.0.3'
+    appVersionCode = 932
+}
+subprojects {
+    repositories { mavenCentral() }
+    apply plugin: 'java-library'
+    java { toolchain { languageVersion = JavaLanguageVersion.of(17) } }
+    tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8'; options.release = 17 }
+}

@@ -1,0 +1,23 @@
+# luxmiracast: Bahasa Indonesia (id); English (en.lang) is the source, the keys and printf conversions match it.
+@code = id
+@name = Bahasa Indonesia
+@rtl = 0
+
+mc.ready.who = Siap di Wi-Fi. Tekan OK untuk menerima koneksi.
+mc.ready.lan = PC & Android: Win+K, Layar nirkabel / LuxLink, atau GNOME Network Displays.
+mc.p2p_state = Wi-Fi Direct %s
+mc.net_state = Jaringan %s
+mc.on = nyala
+mc.off = mati
+mc.ask.title = Sebuah perangkat
+mc.ask.p2p = Ingin menampilkan layarnya di sini (Wi-Fi Direct)
+mc.ask.lan = Ingin menampilkan layarnya di sini (jaringan)
+mc.ask.pin = Ketik PIN ini di perangkat.
+mc.ask.ok = Tekan OK untuk mengizinkan pengirim ini.
+mc.ask.deny = BACK menolak permintaan.
+mc.msg.back = BACK kembali ke Transmisi.
+mc.connecting.title = Menghubungkan…
+mc.ended.title = Transmisi selesai
+mc.ended.who = Siap untuk koneksi baru.
+mc.stopping.title = Menghentikan…
+mc.playing = BACK menghentikan

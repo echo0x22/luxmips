@@ -1,0 +1,1725 @@
+{
+  "built_archives": {
+    "luxmips/src/luxairplay/build/ffmpeg/lib/libavcodec.a": {
+      "ar_without_timestamps": "2a2da8aea8aef50c97c53d14aa90737a4a753b95c6969feb304d37bf48232130",
+      "sha256": "ece47b1a1bd1ed122c9e9e441fcf1b7e5f85c5c76aa113617c67a61dc0b8b6ce"
+    },
+    "luxmips/src/luxairplay/build/ffmpeg/lib/libavformat.a": {
+      "ar_without_timestamps": "7df0a8b4a496bf777d8a91eb59fd8082f27fd289302aa819e98ae6e2f5f646ed",
+      "sha256": "aac210ede71750019b92144fc03a1c0d8fd7972792c5101c40925c7c72b90c4d"
+    },
+    "luxmips/src/luxairplay/build/ffmpeg/lib/libavutil.a": {
+      "ar_without_timestamps": "636ce3b0049d5c17c819d3ada91cd58a8183a61a07ce5a679c2925399cf34f64",
+      "sha256": "c93f6b9fe494883cc7b4456905d31f32fcee1662881fc77ca42b56ee1d28da1d"
+    },
+    "luxmips/src/luxairplay/build/ffmpeg/lib/libswresample.a": {
+      "ar_without_timestamps": "263ea6f957e463a2de314383e97f97cf2c7c06bcd4e0e5fb5aa593af198f3997",
+      "sha256": "30f9aea9a76878eacb006fddd213bce4f9c83535ea45aecaa7e9997bd527f560"
+    },
+    "luxmips/src/luxairplay/mirroring/build/deps/lib/libplist-2.0.a": {
+      "ar_without_timestamps": "11350c1fc61665d22a8e4022f46cf5ee5ba3380198d8e84c32521746d85219c4",
+      "sha256": "6a7a61fc3868f3156e35851eb303b67c127ac54abf606a6bbe12f6f5f927356f"
+    },
+    "luxmips/src/luxairplay/mirroring/build/ffmpeg-soft/lib/libavcodec.a": {
+      "ar_without_timestamps": "bcfc34d70d53103c3f030ebbdf07ff35d72017bd18962599e0be184171e7bdaa",
+      "sha256": "6bb419ce60f43dde66960e5a05b5a91607350d6c411e9458158864bd7b139fa2"
+    },
+    "luxmips/src/luxairplay/mirroring/build/ffmpeg-soft/lib/libavutil.a": {
+      "ar_without_timestamps": "7992a049064c33bc1c6b116e450b9eafa5c28627fa5ac9facacc03c940347908",
+      "sha256": "6f25212392695995040d1b4c062ec62b1427de3c7bbe4fba84f9e4049d2df5ee"
+    },
+    "luxmips/src/luxairplay/mirroring/build/obj-engine/uxplay/fairplay_v2/libfairplay_v2.a": {
+      "ar_without_timestamps": "825cab62ede40ab7da11212f335a40d7c39669bb8add3fce79855c903b0219e7",
+      "sha256": "842553c0d2e604f25a259e60c6562955e50f17c458cb807872b13ad851389011"
+    },
+    "luxmips/src/luxairplay/mirroring/build/obj-engine/uxplay/lib/libairplay.a": {
+      "ar_without_timestamps": "c9bb699373d8312769f137f5714b896c421e2bf9b8e5c138be39ea5b9a301006",
+      "sha256": "c3f14a289cc71b592860caebf8e1a084cb3ead17944b6c9abe91c6cc0b7ce360"
+    },
+    "luxmips/src/luxairplay/mirroring/build/obj-engine/uxplay/llhttp/libllhttp.a": {
+      "ar_without_timestamps": "27919bee579f558137a0299d74776244f6a0f3919a6655a8a0afba55a1b30b41",
+      "sha256": "ce0fd086dca5637495b87af8f89a5f9132b5fca902024b670dfa325ae0e8429b"
+    },
+    "luxmips/src/luxairplay/mirroring/build/obj-engine/uxplay/mdnsd/libdnssd.a": {
+      "ar_without_timestamps": "48e73835e62a0aa877b8c5675b8a2fc705e05f0fec6fab800e14bc2ff1c9eeaf",
+      "sha256": "2faf920d7bdc18244590c89d66074d4e3cbcf50a5c3db4e2835959b8c7b7a232"
+    },
+    "luxmips/src/luxairplay/mirroring/build/obj-engine/uxplay/playfair/libplayfair.a": {
+      "ar_without_timestamps": "557e0923367a0cadc332c3359dbc54626d5d398caf13fbba8b6dae0fd91e379b",
+      "sha256": "ac8f7da95092fcd878d888b39010590164b57ef11fd3ae17a0690e3cd665eebf"
+    },
+    "luxmips/src/luxairplay/video/build/faad/libfaad_fixed.a": {
+      "ar_without_timestamps": "e5844b07af79cdeb41349b2203e33e5133ed4157bcda12af7e41d5d5c328b3f5",
+      "sha256": "5cf7254845921f66af7ec45bb5e387fe6687b9b09598a94296250b52e970f0e7"
+    }
+  },
+  "debian_binaries": [
+    {
+      "deb": "inputs/deb/libavahi-common-dev_0.8-10+deb12u1_mipsel.deb",
+      "fields": {
+        "Architecture": "mipsel",
+        "Package": "libavahi-common-dev",
+        "Source": "avahi",
+        "Version": "0.8-10+deb12u1"
+      },
+      "libraries": {
+        "libavahi-common.a": "3eb32725942a2f8e297d07f2bcb5b53f838ec872e40a4395f4bd5f87094630a8"
+      },
+      "source": "debian/avahi_0.8-10+deb12u1.dsc"
+    },
+    {
+      "deb": "inputs/deb/libavahi-core-dev_0.8-10+deb12u1_mipsel.deb",
+      "fields": {
+        "Architecture": "mipsel",
+        "Package": "libavahi-core-dev",
+        "Source": "avahi",
+        "Version": "0.8-10+deb12u1"
+      },
+      "libraries": {
+        "libavahi-core.a": "3b6ead78ccaac26e80bf0132fed8cc893563150690c0d353ff3c9cfdc6f416cd"
+      },
+      "source": "debian/avahi_0.8-10+deb12u1.dsc"
+    },
+    {
+      "deb": "inputs/deb/libconfig-dev_1.5-0.4_mipsel.deb",
+      "fields": {
+        "Architecture": "mipsel",
+        "Package": "libconfig-dev",
+        "Source": "libconfig",
+        "Version": "1.5-0.4"
+      },
+      "libraries": {
+        "libconfig.a": "7e6bb6bf8ca4cf8f18fbaf9b2aa2c310609dcf2e059f05ce3419552227ba1144"
+      },
+      "source": "debian/libconfig_1.5-0.4.dsc"
+    },
+    {
+      "deb": "inputs/deb/libpopt-dev_1.19+dfsg-1_mipsel.deb",
+      "fields": {
+        "Architecture": "mipsel",
+        "Package": "libpopt-dev",
+        "Source": "popt",
+        "Version": "1.19+dfsg-1"
+      },
+      "libraries": {
+        "libpopt.a": "2596488c46b7f6a445b5c729371808f3f657e31f507661ec8b713d1124d481c1"
+      },
+      "source": "debian/popt_1.19+dfsg-1.dsc"
+    },
+    {
+      "deb": "inputs/deb/libssl-dev_3.0.20-1~deb12u2_mipsel.deb",
+      "fields": {
+        "Architecture": "mipsel",
+        "Package": "libssl-dev",
+        "Source": "openssl",
+        "Version": "3.0.20-1~deb12u2"
+      },
+      "libraries": {
+        "libcrypto.a": "8387b9612952ceb9ba90d6e75646d6cc314db96c629e74005e7a7f574a492cd7",
+        "libssl.a": "e499c8517461cdd014fe9b3f33d3ce19bc8e9b62e612c3b15c253190e9a9a2c1"
+      },
+      "source": "debian/openssl_3.0.20-1~deb12u2.dsc"
+    }
+  ],
+  "executables": {
+    "luxairannounce": {
+      "link_inputs": [
+        {
+          "name": "crt1.o",
+          "sha256": "94838130818b8281ac73e1ee65b6039cedae260d217c873c96240423eb8008c1"
+        },
+        {
+          "name": "crti.o",
+          "sha256": "429156905159593dc920425d89a35c3104b7a419e72d632e556fb11ce5037af1"
+        },
+        {
+          "name": "crtbeginT.o",
+          "sha256": "6f420826ce369ae4225e5b08d62be9190049bd589fbde913f365939adc466c82"
+        },
+        {
+          "name": "ccdeKveq.o",
+          "sha256": "36a8820898484ae5cf1b909dbe84c82b75c01ebbea0121e2e4d6bb701cce3832"
+        },
+        {
+          "name": "cc6fby6I.o",
+          "sha256": "a2f23580f61cb88dd782b5cdeb35ecd9cb465e9f644272070847818c04f15d95"
+        },
+        {
+          "name": "libavahi-core.a",
+          "sha256": "3b6ead78ccaac26e80bf0132fed8cc893563150690c0d353ff3c9cfdc6f416cd"
+        },
+        {
+          "name": "libavahi-common.a",
+          "sha256": "3eb32725942a2f8e297d07f2bcb5b53f838ec872e40a4395f4bd5f87094630a8"
+        },
+        {
+          "name": "libgcc.a",
+          "sha256": "05b0eb0193dd9885fa0e417afd48d5f1f5f21278f68fa6445e297f3177c1d593"
+        },
+        {
+          "name": "libgcc_eh.a",
+          "sha256": "b7d62f5e75b5fdd624095842c4df3934644e066ad075713220029d108456d47b"
+        },
+        {
+          "name": "libpthread.a",
+          "sha256": "f0a17a43c74d2fe5474fa2fd29c8f14799e777d7d75a2cc4d11c20a6e7b161c5"
+        },
+        {
+          "name": "libc.a",
+          "sha256": "6dada597f76bb68da1c8a56b6b100448d2226c984aed31f6f15040ee90e6653b"
+        },
+        {
+          "name": "crtend.o",
+          "sha256": "82620cb309b180a838ba39d8c66b5d726e68718a93bdc175f7a6c05b4b152e30"
+        },
+        {
+          "name": "crtn.o",
+          "sha256": "315e779eca2496f06e59b404d1dfabea4c47e5383becd62a4fa3ca6d2a620255"
+        }
+      ],
+      "path": "usr/local/lib/luxairplay/luxairannounce",
+      "sha256": "7254097af473096a71b46626f937a169c192ccba54be34549fe02b82575e8bff"
+    },
+    "luxairgroup": {
+      "link_inputs": [
+        {
+          "name": "crt1.o",
+          "sha256": "94838130818b8281ac73e1ee65b6039cedae260d217c873c96240423eb8008c1"
+        },
+        {
+          "name": "crti.o",
+          "sha256": "429156905159593dc920425d89a35c3104b7a419e72d632e556fb11ce5037af1"
+        },
+        {
+          "name": "crtbeginT.o",
+          "sha256": "6f420826ce369ae4225e5b08d62be9190049bd589fbde913f365939adc466c82"
+        },
+        {
+          "name": "ccv0VVSM.o",
+          "sha256": "5111738cabff212815ce6598eaa96da6994cd1b0e285bb1e0cfbe60be202827b"
+        },
+        {
+          "name": "libgcc.a",
+          "sha256": "05b0eb0193dd9885fa0e417afd48d5f1f5f21278f68fa6445e297f3177c1d593"
+        },
+        {
+          "name": "libgcc_eh.a",
+          "sha256": "b7d62f5e75b5fdd624095842c4df3934644e066ad075713220029d108456d47b"
+        },
+        {
+          "name": "libc.a",
+          "sha256": "6dada597f76bb68da1c8a56b6b100448d2226c984aed31f6f15040ee90e6653b"
+        },
+        {
+          "name": "crtend.o",
+          "sha256": "82620cb309b180a838ba39d8c66b5d726e68718a93bdc175f7a6c05b4b152e30"
+        },
+        {
+          "name": "crtn.o",
+          "sha256": "315e779eca2496f06e59b404d1dfabea4c47e5383becd62a4fa3ca6d2a620255"
+        }
+      ],
+      "path": "usr/local/bin/luxairgroup",
+      "sha256": "a34076c0a217c6870fbff4cceb7a82f1cbc0ffa609b17e02c5ae5a64666d2b61"
+    },
+    "luxairmirror": {
+      "link_inputs": [
+        {
+          "name": "crt1.o",
+          "sha256": "94838130818b8281ac73e1ee65b6039cedae260d217c873c96240423eb8008c1"
+        },
+        {
+          "name": "crti.o",
+          "sha256": "429156905159593dc920425d89a35c3104b7a419e72d632e556fb11ce5037af1"
+        },
+        {
+          "name": "crtbeginT.o",
+          "sha256": "6f420826ce369ae4225e5b08d62be9190049bd589fbde913f365939adc466c82"
+        },
+        {
+          "name": "receiver.c.o",
+          "sha256": "dd44cb9ad9d85a957ac7ab0e3a425e73b82297bbd5baeebfaa7c1ac76b6261c1"
+        },
+        {
+          "name": "libairplay.a",
+          "sha256": "c3f14a289cc71b592860caebf8e1a084cb3ead17944b6c9abe91c6cc0b7ce360"
+        },
+        {
+          "name": "libm.a",
+          "sha256": "46d8923d664b811e50bc1c3e06f629cbcac22cef0db6b8ece62e773922543b68"
+        },
+        {
+          "name": "libpthread.a",
+          "sha256": "f0a17a43c74d2fe5474fa2fd29c8f14799e777d7d75a2cc4d11c20a6e7b161c5"
+        },
+        {
+          "name": "libplayfair.a",
+          "sha256": "ac8f7da95092fcd878d888b39010590164b57ef11fd3ae17a0690e3cd665eebf"
+        },
+        {
+          "name": "libfairplay_v2.a",
+          "sha256": "842553c0d2e604f25a259e60c6562955e50f17c458cb807872b13ad851389011"
+        },
+        {
+          "name": "libdnssd.a",
+          "sha256": "2faf920d7bdc18244590c89d66074d4e3cbcf50a5c3db4e2835959b8c7b7a232"
+        },
+        {
+          "name": "libllhttp.a",
+          "sha256": "ce0fd086dca5637495b87af8f89a5f9132b5fca902024b670dfa325ae0e8429b"
+        },
+        {
+          "name": "libplist-2.0.a",
+          "sha256": "6a7a61fc3868f3156e35851eb303b67c127ac54abf606a6bbe12f6f5f927356f"
+        },
+        {
+          "name": "libcrypto.a",
+          "sha256": "8387b9612952ceb9ba90d6e75646d6cc314db96c629e74005e7a7f574a492cd7"
+        },
+        {
+          "name": "libdl.a",
+          "sha256": "f0a17a43c74d2fe5474fa2fd29c8f14799e777d7d75a2cc4d11c20a6e7b161c5"
+        },
+        {
+          "name": "libatomic.a",
+          "sha256": "d422e5b4b9e5851fd813b3052b55ef1309d9997bf58d1b7fb37581fdf4b46cf6"
+        },
+        {
+          "name": "libgcc.a",
+          "sha256": "05b0eb0193dd9885fa0e417afd48d5f1f5f21278f68fa6445e297f3177c1d593"
+        },
+        {
+          "name": "libgcc_eh.a",
+          "sha256": "b7d62f5e75b5fdd624095842c4df3934644e066ad075713220029d108456d47b"
+        },
+        {
+          "name": "libc.a",
+          "sha256": "6dada597f76bb68da1c8a56b6b100448d2226c984aed31f6f15040ee90e6653b"
+        },
+        {
+          "name": "crtend.o",
+          "sha256": "82620cb309b180a838ba39d8c66b5d726e68718a93bdc175f7a6c05b4b152e30"
+        },
+        {
+          "name": "crtn.o",
+          "sha256": "315e779eca2496f06e59b404d1dfabea4c47e5383becd62a4fa3ca6d2a620255"
+        }
+      ],
+      "path": "usr/local/lib/luxairplay/luxairmirror",
+      "sha256": "3e58f17eb6a9bc0a451a86a4c78eca49242cc95de29d1835b4fb9a7cf6f0c827"
+    },
+    "luxairmirror-render": {
+      "link_inputs": [
+        {
+          "name": "rcrt1.o",
+          "sha256": "f5ca906def65d890f90c16a8941ddff406f2c0fbe88900b8bd4cb9a269a10f07"
+        },
+        {
+          "name": "crti.o",
+          "sha256": "b027499c92526de3b14331d7a7996007d0b763fdbad14cc8e96e191cad0be801"
+        },
+        {
+          "name": "crtbeginS.o",
+          "sha256": "5f9dd17e629e2cc652ec5f8f23d56d5aa04b0a44eea0ea323cf7e9826f30ab32"
+        },
+        {
+          "name": "ccelNPkH.o",
+          "sha256": "8d8e4bf75b601085832a9294c2ba98ad868592d87cebbb95f1b41be3b8e88269"
+        },
+        {
+          "name": "ccgfhFJg.o",
+          "sha256": "b42c8a2e285cba2cef9bc2ff5d9de3a4fed4e33530b39fe6353dbfeb6cd4f17a"
+        },
+        {
+          "name": "ccoIhBoD.o",
+          "sha256": "8a0db6e06906a82cd6878a25aee542190824d1a2cea651fbe916996e3893af42"
+        },
+        {
+          "name": "ccfcobLC.o",
+          "sha256": "0a18beaaf4a265fdce1e8c4c1f5a29c9313f10f4b3c64e2faa2e73bab5280d60"
+        },
+        {
+          "name": "cceDOgDN.o",
+          "sha256": "8cf6e657d735556ef455fc048c2255681995df15a699221de9d39fe4a8f57630"
+        },
+        {
+          "name": "ccnEgJfM.o",
+          "sha256": "ac51b0c965556165e651fdeb8e3196fc93a213822bc26276378a1d5ca03d4f61"
+        },
+        {
+          "name": "libavcodec.a",
+          "sha256": "6bb419ce60f43dde66960e5a05b5a91607350d6c411e9458158864bd7b139fa2"
+        },
+        {
+          "name": "libavutil.a",
+          "sha256": "6f25212392695995040d1b4c062ec62b1427de3c7bbe4fba84f9e4049d2df5ee"
+        },
+        {
+          "name": "libm.a",
+          "sha256": "f0a17a43c74d2fe5474fa2fd29c8f14799e777d7d75a2cc4d11c20a6e7b161c5"
+        },
+        {
+          "name": "libgcc.a",
+          "sha256": "b941cc559fd7bde0cfe431f263643a43d555c18cda36ff2acfa5041de591122c"
+        },
+        {
+          "name": "libgcc_eh.a",
+          "sha256": "080cf00402d094873aecb0a7de53c5b2bd6df9e2b13edb7431757014dd88455a"
+        },
+        {
+          "name": "libpthread.a",
+          "sha256": "f0a17a43c74d2fe5474fa2fd29c8f14799e777d7d75a2cc4d11c20a6e7b161c5"
+        },
+        {
+          "name": "libc.a",
+          "sha256": "1dd0f27ba993d86ca97da6cfc0d1e3109c82341a4c7480f3b525659eaad32417"
+        },
+        {
+          "name": "crtendS.o",
+          "sha256": "f5c5645812e038f9cf0a8088437b65c7519960e795ec6cecd65af51946f6d7ca"
+        },
+        {
+          "name": "crtn.o",
+          "sha256": "b347a8b8b18750c0fe1f7d76aa988fadf2616269deddd47bb89188a2faf45655"
+        }
+      ],
+      "path": "usr/local/lib/luxairplay/luxairmirror-render",
+      "sha256": "8fc05c6009f6c472cbf4ca464a978cbff81f513e324f277c56e567241979dc91"
+    },
+    "luxairplay": {
+      "link_inputs": [
+        {
+          "name": "crt1.o",
+          "sha256": "94838130818b8281ac73e1ee65b6039cedae260d217c873c96240423eb8008c1"
+        },
+        {
+          "name": "crti.o",
+          "sha256": "429156905159593dc920425d89a35c3104b7a419e72d632e556fb11ce5037af1"
+        },
+        {
+          "name": "crtbeginT.o",
+          "sha256": "6f420826ce369ae4225e5b08d62be9190049bd589fbde913f365939adc466c82"
+        },
+        {
+          "name": "ccQMNaoN.o",
+          "sha256": "9923136a04a5cbb0bc0a3b1dc7e5822bd2b5ff716231967a2763bf7f7ebb2828"
+        },
+        {
+          "name": "ccoiMCBb.o",
+          "sha256": "bdb74c0a7a8fe7eee62dc3ebc7011bc1de465808b41813ee57881172007ca6d3"
+        },
+        {
+          "name": "cc7NPcdD.o",
+          "sha256": "8a05c9e8e57dc893d5b31984a1b6d0d38c22af8339fa2d061edff4a06469a568"
+        },
+        {
+          "name": "ccBh9oBw.o",
+          "sha256": "0baf55bdac6064a8958b4c189f4540d25ec263c42c20cdffa1875141ebbd3ae8"
+        },
+        {
+          "name": "libm.a",
+          "sha256": "46d8923d664b811e50bc1c3e06f629cbcac22cef0db6b8ece62e773922543b68"
+        },
+        {
+          "name": "libgcc.a",
+          "sha256": "05b0eb0193dd9885fa0e417afd48d5f1f5f21278f68fa6445e297f3177c1d593"
+        },
+        {
+          "name": "libgcc_eh.a",
+          "sha256": "b7d62f5e75b5fdd624095842c4df3934644e066ad075713220029d108456d47b"
+        },
+        {
+          "name": "libc.a",
+          "sha256": "6dada597f76bb68da1c8a56b6b100448d2226c984aed31f6f15040ee90e6653b"
+        },
+        {
+          "name": "crtend.o",
+          "sha256": "82620cb309b180a838ba39d8c66b5d726e68718a93bdc175f7a6c05b4b152e30"
+        },
+        {
+          "name": "crtn.o",
+          "sha256": "315e779eca2496f06e59b404d1dfabea4c47e5383becd62a4fa3ca6d2a620255"
+        }
+      ],
+      "path": "usr/local/lib/luxairplay/luxairplay",
+      "sha256": "c9c9391b67fcd1c8391cfcfe94fb5dc8a0e5e55b7f9c412782786bed72915666"
+    },
+    "luxairvideo": {
+      "path": "usr/local/lib/luxairplay/luxairvideo",
+      "sha256": "b01d68ac81fdcb704cbd21fc72c42218cdc32a53ded791d4ef9f7ad1868951e9"
+    },
+    "luxairvideo-player": {
+      "link_inputs": [
+        {
+          "name": "crt1.o",
+          "sha256": "94838130818b8281ac73e1ee65b6039cedae260d217c873c96240423eb8008c1"
+        },
+        {
+          "name": "crti.o",
+          "sha256": "429156905159593dc920425d89a35c3104b7a419e72d632e556fb11ce5037af1"
+        },
+        {
+          "name": "crtbeginT.o",
+          "sha256": "6f420826ce369ae4225e5b08d62be9190049bd589fbde913f365939adc466c82"
+        },
+        {
+          "name": "ccAm9HPR.o",
+          "sha256": "f89a282133bfa807c8f1e145b5ba083f2166e8278b9417d75186a448632fb196"
+        },
+        {
+          "name": "ccNfefGz.o",
+          "sha256": "4bb445aa9752d86329fd64b340bee93e748c7de7f15255df2c571762b5e17322"
+        },
+        {
+          "name": "cc56lvjf.o",
+          "sha256": "bdb74c0a7a8fe7eee62dc3ebc7011bc1de465808b41813ee57881172007ca6d3"
+        },
+        {
+          "name": "ccad7P9v.o",
+          "sha256": "8a05c9e8e57dc893d5b31984a1b6d0d38c22af8339fa2d061edff4a06469a568"
+        },
+        {
+          "name": "ccmuqECs.o",
+          "sha256": "2d560184f47860db17c6c246dfc6afe3a74b74c1cd3c10df84b2c461d7880502"
+        },
+        {
+          "name": "ccd6yogG.o",
+          "sha256": "3da7850bfb64c8e11e6a9fd87d625adcbc0377e8b5fa01fbe0f5747e46cf2c17"
+        },
+        {
+          "name": "libfaad_fixed.a",
+          "sha256": "5cf7254845921f66af7ec45bb5e387fe6687b9b09598a94296250b52e970f0e7"
+        },
+        {
+          "name": "libpthread.a",
+          "sha256": "f0a17a43c74d2fe5474fa2fd29c8f14799e777d7d75a2cc4d11c20a6e7b161c5"
+        },
+        {
+          "name": "libgcc.a",
+          "sha256": "05b0eb0193dd9885fa0e417afd48d5f1f5f21278f68fa6445e297f3177c1d593"
+        },
+        {
+          "name": "libgcc_eh.a",
+          "sha256": "b7d62f5e75b5fdd624095842c4df3934644e066ad075713220029d108456d47b"
+        },
+        {
+          "name": "libc.a",
+          "sha256": "6dada597f76bb68da1c8a56b6b100448d2226c984aed31f6f15040ee90e6653b"
+        },
+        {
+          "name": "crtend.o",
+          "sha256": "82620cb309b180a838ba39d8c66b5d726e68718a93bdc175f7a6c05b4b152e30"
+        },
+        {
+          "name": "crtn.o",
+          "sha256": "315e779eca2496f06e59b404d1dfabea4c47e5383becd62a4fa3ca6d2a620255"
+        }
+      ],
+      "path": "usr/local/lib/luxairplay/luxairvideo-player",
+      "sha256": "7bbd7025ef014b9e3139fd52f826aa4e2c9e6244a27eebc5c11e1aa089446021"
+    },
+    "shairport-sync": {
+      "link_inputs": [
+        {
+          "name": "crt1.o",
+          "sha256": "94838130818b8281ac73e1ee65b6039cedae260d217c873c96240423eb8008c1"
+        },
+        {
+          "name": "crti.o",
+          "sha256": "429156905159593dc920425d89a35c3104b7a419e72d632e556fb11ce5037af1"
+        },
+        {
+          "name": "crtbeginT.o",
+          "sha256": "6f420826ce369ae4225e5b08d62be9190049bd589fbde913f365939adc466c82"
+        },
+        {
+          "name": "shairport.o",
+          "sha256": "d4b2d57d6ba3f865c46ac90665eec26971a3fa6cfa43cc337e1dc3bf45793a2b"
+        },
+        {
+          "name": "bonjour_strings.o",
+          "sha256": "d794c54e1a63df24055e9a0b9f50bfa8974488fbaffc893939ff7d6fc9cd8679"
+        },
+        {
+          "name": "mdns.o",
+          "sha256": "40ecd9160e2c3facb2ba527c200e4d8d2a03a0aaa488efea272270e600e5b44f"
+        },
+        {
+          "name": "common.o",
+          "sha256": "b565451c3cc7c91c117c53b71b6488350f7f1f0cb5e84698904829702d539d17"
+        },
+        {
+          "name": "rtp.o",
+          "sha256": "6a01159cb50ecfb3e06f1ae4fd910a4e02bd24689200007547959513bbeb0fcb"
+        },
+        {
+          "name": "player.o",
+          "sha256": "b4674c03d8248289a6c53ddb9a80f0b020959a2caef5c7f6762aca5ea798eb6c"
+        },
+        {
+          "name": "audio.o",
+          "sha256": "2afa660f134754f05c8ccccbc77dcc1443e2bab9369a1a3f3672f854797fff3f"
+        },
+        {
+          "name": "loudness.o",
+          "sha256": "67f97b576a0a847d81bc5822d31e0e52ef5e76034d8ad29d1e4da9da08efcd9d"
+        },
+        {
+          "name": "activity_monitor.o",
+          "sha256": "8bd21771637b83c52d6f4dce494a356f7267a588782765fedc32cc9fb4178aa6"
+        },
+        {
+          "name": "rtsp.o",
+          "sha256": "7099d32b2f63103c56c65b79fe058bd9b01e4028fd220c19519df6eb770fc50d"
+        },
+        {
+          "name": "debug.o",
+          "sha256": "b5ac218804c0a6ab4720a44a5ab6d4737530f1188512af851db12c632c0a6860"
+        },
+        {
+          "name": "network_utilities.o",
+          "sha256": "81a9c865cdef31de95d11910fc9f8540a60b0d3a501afedee6938c0012a571dc"
+        },
+        {
+          "name": "rtsp_message_utilities.o",
+          "sha256": "8095f3497c88d15a33118922df4f6b76e8b275e534c97bb8f22f2590c3fc3a1a"
+        },
+        {
+          "name": "string_utilities.o",
+          "sha256": "3e1f4743e1dc08e4205ff0bdb1a3ad7da53bf4f371a56b5971a505bbca1d23c7"
+        },
+        {
+          "name": "general_utilities.o",
+          "sha256": "c881aefa2434de52e31e961816800867c3175e71e5491d11ea082c567c7fb588"
+        },
+        {
+          "name": "exit.o",
+          "sha256": "60455fd98d1f361900382ff76468e3e523883ced858522d292dca844e50961c9"
+        },
+        {
+          "name": "mdns_avahi_core.o",
+          "sha256": "50fa6a9d508ec80e7b8d14bc06eef6fc47a58b915666068c194bbaf692543fba"
+        },
+        {
+          "name": "announcement.o",
+          "sha256": "69f9703ff02037774be8a0e747766f346c22d2397a023faa95ccdf496837dce8"
+        },
+        {
+          "name": "audio_stdout.o",
+          "sha256": "4ef4512933c4124dfb01ee3ce06509dd37e831571a28cbaa574e8b1265fd6ef2"
+        },
+        {
+          "name": "libswresample.a",
+          "sha256": "30f9aea9a76878eacb006fddd213bce4f9c83535ea45aecaa7e9997bd527f560"
+        },
+        {
+          "name": "libavutil.a",
+          "sha256": "c93f6b9fe494883cc7b4456905d31f32fcee1662881fc77ca42b56ee1d28da1d"
+        },
+        {
+          "name": "libatomic.a",
+          "sha256": "d422e5b4b9e5851fd813b3052b55ef1309d9997bf58d1b7fb37581fdf4b46cf6"
+        },
+        {
+          "name": "libavformat.a",
+          "sha256": "aac210ede71750019b92144fc03a1c0d8fd7972792c5101c40925c7c72b90c4d"
+        },
+        {
+          "name": "libavcodec.a",
+          "sha256": "ece47b1a1bd1ed122c9e9e441fcf1b7e5f85c5c76aa113617c67a61dc0b8b6ce"
+        },
+        {
+          "name": "libm.a",
+          "sha256": "46d8923d664b811e50bc1c3e06f629cbcac22cef0db6b8ece62e773922543b68"
+        },
+        {
+          "name": "libavahi-core.a",
+          "sha256": "3b6ead78ccaac26e80bf0132fed8cc893563150690c0d353ff3c9cfdc6f416cd"
+        },
+        {
+          "name": "libavahi-common.a",
+          "sha256": "3eb32725942a2f8e297d07f2bcb5b53f838ec872e40a4395f4bd5f87094630a8"
+        },
+        {
+          "name": "libssl.a",
+          "sha256": "e499c8517461cdd014fe9b3f33d3ce19bc8e9b62e612c3b15c253190e9a9a2c1"
+        },
+        {
+          "name": "libcrypto.a",
+          "sha256": "8387b9612952ceb9ba90d6e75646d6cc314db96c629e74005e7a7f574a492cd7"
+        },
+        {
+          "name": "libconfig.a",
+          "sha256": "7e6bb6bf8ca4cf8f18fbaf9b2aa2c310609dcf2e059f05ce3419552227ba1144"
+        },
+        {
+          "name": "libpopt.a",
+          "sha256": "2596488c46b7f6a445b5c729371808f3f657e31f507661ec8b713d1124d481c1"
+        },
+        {
+          "name": "libpthread.a",
+          "sha256": "f0a17a43c74d2fe5474fa2fd29c8f14799e777d7d75a2cc4d11c20a6e7b161c5"
+        },
+        {
+          "name": "librt.a",
+          "sha256": "f0a17a43c74d2fe5474fa2fd29c8f14799e777d7d75a2cc4d11c20a6e7b161c5"
+        },
+        {
+          "name": "libstdc++.a",
+          "sha256": "65d77322bf0b0fa51b0ba5741b71352f15c8f0867d5f8b62e02640751024f544"
+        },
+        {
+          "name": "libgcc.a",
+          "sha256": "05b0eb0193dd9885fa0e417afd48d5f1f5f21278f68fa6445e297f3177c1d593"
+        },
+        {
+          "name": "libgcc_eh.a",
+          "sha256": "b7d62f5e75b5fdd624095842c4df3934644e066ad075713220029d108456d47b"
+        },
+        {
+          "name": "libc.a",
+          "sha256": "6dada597f76bb68da1c8a56b6b100448d2226c984aed31f6f15040ee90e6653b"
+        },
+        {
+          "name": "crtend.o",
+          "sha256": "82620cb309b180a838ba39d8c66b5d726e68718a93bdc175f7a6c05b4b152e30"
+        },
+        {
+          "name": "crtn.o",
+          "sha256": "315e779eca2496f06e59b404d1dfabea4c47e5383becd62a4fa3ca6d2a620255"
+        }
+      ],
+      "path": "usr/local/lib/luxairplay/shairport-sync",
+      "sha256": "0250af7973e5f8ecd62d9cd3e7124e1f1e92a176b02b182a2266322869ad1c97"
+    }
+  },
+  "files": [
+    {
+      "bytes": 1098,
+      "path": "config/bootlin/README.txt",
+      "sha256": "86e17abab3928ef507ba809003b36e5ce57d71e0a2094ed1bc278059ada1bc7c",
+      "workspace": "clean_dev/linux_modern/toolchain-7x/README.txt"
+    },
+    {
+      "bytes": 399,
+      "path": "config/bootlin/buildroot.config",
+      "sha256": "ff8e141c5c7ebe13efe8733c687969f9be55f91a61b37e2c8bf6abbe2a0929a8",
+      "workspace": "clean_dev/linux_modern/toolchain-7x/buildroot.config"
+    },
+    {
+      "bytes": 583,
+      "path": "config/bootlin/mips32el--glibc--stable-2025.08-1.defconfig",
+      "sha256": "b59b4bb228e7fd0406555af0e99c63432ce9b52a397b07be47fde2e02df9dae2",
+      "url": "https://toolchains.bootlin.com/downloads/releases/toolchains/mips32el/build_fragments/mips32el--glibc--stable-2025.08-1.defconfig"
+    },
+    {
+      "bytes": 7470,
+      "path": "config/bootlin/summary.csv",
+      "sha256": "a38d7c0484d9d51a5d8d7272b3320d957c89bd8e13ffdffd29a8d2b032f96c66",
+      "workspace": "clean_dev/linux_modern/toolchain-7x/summary.csv"
+    },
+    {
+      "bytes": 24134,
+      "path": "config/generated/build/ffmpeg/obj/config.h",
+      "project": "luxmips/src/luxairplay/build/ffmpeg/obj/config.h",
+      "sha256": "14841e8ac37be462ce96e4a2ad4f0d8a16dd25020b5dbd677e20e6b8c229594b"
+    },
+    {
+      "bytes": 75831,
+      "path": "config/generated/build/ffmpeg/obj/config_components.h",
+      "project": "luxmips/src/luxairplay/build/ffmpeg/obj/config_components.h",
+      "sha256": "ee5f0b62f032266132783de090670b90ad791e1fd0e7d66f09f59f676c711a84"
+    },
+    {
+      "bytes": 89136,
+      "path": "config/generated/build/ffmpeg/obj/ffbuild/config.mak",
+      "project": "luxmips/src/luxairplay/build/ffmpeg/obj/ffbuild/config.mak",
+      "sha256": "41d98cb30e41556ef6262600718e6f0b8d153636b521dcab433f6e1056de069c"
+    },
+    {
+      "bytes": 13388,
+      "path": "config/generated/build/shairport-core/config.h",
+      "project": "luxmips/src/luxairplay/build/shairport-core/config.h",
+      "sha256": "61f3cfc4fdb7ac954813d32a1817fa59c2fd2585150bc66db5d3f2ea1847ecf0"
+    },
+    {
+      "bytes": 624,
+      "path": "config/generated/mirror/CMakeFiles/luxmirror.dir/flags.make",
+      "project": "luxmips/src/luxairplay/mirroring/build/obj-engine/CMakeFiles/luxmirror.dir/flags.make",
+      "sha256": "7d5f7170e69bcbe131f312b9952a6cb9584a8f93bd3005c746cb5fc4fc9ba032"
+    },
+    {
+      "bytes": 606,
+      "path": "config/generated/mirror/uxplay/fairplay_v2/CMakeFiles/fairplay_v2.dir/flags.make",
+      "project": "luxmips/src/luxairplay/mirroring/build/obj-engine/uxplay/fairplay_v2/CMakeFiles/fairplay_v2.dir/flags.make",
+      "sha256": "11a7b226b37ff28abf5a812feb513d47c6dfca8d2918992e927a7a71e9c272be"
+    },
+    {
+      "bytes": 1305,
+      "path": "config/generated/mirror/uxplay/lib/CMakeFiles/airplay.dir/flags.make",
+      "project": "luxmips/src/luxairplay/mirroring/build/obj-engine/uxplay/lib/CMakeFiles/airplay.dir/flags.make",
+      "sha256": "f92aa999f28ff5e1d4aee65b954bb4bdb14459be685a1e6fd576a7b689472cd8"
+    },
+    {
+      "bytes": 601,
+      "path": "config/generated/mirror/uxplay/llhttp/CMakeFiles/llhttp.dir/flags.make",
+      "project": "luxmips/src/luxairplay/mirroring/build/obj-engine/uxplay/llhttp/CMakeFiles/llhttp.dir/flags.make",
+      "sha256": "d7fab6ed3c6c7cf3a480f4e6b4f3b74f9433be62c7ef737e8ecd74583db889bd"
+    },
+    {
+      "bytes": 600,
+      "path": "config/generated/mirror/uxplay/mdnsd/CMakeFiles/dnssd.dir/flags.make",
+      "project": "luxmips/src/luxairplay/mirroring/build/obj-engine/uxplay/mdnsd/CMakeFiles/dnssd.dir/flags.make",
+      "sha256": "2d922fde2ad322673fecfcd76eec5776a1f83c027d8e5ffc3eb7928b18a05f1e"
+    },
+    {
+      "bytes": 603,
+      "path": "config/generated/mirror/uxplay/playfair/CMakeFiles/playfair.dir/flags.make",
+      "project": "luxmips/src/luxairplay/mirroring/build/obj-engine/uxplay/playfair/CMakeFiles/playfair.dir/flags.make",
+      "sha256": "68b0ed0fc9c61b2fde4762a3eb79a40982684de7f5cd0b6ff0a8cabaa3fca1aa"
+    },
+    {
+      "bytes": 24215,
+      "path": "config/generated/mirroring/build/ffmpeg-soft/obj/config.h",
+      "project": "luxmips/src/luxairplay/mirroring/build/ffmpeg-soft/obj/config.h",
+      "sha256": "aa08add9c596f7ed99972e029e61854ec7b00d8e89832bd0cfb8f57775147df0"
+    },
+    {
+      "bytes": 75831,
+      "path": "config/generated/mirroring/build/ffmpeg-soft/obj/config_components.h",
+      "project": "luxmips/src/luxairplay/mirroring/build/ffmpeg-soft/obj/config_components.h",
+      "sha256": "37413e112c7fab9cacb322ecf4b8c0db411bae57bf9adb1a1849a4e5b1b843d2"
+    },
+    {
+      "bytes": 89335,
+      "path": "config/generated/mirroring/build/ffmpeg-soft/obj/ffbuild/config.mak",
+      "project": "luxmips/src/luxairplay/mirroring/build/ffmpeg-soft/obj/ffbuild/config.mak",
+      "sha256": "f16a7eff53462fd6aad4b934f9f7d3956f8a5183e8196c3b8720a4e18d1ccc84"
+    },
+    {
+      "bytes": 5477,
+      "path": "config/generated/mirroring/build/obj-plist/config.h",
+      "project": "luxmips/src/luxairplay/mirroring/build/obj-plist/config.h",
+      "sha256": "14de39a72f306afb9e3ff52171be7fa77a7ce9a3d97d22cd1527a345e6ef1c1d"
+    },
+    {
+      "bytes": 589,
+      "path": "config/generated/video/build/faad/CMakeFiles/faad_fixed.dir/flags.make",
+      "project": "luxmips/src/luxairplay/video/build/faad/CMakeFiles/faad_fixed.dir/flags.make",
+      "sha256": "0cc17371d52860bfa0964b597551a6b3c13dfdb76b257f8c426da9f3a0c8546b"
+    },
+    {
+      "bytes": 1430,
+      "path": "config/generated/video/build/faad/include/faad.h",
+      "project": "luxmips/src/luxairplay/video/build/faad/include/faad.h",
+      "sha256": "ac335db1bdd7cab2814eadc224e5ddd85d5094f6c4a0044d4bb880f986aed9bd"
+    },
+    {
+      "bytes": 23163,
+      "path": "config/generated/video/build/player_rx.h",
+      "project": "luxmips/src/luxairplay/video/build/player_rx.h",
+      "sha256": "00fa6827bf269f14830207ca527dd778a636d88d2c45ff1242972d5ef432c6de"
+    },
+    {
+      "bytes": 61,
+      "path": "config/go/src/internal/runtime/sys/zversion.go",
+      "sha256": "f69c03727973664529c2e6fa2d2c53b2d3440c887938d0d9b22254f7984052f2",
+      "system": "usr/lib/go/src/internal/runtime/sys/zversion.go"
+    },
+    {
+      "bytes": 723,
+      "path": "config/muslcc/config.mak",
+      "recipe": "muslcc-config.mak",
+      "sha256": "7ba85f9ee57c089dd36318992c22774e549f1b25c785deaff962098f8b019de2",
+      "url": "https://conf.musl.cc/plain_20211122_11-2-1.txt"
+    },
+    {
+      "bytes": 42832,
+      "path": "debian/avahi_0.8-10+deb12u1.debian.tar.xz",
+      "sha256": "16b564d442c919d9b731a3b04c4d11be8ff5e77e79db9eb692527e5acfb53966",
+      "url": "https://snapshot.debian.org/file/5cc25122e3ee64a1264d954ff57e2dedb3f56b57"
+    },
+    {
+      "bytes": 3933,
+      "path": "debian/avahi_0.8-10+deb12u1.dsc",
+      "sha256": "807cf0a281a0e90207d05cd74dc2c9b5905458f3fe236fbf1bf6d246987dd874",
+      "url": "https://snapshot.debian.org/file/be4bde27bdb8d9c01240955b78c03f1bf4112e4c"
+    },
+    {
+      "bytes": 1591458,
+      "path": "debian/avahi_0.8.orig.tar.gz",
+      "sha256": "060309d7a333d38d951bc27598c677af1796934dbd98e1024e7ad8de798fedda",
+      "url": "https://snapshot.debian.org/file/969a50ae18c8d8e2288435a75666dd076e69852a"
+    },
+    {
+      "bytes": 5100,
+      "path": "debian/libconfig_1.5-0.4.debian.tar.xz",
+      "sha256": "ff244a46d30f5bdea4c41846f4cca409ff346b59cfba17a70989cb2517b009d5",
+      "url": "https://snapshot.debian.org/file/37e5acb2b45053e14a51b15eb5f105d340f9174a"
+    },
+    {
+      "bytes": 2181,
+      "path": "debian/libconfig_1.5-0.4.dsc",
+      "sha256": "0f6a7f04adbb3d4c584a3cf0437f9824e8d7946eb7adaf3bf06c8f08fe819a5c",
+      "url": "https://snapshot.debian.org/file/56f9afcd1540c53eaf25dfc9fc5bc4e2dad70b51"
+    },
+    {
+      "bytes": 644432,
+      "path": "debian/libconfig_1.5.orig.tar.gz",
+      "sha256": "e31daa390d8e4461c8830512fe2e13ba1a3d6a02a2305a02429eec61e68703f6",
+      "url": "https://snapshot.debian.org/file/24306c7efce07669a4053d0977a45e2f3a3add79"
+    },
+    {
+      "bytes": 72332,
+      "path": "debian/openssl_3.0.20-1~deb12u2.debian.tar.xz",
+      "sha256": "7279efe85c359500c95aa88347e3395dd303d7566e2bb818d80d96e0c3bb9629",
+      "url": "https://snapshot.debian.org/file/ef97c292c04e053b4f5100d58580de371c0129c4"
+    },
+    {
+      "bytes": 2539,
+      "path": "debian/openssl_3.0.20-1~deb12u2.dsc",
+      "sha256": "a614474a2773c23b10c0d65f4eccbcf93fdac4749afb7c26d76e1b0340154d3d",
+      "url": "https://snapshot.debian.org/file/884dc3fb411b10fc188f685967a74bc1f6174702"
+    },
+    {
+      "bytes": 15292815,
+      "path": "debian/openssl_3.0.20.orig.tar.gz",
+      "sha256": "c80a01dfc70ece4dc21168932c37739042d404d46ccc81a5986dd75314ecda6f",
+      "url": "https://snapshot.debian.org/file/9d6f88429036d592b5ef5648f4e163c4ad507d6d"
+    },
+    {
+      "bytes": 833,
+      "path": "debian/openssl_3.0.20.orig.tar.gz.asc",
+      "sha256": "07669568ab34cf3a4dcf8fd8e0d85cacdacfaa10d5ab51bdc6fc47c22fa6b33a",
+      "url": "https://snapshot.debian.org/file/f5c47fe31f17e8c59e5652e8316c8390a04bac39"
+    },
+    {
+      "bytes": 11020,
+      "path": "debian/popt_1.19+dfsg-1.debian.tar.xz",
+      "sha256": "24b0924637df1dfb10fe7a072f865b2be5a39550e7083f8c84f35634c53452e7",
+      "url": "https://snapshot.debian.org/file/8747fe6d9725cefd80f931712b0adbd59fa86aa4"
+    },
+    {
+      "bytes": 1894,
+      "path": "debian/popt_1.19+dfsg-1.dsc",
+      "sha256": "80cb513655018b2270cf5315b6370f42bebb23b14abdf9eb33ead6ad5fa5a184",
+      "url": "https://snapshot.debian.org/file/ed03b67395e7a57b394a1b147064828718002cde"
+    },
+    {
+      "bytes": 353032,
+      "path": "debian/popt_1.19+dfsg.orig.tar.xz",
+      "sha256": "4cd0cd2963d0c4078f65949599d97135c15ee6c09cf3a36a9a1b2753025bb06b",
+      "url": "https://snapshot.debian.org/file/e90c9837494f9523f6078e90fe9ee081c002cd6e"
+    },
+    {
+      "bytes": 58576,
+      "path": "inputs/deb/libavahi-common-dev_0.8-10+deb12u1_mipsel.deb",
+      "project": "luxmips/src/luxairplay/build/deb/libavahi-common-dev_0.8-10+deb12u1_mipsel.deb",
+      "sha256": "60ced6cfa27dea5b9c8c020c636429bc1929f0c457c4ed152a993551a0dd7aa7",
+      "url": "https://snapshot.debian.org/file/327aa19169ac337b2dfe255fafade65a535eb38c"
+    },
+    {
+      "bytes": 131716,
+      "path": "inputs/deb/libavahi-core-dev_0.8-10+deb12u1_mipsel.deb",
+      "project": "luxmips/src/luxairplay/build/deb/libavahi-core-dev_0.8-10+deb12u1_mipsel.deb",
+      "sha256": "38ae1bd4f1df148cd9a24195e0571840297c8d8f04ec37dfb31d56d13df833cf",
+      "url": "https://snapshot.debian.org/file/23a30bbdef27f0752230254a00c5342930fcef94"
+    },
+    {
+      "bytes": 62096,
+      "path": "inputs/deb/libconfig-dev_1.5-0.4_mipsel.deb",
+      "project": "luxmips/src/luxairplay/build/deb/libconfig-dev_1.5-0.4_mipsel.deb",
+      "sha256": "8ee2c5a17c81aac9a53b3d98d356eacbabbc6695ac52cb982a5abeff3377112c",
+      "url": "https://snapshot.debian.org/file/5cc0ea7b19d9ff7238c57a416ef88a17a23a0eb1"
+    },
+    {
+      "bytes": 47708,
+      "path": "inputs/deb/libpopt-dev_1.19+dfsg-1_mipsel.deb",
+      "project": "luxmips/src/luxairplay/build/deb/libpopt-dev_1.19+dfsg-1_mipsel.deb",
+      "sha256": "059fcdecc1843a9652cc62fc3f3c2d40ead84ee0c46f80cb4dbb433adc11b80b",
+      "url": "https://snapshot.debian.org/file/d07069ee72d171d954e5a5c104a19a01e5333274"
+    },
+    {
+      "bytes": 2284908,
+      "path": "inputs/deb/libssl-dev_3.0.20-1~deb12u2_mipsel.deb",
+      "project": "luxmips/src/luxairplay/build/deb/libssl-dev_3.0.20-1~deb12u2_mipsel.deb",
+      "sha256": "2815e3aca29fc6eede705fcfad2d173ade003c935813a93c591bd92b32209427",
+      "url": "https://snapshot.debian.org/file/5a4f9729d74dafbe68bd6675ca44cf539e3d2af7"
+    },
+    {
+      "archive": "upstream/inter-4.1.tar.gz",
+      "bytes": 879708,
+      "member": "inter-4.1/docs/font-files/InterVariable.ttf",
+      "path": "inputs/fonts/InterVariable.ttf",
+      "sha256": "4989b125924991b90d05b2d16e0e388c48f7d5bb8b30539bbf9c755278d0ccaf",
+      "system": "usr/share/fonts/inter/InterVariable.ttf"
+    },
+    {
+      "archive": "upstream/faad2-673a22a3.tar.gz",
+      "bytes": 18272,
+      "member": "faad2/COPYING",
+      "path": "licenses/FAAD2-COPYING",
+      "sha256": "d3baf3a54943cf12a994c85867a18dec84f810901b2f2878ddfd77efcc3c150f"
+    },
+    {
+      "archive": "upstream/ffmpeg-8.1.3.tar.xz",
+      "bytes": 26517,
+      "member": "ffmpeg-8.1.3/COPYING.LGPLv2.1",
+      "path": "licenses/FFmpeg-COPYING.LGPLv2.1",
+      "sha256": "246041b6ecf9bc32d718a62c57877c78b5eb397b6467e74ed7ae2626ab189c30"
+    },
+    {
+      "archive": "upstream/ffmpeg-8.1.3.tar.xz",
+      "bytes": 4346,
+      "member": "ffmpeg-8.1.3/LICENSE.md",
+      "path": "licenses/FFmpeg-LICENSE.md",
+      "sha256": "2e1d16c72fd74e12063776371da757322f8b77589386532f4fd8634bde7de1af"
+    },
+    {
+      "archive": "upstream/gcc-14.3.0.tar.xz",
+      "bytes": 3324,
+      "member": "gcc-14.3.0/COPYING.RUNTIME",
+      "path": "licenses/GCC-COPYING.RUNTIME",
+      "sha256": "9d6b43ce4d8de0c878bf16b54d8e7a10d9bd42b75178153e3af6a815bdc90f74"
+    },
+    {
+      "archive": "upstream/gcc-14.3.0.tar.xz",
+      "bytes": 35147,
+      "member": "gcc-14.3.0/COPYING3",
+      "path": "licenses/GCC-COPYING3",
+      "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+    },
+    {
+      "archive": "upstream/go1.27.4.src.tar.gz",
+      "bytes": 1453,
+      "member": "go/LICENSE",
+      "path": "licenses/Go-LICENSE",
+      "sha256": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad"
+    },
+    {
+      "archive": "upstream/go1.27.4.src.tar.gz",
+      "bytes": 1303,
+      "member": "go/PATENTS",
+      "path": "licenses/Go-PATENTS",
+      "sha256": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc"
+    },
+    {
+      "archive": "upstream/inter-4.1.tar.gz",
+      "bytes": 4380,
+      "member": "inter-4.1/LICENSE.txt",
+      "path": "licenses/Inter-LICENSE.txt",
+      "sha256": "262481e844521b326f5ecd053e59b98c8b2da78c8ee1bdbb6e8174305e54935a"
+    },
+    {
+      "archive": "upstream/UxPlay-566f346.tar.gz",
+      "bytes": 34941,
+      "member": "UxPlay-566f3460e3cbb16c2c33a7ac607d3d2d0dd09b14/lib/playfair/LICENSE.md",
+      "path": "licenses/PlayFair-LICENSE.md",
+      "sha256": "0b7cf235e6136b426f00870c3200bac308950973d062a733bdc3fc1eca36fa06"
+    },
+    {
+      "archive": "upstream/shairport-sync-8870d790.tar.gz",
+      "bytes": 58,
+      "member": "shairport-sync/COPYING",
+      "path": "licenses/Shairport-COPYING",
+      "sha256": "6034449acaf0ffd70e2506283cf6db93c1101904d8a5be19be0be3521cbc169b"
+    },
+    {
+      "archive": "upstream/shairport-sync-8870d790.tar.gz",
+      "bytes": 3110,
+      "member": "shairport-sync/LICENSES",
+      "path": "licenses/Shairport-LICENSES",
+      "sha256": "5ffb12379c3293e48010d0ed04185940e107b54e48b520d58d847da53a153c33"
+    },
+    {
+      "archive": "upstream/UxPlay-566f346.tar.gz",
+      "bytes": 35149,
+      "member": "UxPlay-566f3460e3cbb16c2c33a7ac607d3d2d0dd09b14/LICENSE",
+      "path": "licenses/UxPlay-LICENSE",
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986"
+    },
+    {
+      "archive": "upstream/glibc-2.41-70-g1502c248d58cb99a203731707987a4342926e830.tar.gz",
+      "bytes": 18092,
+      "member": "glibc-1502c248d58cb99a203731707987a4342926e830/COPYING",
+      "path": "licenses/glibc-COPYING",
+      "sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643"
+    },
+    {
+      "archive": "upstream/glibc-2.41-70-g1502c248d58cb99a203731707987a4342926e830.tar.gz",
+      "bytes": 26530,
+      "member": "glibc-1502c248d58cb99a203731707987a4342926e830/COPYING.LIB",
+      "path": "licenses/glibc-COPYING.LIB",
+      "sha256": "dc626520dcd53a22f727af3ee42c770e56c97a64fe3adb063799d8ab032fe551"
+    },
+    {
+      "archive": "upstream/glibc-2.41-70-g1502c248d58cb99a203731707987a4342926e830.tar.gz",
+      "bytes": 19665,
+      "member": "glibc-1502c248d58cb99a203731707987a4342926e830/LICENSES",
+      "path": "licenses/glibc-LICENSES",
+      "sha256": "b22a69aa3f80a5201818c66cb0df0f25f9fa13cf5861b0093a058dbd12d50dce"
+    },
+    {
+      "archive": "inputs/deb/libavahi-common-dev_0.8-10+deb12u1_mipsel.deb",
+      "bytes": 5487,
+      "member": "usr/share/doc/libavahi-common-dev/copyright",
+      "path": "licenses/libavahi-common-dev-copyright",
+      "sha256": "66849d0ab7cbf0d770e40e00276ed8d264ed8974c0e064fb12814c0f80430c5d"
+    },
+    {
+      "archive": "inputs/deb/libavahi-core-dev_0.8-10+deb12u1_mipsel.deb",
+      "bytes": 5487,
+      "member": "usr/share/doc/libavahi-core-dev/copyright",
+      "path": "licenses/libavahi-core-dev-copyright",
+      "sha256": "66849d0ab7cbf0d770e40e00276ed8d264ed8974c0e064fb12814c0f80430c5d"
+    },
+    {
+      "archive": "upstream/libplist.tar.bz2",
+      "bytes": 26434,
+      "member": "libplist-2.2.0/libcnary/COPYING",
+      "path": "licenses/libcnary-COPYING",
+      "sha256": "e237fa56668030e928551ddd60f05df5fe957f75eab874bbd017e085ed722e7c"
+    },
+    {
+      "archive": "inputs/deb/libconfig-dev_1.5-0.4_mipsel.deb",
+      "bytes": 1349,
+      "member": "usr/share/doc/libconfig-dev/copyright",
+      "path": "licenses/libconfig-dev-copyright",
+      "sha256": "df14a10fb44e0524295dd66110a121c751ac2a13ec847137cff92f67bd08618d"
+    },
+    {
+      "archive": "upstream/libplist.tar.bz2",
+      "bytes": 17988,
+      "member": "libplist-2.2.0/COPYING",
+      "path": "licenses/libplist-COPYING",
+      "sha256": "7619c753cac95d4740220223bde48a032606fcaccde5e546f9bc444c81ab356d"
+    },
+    {
+      "archive": "upstream/libplist.tar.bz2",
+      "bytes": 26434,
+      "member": "libplist-2.2.0/COPYING.LESSER",
+      "path": "licenses/libplist-COPYING.LESSER",
+      "sha256": "e237fa56668030e928551ddd60f05df5fe957f75eab874bbd017e085ed722e7c"
+    },
+    {
+      "archive": "inputs/deb/libpopt-dev_1.19+dfsg-1_mipsel.deb",
+      "bytes": 2575,
+      "member": "usr/share/doc/libpopt-dev/copyright",
+      "path": "licenses/libpopt-dev-copyright",
+      "sha256": "46bf8fceccc1c186fe9e67b21a8670e2fef58989093ef65c377307c974e3c733"
+    },
+    {
+      "archive": "inputs/deb/libssl-dev_3.0.20-1~deb12u2_mipsel.deb",
+      "bytes": 2543,
+      "member": "usr/share/doc/libssl-dev/copyright",
+      "path": "licenses/libssl-dev-copyright",
+      "sha256": "6a7da622fe0637a334d2a8fc470852d2ffb77d9a2b2f930f854e32a41ad6ef35"
+    },
+    {
+      "archive": "upstream/UxPlay-566f346.tar.gz",
+      "bytes": 1105,
+      "member": "UxPlay-566f3460e3cbb16c2c33a7ac607d3d2d0dd09b14/lib/llhttp/LICENSE-MIT",
+      "path": "licenses/llhttp-LICENSE-MIT",
+      "sha256": "ebca854e0134cd256d673627c20499f42577eb74bacf08b9f25b626a73c91277"
+    },
+    {
+      "archive": "upstream/musl-b76f37fd.tar.gz",
+      "bytes": 6204,
+      "member": "musl-b76f37fd/COPYRIGHT",
+      "path": "licenses/musl-COPYRIGHT",
+      "sha256": "f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af"
+    },
+    {
+      "bytes": 17882,
+      "path": "project/LICENSE",
+      "project": "LICENSE",
+      "sha256": "77dc7854b1bdc02d96ab5e531e1023482c94dc4a24d28637e2d3d26554b33346"
+    },
+    {
+      "bytes": 20076,
+      "path": "project/THIRD_PARTY.md",
+      "project": "THIRD_PARTY.md",
+      "sha256": "80f908a9e828731e4b1811abf82a415b3811838c12b6a91bd48e2125fea85faf"
+    },
+    {
+      "bytes": 58794,
+      "path": "project/clean_dev/linux_modern/vfh264/vfh264.c",
+      "project": "clean_dev/linux_modern/vfh264/vfh264.c",
+      "sha256": "9dacf5797d698852a8e1898fb9bdf4de870046e7a79aa4e92563b7cbf52e3712"
+    },
+    {
+      "bytes": 9347,
+      "path": "project/clean_dev/linux_modern/vfh264/vfh264.h",
+      "project": "clean_dev/linux_modern/vfh264/vfh264.h",
+      "sha256": "d953ae002e8666ddab9b2f61be1cf72aa1afbbdf7dbb0585a9c8a5f7b911ce8b"
+    },
+    {
+      "bytes": 9744,
+      "path": "project/clean_dev/linux_modern/vfrt/libvfrt.h",
+      "project": "clean_dev/linux_modern/vfrt/libvfrt.h",
+      "sha256": "77c0f40f2b1ecf72912d42f1dd0cc32e4e6ddb38a3526037339afb1456d36581"
+    },
+    {
+      "bytes": 3055,
+      "path": "project/clean_dev/linux_modern/vfrt/vfrt.h",
+      "project": "clean_dev/linux_modern/vfrt/vfrt.h",
+      "sha256": "99c3a288b66425946086d67d76427e11043576db010633f04170b458775173ec"
+    },
+    {
+      "bytes": 1823,
+      "path": "project/clean_dev/linux_modern/vfrt/vfrt_audio.h",
+      "project": "clean_dev/linux_modern/vfrt/vfrt_audio.h",
+      "sha256": "4aeb4ce505ed79234ddf391f74206b4221257afdd238e8421e38fd49859a8aa7"
+    },
+    {
+      "bytes": 4469,
+      "path": "project/clean_dev/linux_modern/vfrt/vfrt_audio_client.h",
+      "project": "clean_dev/linux_modern/vfrt/vfrt_audio_client.h",
+      "sha256": "5ef7b077ddfc06e9749cc372282809d18a11f21a58734b2b007edd0699a16e46"
+    },
+    {
+      "bytes": 4380,
+      "path": "project/licenses/OFL-1.1-Inter.txt",
+      "project": "licenses/OFL-1.1-Inter.txt",
+      "sha256": "262481e844521b326f5ecd053e59b98c8b2da78c8ee1bdbb6e8174305e54935a"
+    },
+    {
+      "bytes": 988,
+      "path": "project/luxmips/src/dma_window.h",
+      "project": "luxmips/src/dma_window.h",
+      "sha256": "4d69b193dcb74e608334b8942f53c254a6c548bbe99b504e07afdefbfc146d5a"
+    },
+    {
+      "bytes": 3666,
+      "path": "project/luxmips/src/luxairplay/Makefile",
+      "project": "luxmips/src/luxairplay/Makefile",
+      "sha256": "e199a36b14c766b57e59ee45aa3dcb2f366268442998a70cb17047acffe48bb8"
+    },
+    {
+      "bytes": 12359,
+      "path": "project/luxmips/src/luxairplay/README.md",
+      "project": "luxmips/src/luxairplay/README.md",
+      "sha256": "d5aa6d36c6c9f619c77375e00ed026733243844ddfdf028f07b6612c620561e8"
+    },
+    {
+      "bytes": 4713,
+      "path": "project/luxmips/src/luxairplay/RELINK.md",
+      "project": "luxmips/src/luxairplay/RELINK.md",
+      "sha256": "54dfffd16dc714b7b70e3cfc1c0e43a979927783c91c9d1e7668733673d4d591"
+    },
+    {
+      "bytes": 4016,
+      "path": "project/luxmips/src/luxairplay/airplay.app",
+      "project": "luxmips/src/luxairplay/airplay.app",
+      "sha256": "816197127dbf14931b5829c2871f6ba875c04ee744fa3ce632bc0e94028e44f8"
+    },
+    {
+      "bytes": 4058,
+      "path": "project/luxmips/src/luxairplay/announcement.c",
+      "project": "luxmips/src/luxairplay/announcement.c",
+      "sha256": "3f7b2a248710d90ea37dbe221dfae574d7f9bf614d679c5520d566cd23c2a82f"
+    },
+    {
+      "bytes": 641,
+      "path": "project/luxmips/src/luxairplay/announcement.h",
+      "project": "luxmips/src/luxairplay/announcement.h",
+      "sha256": "39a279f2ddcf683f93776ee8a2029078a16542e2ff7b995bc43a1e23812df968"
+    },
+    {
+      "bytes": 2906,
+      "executable": true,
+      "path": "project/luxmips/src/luxairplay/build-shairport.sh",
+      "project": "luxmips/src/luxairplay/build-shairport.sh",
+      "sha256": "b0e9da45245ac3169de8dd7e34a57d9b53aa77e8192591db9bb4df06e9a179eb"
+    },
+    {
+      "bytes": 1550,
+      "path": "project/luxmips/src/luxairplay/debian-deps.sh",
+      "project": "luxmips/src/luxairplay/debian-deps.sh",
+      "sha256": "51385ed9a4cd927fe8f2caf965f37f070751e4ef763aebc60f07b05420009372"
+    },
+    {
+      "bytes": 494,
+      "path": "project/luxmips/src/luxairplay/font.mk",
+      "project": "luxmips/src/luxairplay/font.mk",
+      "sha256": "fccc0c085f0d37319ce206c314fe3644cf516cc91eb31b4616f4232b2e4db809"
+    },
+    {
+      "bytes": 2625,
+      "path": "project/luxmips/src/luxairplay/luxairannounce.c",
+      "project": "luxmips/src/luxairplay/luxairannounce.c",
+      "sha256": "adf30f31d8d34ff44acf1af5b8ce182537a1dd529c0570f68e12644a382e099d"
+    },
+    {
+      "bytes": 620,
+      "path": "project/luxmips/src/luxairplay/mdns_avahi_core.c",
+      "project": "luxmips/src/luxairplay/mdns_avahi_core.c",
+      "sha256": "d91f4292fcadd4327bd7e443ce738502c2f346a14854c22c093218c42d9bdc4f"
+    },
+    {
+      "bytes": 592,
+      "path": "project/luxmips/src/luxairplay/mirroring/CMakeLists.txt",
+      "project": "luxmips/src/luxairplay/mirroring/CMakeLists.txt",
+      "sha256": "adf8a5fa19c5950c0b125ef2d655c7c27cc84663922fa061b7b79c9ad10eff38"
+    },
+    {
+      "bytes": 3226,
+      "path": "project/luxmips/src/luxairplay/mirroring/Makefile",
+      "project": "luxmips/src/luxairplay/mirroring/Makefile",
+      "sha256": "6d5cd27a29c2f29de2a4898a9316c444136f8e8fe5dabe5d33510c75c1e6ac87"
+    },
+    {
+      "bytes": 12886,
+      "path": "project/luxmips/src/luxairplay/mirroring/README.md",
+      "project": "luxmips/src/luxairplay/mirroring/README.md",
+      "sha256": "6c7158268b4d7d0cdb5a738897ebb2078b104d24c18b5ba64989ce830f2f644f"
+    },
+    {
+      "bytes": 4638,
+      "executable": true,
+      "path": "project/luxmips/src/luxairplay/mirroring/build.sh",
+      "project": "luxmips/src/luxairplay/mirroring/build.sh",
+      "sha256": "b36ce0dc14bfa6ea7384f0df68095b7fd6080dcdcb01c280ad15fc5721494887"
+    },
+    {
+      "bytes": 11358,
+      "path": "project/luxmips/src/luxairplay/mirroring/notices/Apache-2.0",
+      "project": "luxmips/src/luxairplay/mirroring/notices/Apache-2.0",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "bytes": 18092,
+      "path": "project/luxmips/src/luxairplay/mirroring/notices/GPL-2",
+      "project": "luxmips/src/luxairplay/mirroring/notices/GPL-2",
+      "sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643"
+    },
+    {
+      "bytes": 26530,
+      "path": "project/luxmips/src/luxairplay/mirroring/notices/LGPL-2.1",
+      "project": "luxmips/src/luxairplay/mirroring/notices/LGPL-2.1",
+      "sha256": "dc626520dcd53a22f727af3ee42c770e56c97a64fe3adb063799d8ab032fe551"
+    },
+    {
+      "bytes": 1522,
+      "path": "project/luxmips/src/luxairplay/mirroring/notices/LuxMIPS-pairing-changes.txt",
+      "project": "luxmips/src/luxairplay/mirroring/notices/LuxMIPS-pairing-changes.txt",
+      "sha256": "12d7731baa974e4b5a89a3fe1fdfb0304a8a652a0c8f7e9e47d5faf1b725ed50"
+    },
+    {
+      "bytes": 4380,
+      "path": "project/luxmips/src/luxairplay/mirroring/notices/OFL-1.1-Inter.txt",
+      "project": "luxmips/src/luxairplay/mirroring/notices/OFL-1.1-Inter.txt",
+      "sha256": "262481e844521b326f5ecd053e59b98c8b2da78c8ee1bdbb6e8174305e54935a"
+    },
+    {
+      "bytes": 1236,
+      "path": "project/luxmips/src/luxairplay/mirroring/notices/QR-Code-generator.txt",
+      "project": "luxmips/src/luxairplay/mirroring/notices/QR-Code-generator.txt",
+      "sha256": "adf9fc352901c471b16017816d79d509299fd402488964781b01563478ee3834"
+    },
+    {
+      "bytes": 23654,
+      "path": "project/luxmips/src/luxairplay/mirroring/receiver.c",
+      "project": "luxmips/src/luxairplay/mirroring/receiver.c",
+      "sha256": "dac52e100179147461546d30897c3a6d7fd972e0f518f1162e7286a426fb0c32"
+    },
+    {
+      "bytes": 8162,
+      "path": "project/luxmips/src/luxairplay/mirroring/render.c",
+      "project": "luxmips/src/luxairplay/mirroring/render.c",
+      "sha256": "373ee89b24276124fa5092e7fad29b19fd99e4791ea2ffc9e9655e832695f23b"
+    },
+    {
+      "bytes": 10723,
+      "path": "project/luxmips/src/luxairplay/mirroring/upstream-lifecycle.patch",
+      "project": "luxmips/src/luxairplay/mirroring/upstream-lifecycle.patch",
+      "sha256": "8247dc0d6b7986eba503221bd70fd90040682e7a754b28819051d99a076f6a9c"
+    },
+    {
+      "bytes": 2635,
+      "path": "project/luxmips/src/luxairplay/mirroring/upstream-mirror-audio.patch",
+      "project": "luxmips/src/luxairplay/mirroring/upstream-mirror-audio.patch",
+      "sha256": "9061fb1acf99489e28864075482fcb08676c9e280161d5964652eb8f9f53f952"
+    },
+    {
+      "bytes": 25776,
+      "path": "project/luxmips/src/luxairplay/mirroring/upstream-pin-session.patch",
+      "project": "luxmips/src/luxairplay/mirroring/upstream-pin-session.patch",
+      "sha256": "2c49a15a219849f863a31020137fc4450f7e86bc05c9251210234d267a387f16"
+    },
+    {
+      "bytes": 1325,
+      "path": "project/luxmips/src/luxairplay/mirroring/video_stats.h",
+      "project": "luxmips/src/luxairplay/mirroring/video_stats.h",
+      "sha256": "a6adf39b36cf10db352b27f2dc4057586430987b3072fd8446aca9b2415185e2"
+    },
+    {
+      "bytes": 1928,
+      "path": "project/luxmips/src/luxairplay/notices.py",
+      "project": "luxmips/src/luxairplay/notices.py",
+      "sha256": "c418fd939be1c1d8874d551a46ac6ddef8f860d5858cd7d803860059e5480175"
+    },
+    {
+      "bytes": 9643,
+      "executable": true,
+      "path": "project/luxmips/src/luxairplay/package-release.py",
+      "project": "luxmips/src/luxairplay/package-release.py",
+      "sha256": "b4a63ef9e9d9298244e6c7483a2238f5dda45133571cb5e3148e1021733cf865"
+    },
+    {
+      "bytes": 896,
+      "path": "project/luxmips/src/luxairplay/presentation/Makefile",
+      "project": "luxmips/src/luxairplay/presentation/Makefile",
+      "sha256": "14d546ea68217f25fb6a888cf1c0be1154d06d1c0d213f9da27b9b089cc68504"
+    },
+    {
+      "bytes": 15318,
+      "path": "project/luxmips/src/luxairplay/presentation/group.c",
+      "project": "luxmips/src/luxairplay/presentation/group.c",
+      "sha256": "42a59ea4e4a7c79164817a5145f2b146ed6bfe59f0f5db0e384c4a49c128015d"
+    },
+    {
+      "bytes": 1391,
+      "executable": true,
+      "path": "project/luxmips/src/luxairplay/rebuild-offline.sh",
+      "project": "luxmips/src/luxairplay/rebuild-offline.sh",
+      "sha256": "044f79d1e8995fa8fa61b94f4fd423a9e36c86a9cd98a79cdb300ee87e74f95e"
+    },
+    {
+      "bytes": 9225,
+      "path": "project/luxmips/src/luxairplay/receiver.c",
+      "project": "luxmips/src/luxairplay/receiver.c",
+      "sha256": "774ab0fa01dfe6d604dfe29807754e5029e8f6acc7a3d57092bf8afaea9aa217"
+    },
+    {
+      "bytes": 8305,
+      "executable": true,
+      "path": "project/luxmips/src/luxairplay/relink/capture.py",
+      "project": "luxmips/src/luxairplay/relink/capture.py",
+      "sha256": "859ae61eb8849d6774eec44beb0e314598f0f6adc91b5eb7d7d186b04684406a"
+    },
+    {
+      "bytes": 3273,
+      "path": "project/luxmips/src/luxairplay/relink/replay.py",
+      "project": "luxmips/src/luxairplay/relink/replay.py",
+      "sha256": "50aa8eb95cef087ca8e505ac547e73391307707b21fff81a81304bcbbef85e30"
+    },
+    {
+      "bytes": 3575,
+      "path": "project/luxmips/src/luxairplay/relink/verify.py",
+      "project": "luxmips/src/luxairplay/relink/verify.py",
+      "sha256": "bda4d89f19d4026dc1d3f88288069d476c4e5f700d26f107f9b7e78b819cb681"
+    },
+    {
+      "bytes": 5379,
+      "path": "project/luxmips/src/luxairplay/shairport-avahi-core.patch",
+      "project": "luxmips/src/luxairplay/shairport-avahi-core.patch",
+      "sha256": "2181ba7e23abc4da228f9b5fd6a3ca3c8ef15d8068c5aa326326812eeec51499"
+    },
+    {
+      "bytes": 2790,
+      "path": "project/luxmips/src/luxairplay/video/Makefile",
+      "project": "luxmips/src/luxairplay/video/Makefile",
+      "sha256": "bf20aaf0a1572565beb2fa4f2dc68822a1529a59e663c7c645a303fa4999896c"
+    },
+    {
+      "bytes": 4084,
+      "path": "project/luxmips/src/luxairplay/video/auth.go",
+      "project": "luxmips/src/luxairplay/video/auth.go",
+      "sha256": "f0b1f4a0df253ec9f4014f4e8f34a5854e91d948a56b4358ac9f0db583c63402"
+    },
+    {
+      "bytes": 39,
+      "path": "project/luxmips/src/luxairplay/video/go.mod",
+      "project": "luxmips/src/luxairplay/video/go.mod",
+      "sha256": "7bf35bda17bf49405ab458beefc0a5ffec574220b9c4788eab8da2d8bcb2a3e8"
+    },
+    {
+      "bytes": 8476,
+      "path": "project/luxmips/src/luxairplay/video/main.go",
+      "project": "luxmips/src/luxairplay/video/main.go",
+      "sha256": "10f2191f5f04d8c56dfa770bb8cc8d4982de30da9fcf7d26431c1e45d6176c92"
+    },
+    {
+      "bytes": 5612,
+      "path": "project/luxmips/src/luxairplay/video/media.go",
+      "project": "luxmips/src/luxairplay/video/media.go",
+      "sha256": "126dcc44f40f51b4b44a916a16427e0238672a1186f9f206a8e034324880f778"
+    },
+    {
+      "bytes": 1324,
+      "path": "project/luxmips/src/luxairplay/video/notices.sh",
+      "project": "luxmips/src/luxairplay/video/notices.sh",
+      "sha256": "49c948d3beaee0d3def121de122b59817273ceedb313b8423598d97dbfad0d04"
+    },
+    {
+      "bytes": 4076,
+      "path": "project/luxmips/src/luxairplay/video/play_request.go",
+      "project": "luxmips/src/luxairplay/video/play_request.go",
+      "sha256": "c297fb87320c3c3e2a8f6f8c4182cc8884c1a40f6a533d6dc669a5c2df5b6989"
+    },
+    {
+      "bytes": 2425,
+      "path": "project/luxmips/src/luxairplay/video/player/airplay-controls.patch",
+      "project": "luxmips/src/luxairplay/video/player/airplay-controls.patch",
+      "sha256": "116615063edd7549589022e7063e07fb288953c35879a6a343b1adf4d0458daa"
+    },
+    {
+      "bytes": 1665,
+      "executable": true,
+      "path": "project/luxmips/src/luxairplay/video/player/build.sh",
+      "project": "luxmips/src/luxairplay/video/player/build.sh",
+      "sha256": "aebcf2185ac3b2ccba06cd6a6936cb54c4f077eb11f41912c5ed9650725b5c62"
+    },
+    {
+      "bytes": 2109,
+      "path": "project/luxmips/src/luxairplay/video/player/control.h",
+      "project": "luxmips/src/luxairplay/video/player/control.h",
+      "sha256": "61e459723999d68b55a5193431166718df5f94d3f50b056b9651fe57821d1415"
+    },
+    {
+      "bytes": 2718,
+      "path": "project/luxmips/src/luxairplay/video/reverse.go",
+      "project": "luxmips/src/luxairplay/video/reverse.go",
+      "sha256": "cbf60a32d0afc90f3311e3edd4cbeceb32e53a167c96322e8c5a30f494b3a520"
+    },
+    {
+      "bytes": 742,
+      "path": "project/luxmips/src/luxairplay/video/tests/capture.c",
+      "project": "luxmips/src/luxairplay/video/tests/capture.c",
+      "sha256": "e581c1f2926f8a0835cf09a7288566f1e857b7a216cf6a7e03a60bfa8041a9a9"
+    },
+    {
+      "bytes": 1309811,
+      "path": "project/luxmips/src/luxcast/lxfont.h",
+      "project": "luxmips/src/luxcast/lxfont.h",
+      "sha256": "5d786d1e115fc5f040e7615b1302c54e62d9676a697dc0956256404c875c1edc"
+    },
+    {
+      "bytes": 67062,
+      "path": "project/luxmips/src/luxcast/lxrx.c",
+      "project": "luxmips/src/luxcast/lxrx.c",
+      "sha256": "1dd1c13f81717498c4b608070f5216ad0f35024eb225bfa1670694cea3be7454"
+    },
+    {
+      "bytes": 7112,
+      "path": "project/luxmips/src/luxcast/lxrx.h",
+      "project": "luxmips/src/luxcast/lxrx.h",
+      "sha256": "4d958e5937ff2c32bbeea67c20b80f1ae3e7a1757602292d93dc4c50c0771675"
+    },
+    {
+      "bytes": 8518,
+      "path": "project/luxmips/src/luxcast/lxscreen.c",
+      "project": "luxmips/src/luxcast/lxscreen.c",
+      "sha256": "18c1ca24f9d571ed94b2be6e636c527331d4842a4227b1b48bcca8d5fad805cd"
+    },
+    {
+      "bytes": 1718,
+      "path": "project/luxmips/src/luxcast/lxscreen.h",
+      "project": "luxmips/src/luxcast/lxscreen.h",
+      "sha256": "b8cf7ec5c0f5e931a1ddf887d205dea8e6158da0fec776c40473e66ffd2e3eb3"
+    },
+    {
+      "bytes": 25351,
+      "path": "project/luxmips/src/luxcast/lxui.c",
+      "project": "luxmips/src/luxcast/lxui.c",
+      "sha256": "4b15d1b103470f90a59c7231953a10e152d5f4f6d731720df4bb536fb8a6773a"
+    },
+    {
+      "bytes": 3099,
+      "path": "project/luxmips/src/luxcast/lxui.h",
+      "project": "luxmips/src/luxcast/lxui.h",
+      "sha256": "0a7577c480f35e2ed32e3ed190be8b524c469a5b5bc66e23f0fe04d5349efa86"
+    },
+    {
+      "bytes": 12148,
+      "path": "project/luxmips/src/luxcast/mkfont.py",
+      "project": "luxmips/src/luxcast/mkfont.py",
+      "sha256": "19d455b34e7d331978dd7d4464fcb4721b8e688a164605b019a78816baa70c3b"
+    },
+    {
+      "bytes": 8792,
+      "path": "project/luxmips/src/luxcast/vplane.h",
+      "project": "luxmips/src/luxcast/vplane.h",
+      "sha256": "15487ceb44bda1245e0b779af49e38d5807def5fa3388a8119f41b717dd607d6"
+    },
+    {
+      "bytes": 11235,
+      "path": "project/luxmips/src/luxcast/vplane_coef.h",
+      "project": "luxmips/src/luxcast/vplane_coef.h",
+      "sha256": "b7cb6a06caa49519276d5a1a996467f62eb7d0386307ada0628d839edabfd07f"
+    },
+    {
+      "bytes": 7351,
+      "path": "project/luxmips/src/luxpadmap.h",
+      "project": "luxmips/src/luxpadmap.h",
+      "sha256": "1c5205b31b664b10cc8aed46769034fc9f947b9e639a710d3261be1de797fe4d"
+    },
+    {
+      "bytes": 1395,
+      "path": "project/luxmips/src/luxplay/faad-dependency.sh",
+      "project": "luxmips/src/luxplay/faad-dependency.sh",
+      "sha256": "93bea58a0d0e24d1b916156a5bed56529043515c083707e40e8fdf54b8a5c5aa"
+    },
+    {
+      "bytes": 36296,
+      "path": "project/luxmips/src/luxplay/luxplay.c",
+      "project": "luxmips/src/luxplay/luxplay.c",
+      "sha256": "40c0e53255b303c5560ab792067e3bbd9ecec67ffd9c255da1145714a88cdb34"
+    },
+    {
+      "bytes": 21916,
+      "path": "project/luxmips/src/luxplay/player_rx.h",
+      "project": "luxmips/src/luxplay/player_rx.h",
+      "sha256": "9652b1a8dbb8024f360ef6ace4fd633a6e6011a2ba5122e7af89694cff21397a"
+    },
+    {
+      "bytes": 6569,
+      "path": "project/luxmips/src/luxplay/video_soft.h",
+      "project": "luxmips/src/luxplay/video_soft.h",
+      "sha256": "4034f9e0b94650e8c2056fb9e7a75bf7b485dc4a01077320d84173e9d05f6254"
+    },
+    {
+      "bytes": 249,
+      "path": "project/luxmips/src/luxplay/vplane.h",
+      "project": "luxmips/src/luxplay/vplane.h",
+      "sha256": "4af48d11c451cc5996d3dd3a679e72d5eca11d6543a470a4fdfadf365326f799"
+    },
+    {
+      "bytes": 269,
+      "path": "project/luxmips/src/luxplay/vplane_coef.h",
+      "project": "luxmips/src/luxplay/vplane_coef.h",
+      "sha256": "42076e8a91d31138db37f310b9cf6f98836878b1d9788f6b2ae7bb75a3dae708"
+    },
+    {
+      "bytes": 41771,
+      "path": "project/luxmips/src/luxterm/qrcodegen.c",
+      "project": "luxmips/src/luxterm/qrcodegen.c",
+      "sha256": "300eff07ee25baaa7578f20284411638154716379437391e7e689c0e6ce81403"
+    },
+    {
+      "bytes": 17866,
+      "path": "project/luxmips/src/luxterm/qrcodegen.h",
+      "project": "luxmips/src/luxterm/qrcodegen.h",
+      "sha256": "e82df4bff37d18b5863b9e7486fe6bda1b6cda8c3b9ecebfec473907265cb589"
+    },
+    {
+      "bytes": 7606,
+      "path": "recipe/README.md",
+      "recipe": "README.md",
+      "sha256": "d229269c8653ddb61c7dbecdc19ac5eac2f4386bdde539dc71e53d186d0180ae"
+    },
+    {
+      "bytes": 11410,
+      "executable": true,
+      "path": "recipe/prepare.py",
+      "recipe": "prepare.py",
+      "sha256": "5637173df95818575a6e2570b9830e40c708d680260e9b3709edf67c521afc82"
+    },
+    {
+      "bytes": 11405,
+      "path": "recipe/proof.json",
+      "recipe": "proof.json",
+      "sha256": "c1e660389184cd7d2bc8aa5c214fc4430f0f644d37be78b3700c456ee0be9400"
+    },
+    {
+      "bytes": 921,
+      "executable": true,
+      "path": "recipe/reproduce-musl.sh",
+      "recipe": "reproduce-musl.sh",
+      "sha256": "a15479b144975dd580a2bee60c3adec542c36fa0ad9bfa5bc1edc0f80a30c24a"
+    },
+    {
+      "bytes": 597580,
+      "path": "upstream/UxPlay-566f346.tar.gz",
+      "project": "luxmips/src/luxairplay/mirroring/build/download/UxPlay-566f346.tar.gz",
+      "sha256": "7f6f569cba337fa7a89c300eca78f4eb0cc9056dce995f05fe285da82d0734bb",
+      "url": "https://codeload.github.com/FDH2/UxPlay/tar.gz/566f3460e3cbb16c2c33a7ac607d3d2d0dd09b14"
+    },
+    {
+      "bytes": 6973929,
+      "path": "upstream/buildroot-toolchains-2025.08.1.tar.gz",
+      "sha256": "7baa9ed3fd385c8cab194322db30b74978e958af80a1542549ec0508e017e01b",
+      "url": "https://codeload.github.com/bootlin/buildroot-toolchains/tar.gz/refs/tags/toolchains.bootlin.com-2025.08.1"
+    },
+    {
+      "bytes": 649919,
+      "commit": "673a22a3c7c33e96e2ff7aae7c4d2bc190dfbf92",
+      "git": "scratchpad/third_party/dl-faad2/faad2",
+      "path": "upstream/faad2-673a22a3.tar.gz",
+      "prefix": "faad2",
+      "repository": "https://github.com/knik0/faad2.git",
+      "sha256": "26c1ef392a24daad88ae2b04abee305d41467acd5a5ca56254963a934243ef3d"
+    },
+    {
+      "bytes": 11732036,
+      "path": "upstream/ffmpeg-8.1.3.tar.xz",
+      "project": "luxmips/src/luxairplay/mirroring/build/download/ffmpeg-8.1.3.tar.xz",
+      "sha256": "7138d28c96d9d3e3af4ee3d8cad72741f8ffb40da90c1112235dea3ecd3178a3",
+      "url": "https://ffmpeg.org/releases/ffmpeg-8.1.3.tar.xz"
+    },
+    {
+      "bytes": 75645636,
+      "path": "upstream/gcc-11-20211120.tar.xz",
+      "sha256": "33f5bc8fe6c78339f8c567bb7450406bb09edfb62d6282798b727630437a52ef",
+      "url": "https://bigsearcher.com/mirrors/gcc/snapshots/11-20211120/gcc-11-20211120.tar.xz"
+    },
+    {
+      "bytes": 95212220,
+      "path": "upstream/gcc-14.3.0.tar.xz",
+      "sha256": "e0dc77297625631ac8e50fa92fffefe899a4eb702592da5c32ef04e2293aca3a",
+      "url": "https://toolchains.bootlin.com/downloads/releases/sources/gcc-final-14.3.0/gcc-14.3.0.tar.xz"
+    },
+    {
+      "bytes": 38626222,
+      "path": "upstream/glibc-2.41-70-g1502c248d58cb99a203731707987a4342926e830.tar.gz",
+      "sha256": "166b6e7637bb45cb9352e4813005f83dd48f03ef634d3e9e94a30aa5a0300fab",
+      "url": "https://toolchains.bootlin.com/downloads/releases/sources/glibc-2.41-70-g1502c248d58cb99a203731707987a4342926e830/glibc-2.41-70-g1502c248d58cb99a203731707987a4342926e830.tar.gz"
+    },
+    {
+      "bytes": 35153471,
+      "path": "upstream/go1.27.4.src.tar.gz",
+      "sha256": "73cfb8571aec0c01177687db87163d46aa20e9779672772891aa17654d9a6099",
+      "url": "https://dl.google.com/go/go1.27.4.src.tar.gz"
+    },
+    {
+      "bytes": 9233798,
+      "path": "upstream/inter-4.1.tar.gz",
+      "sha256": "29eecf215cdc21a446718939b7729bb8c2012f19014013e21cb378903335183f",
+      "url": "https://codeload.github.com/rsms/inter/tar.gz/refs/tags/v4.1"
+    },
+    {
+      "bytes": 126808,
+      "path": "upstream/libplist.tar.bz2",
+      "project": "luxmips/src/luxairplay/mirroring/build/download/libplist.tar.bz2",
+      "sha256": "bd700c1a7862fe732e9292ef65e21bd25e05d09f542ff0b1c49aace0d1bd495e",
+      "url": "https://deb.debian.org/debian/pool/main/libp/libplist/libplist_2.2.0.orig.tar.bz2"
+    },
+    {
+      "bytes": 1057440,
+      "path": "upstream/musl-b76f37fd.tar.gz",
+      "sha256": "9e04e660860b8e3a4975f1d8c71a24b7f668f98862ecf35a499c2a1db3673216",
+      "url": "https://codeload.github.com/ifduyue/musl/tar.gz/b76f37fd"
+    },
+    {
+      "bytes": 1716998,
+      "commit": "53280e53a32202a0ee874911fc52005874db344b",
+      "git": "scratchpad/relink-20261127/source-cache/musl-cross-make-public",
+      "path": "upstream/musl-cross-make-53280e53.tar.gz",
+      "prefix": "musl-cross-make",
+      "repository": "https://git.zv.io/toolchains/musl-cross-make.git",
+      "sha256": "1f796a2c90791f852143039d8c9a52bded61966e87e165094f02660f3d5b70b4"
+    },
+    {
+      "bytes": 715237,
+      "commit": "8870d790b63892dbdb58a5f75f335b0a691d4408",
+      "git": "scratchpad/third_party/airplay/shairport-sync",
+      "path": "upstream/shairport-sync-8870d790.tar.gz",
+      "prefix": "shairport-sync",
+      "repository": "https://github.com/mikebrady/shairport-sync.git",
+      "sha256": "afb97831b12a6999d6c27e94273626312a1ec7a68b5ad60eb0600886b921fe1e"
+    }
+  ],
+  "format": 1,
+  "reference": "public release build from a clean clone, offline, 2026-12-08"
+}

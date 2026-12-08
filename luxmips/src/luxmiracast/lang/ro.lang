@@ -1,0 +1,23 @@
+# luxmiracast: Română (ro); English (en.lang) is the source, the keys and printf conversions match it.
+@code = ro
+@name = Română
+@rtl = 0
+
+mc.ready.who = Pregătit pe Wi-Fi. Apasă OK pentru a accepta o conexiune.
+mc.ready.lan = PC și Android: Win+K, Afișaj wireless / LuxLink sau GNOME Network Displays.
+mc.p2p_state = Wi-Fi Direct %s
+mc.net_state = Rețea %s
+mc.on = pornit
+mc.off = oprit
+mc.ask.title = Un dispozitiv
+mc.ask.p2p = Vrea să-și arate ecranul aici (Wi-Fi Direct)
+mc.ask.lan = Vrea să-și arate ecranul aici (rețea)
+mc.ask.pin = Introdu acest PIN pe dispozitiv.
+mc.ask.ok = Apasă OK pentru a permite acest expeditor.
+mc.ask.deny = BACK refuză cererea.
+mc.msg.back = BACK revine la Difuzare.
+mc.connecting.title = Conectare…
+mc.ended.title = Difuzare încheiată
+mc.ended.who = Pregătit pentru o nouă conexiune.
+mc.stopping.title = Se oprește…
+mc.playing = BACK oprește

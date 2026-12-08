@@ -1,0 +1,56 @@
+--- a/drivers/usb/musb/hc16xx.c
++++ b/drivers/usb/musb/hc16xx.c
+@@ -600,8 +600,9 @@
+         data->set_phy_power(musb, 0);
+ 
+     /* probe-failure cleanup may run before xceiv is attached -- guard it
+-     * (a bare usb_put_phy(NULL) faulted at usb_put_phy+0x18 on 7.1). */
+-    if (!IS_ERR_OR_NULL(musb->xceiv))
++     * and never put the static hc_usb_phy[] transceiver whose .dev is NULL
++     * (which would fault in put_device() during unbind/rebind). */
++    if (!IS_ERR_OR_NULL(musb->xceiv) && musb->xceiv->dev)
+         usb_put_phy(musb->xceiv);
+ 
+     return 0;
+@@ -654,6 +655,32 @@
+     }
+ }
+ 
++#ifdef CONFIG_USB_INVENTRA_DMA
++/* USB1 (the on-board RTL8733BU) can wedge HS-DMA when an RX packet is
++ * short or not word-aligned. Use PIO for the entire port, rather than
++ * enabling DMA for part of an URB and unmapping it on the final packet.
++ * USB0 retains its original DMA controller and mass-storage behavior.
++ * The glue's DT index is stable across probe order and unbind/rebind.
++ */
++static bool usb1_pio = true;
++module_param(usb1_pio, bool, 0444);
++MODULE_PARM_DESC(usb1_pio, "Use PIO on HC16xx USB1 (default true)");
++
++static struct dma_controller *hc16xx_inventra_dma_init(struct musb *musb,
++                                                      void __iomem *base)
++{
++    u32 index;
++
++    if (usb1_pio && musb->controller->parent &&
++        !device_property_read_u32(musb->controller->parent, "index_num", &index) &&
++        index == USB_PORT_1) {
++        dev_info(musb->controller, "HC16xx USB1: PIO (HS-DMA disabled)\n");
++        return NULL;
++    }
++    return musbhs_dma_controller_create(musb, base);
++}
++#endif
++
+ static const struct musb_platform_ops hc16xx_ops = {
+     .quirks = MUSB_DMA_INVENTRA | MUSB_INDEXED_EP,
+     .init = hc16xx_musb_init,
+@@ -666,7 +693,7 @@
+     .dma_init = hc_musbhs_dma_controller_create,
+     .dma_exit = hc_musbhs_dma_controller_destroy,
+ #elif defined CONFIG_USB_INVENTRA_DMA
+-    .dma_init = musbhs_dma_controller_create,
++    .dma_init = hc16xx_inventra_dma_init,
+     .dma_exit = musbhs_dma_controller_destroy,
+ #endif
+     .enable = hc16xx_musb_enable,

@@ -1,0 +1,22 @@
+# luxpad (controller setup): the prompts mkassets.py renders into the language packs; en.lang is the master.
+# "BACK" is the remote's key and stays as it is.
+@code = ro
+@rtl = 0
+title = Configurare controler
+done = Gata! Butoanele sunt salvate
+footer = BACK pe telecomandă: ieșire
+step.triangle = Apăsați butonul de SUS din dreapta
+step.circle = Apăsați butonul din DREAPTA din dreapta
+step.cross = Apăsați butonul de JOS din dreapta
+step.square = Apăsați butonul din STÂNGA din dreapta
+step.l1 = Butonul de umăr superior, STÂNGA
+step.r1 = Butonul de umăr superior, DREAPTA
+step.l2 = Trăgaciul inferior, STÂNGA (cel din spate)
+step.r2 = Trăgaciul inferior, DREAPTA (cel din spate)
+step.options = Butonul mic din DREAPTA touchpadului
+step.create = Butonul mic din STÂNGA touchpadului
+step.ps = Butonul rotund cu sigla
+step.touchpad = Apăsați touchpadul mare
+step.left_up = Stickul stâng complet în SUS
+step.right_right = Stickul drept complet la DREAPTA
+step.dpad_up = Crucea din stânga: SUS

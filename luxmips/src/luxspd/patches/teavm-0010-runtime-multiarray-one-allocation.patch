@@ -1,0 +1,59 @@
+--- a/core/src/main/java/org/teavm/runtime/Allocator.java
++++ b/core/src/main/java/org/teavm/runtime/Allocator.java
+@@ -48,18 +48,52 @@
+         return result;
+     }
+ 
++    // luxspd: the whole tree of a multi-dimensional array is one allocation. Allocating the inner
++    // arrays one by one could start a collection between them, and in this unmanaged code neither
++    // the outer array (referenced by nothing yet) nor the pointer into its items is a GC root: the
++    // collection freed or moved the outer array and the next inner array's address was written into
++    // whatever lay there by then (heap corruption under GC pressure, e.g. SPD's Maze). The parts
++    // are laid out one after the other in the block, each a complete array the collector walks.
+     public static RuntimeArray allocateMultiArray(RuntimeClass tag, Address dimensions, int dimensionCount) {
++        int total = multiArraySize(tag, dimensions, dimensionCount);
++        Address block = GC.alloc(total).toAddress();
++        Address.fillZero(block, total);
++        layoutMultiArray(tag, dimensions, dimensionCount, block);
++        return block.toStructure();
++    }
++
++    private static int arraySize(RuntimeClass tag, int size) {
++        int itemSize = RuntimeClass.isPrimitive(tag.itemType) ? tag.itemType.size : Address.sizeOf();
++        int sizeInBytes = Address.align(Address.fromInt(Structure.sizeOf(RuntimeArray.class)), itemSize).toInt();
++        sizeInBytes += itemSize * size;
++        return Address.align(Address.fromInt(sizeInBytes), Address.sizeOf()).toInt();
++    }
++
++    private static int multiArraySize(RuntimeClass tag, Address dimensions, int dimensionCount) {
++        int size = dimensions.getInt();
++        int bytes = arraySize(tag, size);
++        if (dimensionCount > 1) {
++            bytes += size * multiArraySize(tag.itemType, dimensions.add(4), dimensionCount - 1);
++        }
++        return bytes;
++    }
++
++    // the array at `at`, its inner arrays right after it; returns the address after the last one
++    private static Address layoutMultiArray(RuntimeClass tag, Address dimensions, int dimensionCount, Address at) {
+         int size = dimensions.getInt();
+-        RuntimeArray array = allocateArray(tag, dimensions.getInt()).toStructure();
++        RuntimeArray array = at.toStructure();
++        array.classReference = tag.pack();
++        array.size = size;
++        Address next = at.add(arraySize(tag, size));
+         if (dimensionCount > 1) {
+             Address arrayData = Structure.add(RuntimeArray.class, array, 1).toAddress();
+             arrayData = Address.align(arrayData, Address.sizeOf());
+             for (int i = 0; i < size; ++i) {
+-                RuntimeArray innerArray = allocateMultiArray(tag.itemType, dimensions.add(4), dimensionCount - 1);
+-                arrayData.putAddress(innerArray.toAddress());
++                arrayData.putAddress(next);
++                next = layoutMultiArray(tag.itemType, dimensions.add(4), dimensionCount - 1, next);
+                 arrayData = arrayData.add(Address.sizeOf());
+             }
+         }
+-        return array;
++        return next;
+     }
+ }

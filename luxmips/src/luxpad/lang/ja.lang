@@ -1,0 +1,22 @@
+# luxpad (controller setup): the prompts mkassets.py renders into the language packs; en.lang is the master.
+# "BACK" is the remote's key and stays as it is.
+@code = ja
+@rtl = 0
+title = コントローラー設定
+done = 完了! ボタンを保存しました
+footer = リモコンの BACK: 終了
+step.triangle = 右側の「上」のボタンを押してください
+step.circle = 右側の「右」のボタンを押してください
+step.cross = 右側の「下」のボタンを押してください
+step.square = 右側の「左」のボタンを押してください
+step.l1 = 上の肩ボタン（左）
+step.r1 = 上の肩ボタン（右）
+step.l2 = 下のトリガー（左・奥側）
+step.r2 = 下のトリガー（右・奥側）
+step.options = タッチパッドの「右」の小さいボタン
+step.create = タッチパッドの「左」の小さいボタン
+step.ps = ロゴのある丸いボタン
+step.touchpad = 大きなタッチパッドを押し込んでください
+step.left_up = 左スティックを「上」いっぱいに
+step.right_right = 右スティックを「右」いっぱいに
+step.dpad_up = 左の十字キー:「上」

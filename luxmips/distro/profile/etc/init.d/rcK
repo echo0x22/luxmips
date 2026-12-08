@@ -1,0 +1,5 @@
+#!/bin/sh
+# LuxMIPS shutdown
+swapoff -a 2>/dev/null
+sync
+umount -a -r 2>/dev/null

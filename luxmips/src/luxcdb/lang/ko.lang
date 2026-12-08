@@ -1,0 +1,59 @@
+# luxcdb (Luanti content from ContentDB): 한국어. English (en.lang) is the master; every language has the same keys.
+# Texts luxcdb writes into the files LuxMenu shows (done file, games.tsv). Installed as
+# /usr/share/luxmips/lang/luxcdb/ko.lang; luxi18n.py check luxmips/src/luxcdb/lang
+@code = ko
+
+# Errors in /run/luxcdb/done that LuxMenu shows as they are (codes space, type, exists)
+err.space_needs = %llu MB 필요, 여유 %lld MB
+
+# any other "space" error (the technical text goes to the log)
+err.no_space = USB 메모리가 가득 찼습니다
+err.type_none = 올바른 모드, 모드팩, 게임을 찾을 수 없습니다
+
+# %s: what it is instead (type.*)
+err.type_not_txp = 텍스처 팩이 아닙니다 (%s)
+
+# first %s: the type asked for, second: the type found (type.*)
+err.type_wrong = 예상: %s, 발견: %s
+
+# %s: the package name
+err.type_folder = 설치: %s에 알맞은 폴더 이름을 찾을 수 없습니다
+
+# first %s: the type (type.*), second: the folder name
+err.exists = 다른 %s(이름: %s)가 이미 설치되어 있습니다
+
+# any other "exists" error
+err.exists_folder = 같은 이름의 폴더가 이미 있습니다
+
+# content types in the messages above
+type.nothing = 없음
+type.mod = 모드
+type.modpack = 모드팩
+type.game = 게임
+type.texture_pack = 텍스처 팩
+type.unknown = 알 수 없음
+
+# Notes of the catalogue (catalog/catalog.tsv, "note" column) and of built-in games: the key is
+# "note." + the English note in lower case, every run of other characters as "_", at most 48
+# characters (cdb_note() in cdb_util.c); a note without a key stays English
+note.built_in = 기본 제공
+note.builds_16_levels_on_the_first_start = 첫 실행 때 레벨 16개를 만듭니다
+note.classic_minetest_its_mapgen_gc_comes_from_patch_ = 클래식 Minetest. 맵 생성기 GC는 패치 0007에서 옵니다
+note.content_alcohol_tobacco = 내용: 음주·흡연
+note.content_alcohol_tobacco_gambling_gore_horror_vio = 내용: 음주·흡연, 도박, 유혈, 공포, 폭력
+note.contentdb_serves_release_0_4_to_5_18 = ContentDB는 5.18에 릴리스 0.4를 제공합니다
+note.content_horror = 내용: 공포
+note.crashes_on_5_18 = 5.18에서 충돌
+note.crashes_on_5_18_strict_vectors = 5.18에서 충돌 (엄격한 벡터)
+note.crashes_on_v6 = v6에서 충돌
+note.does_not_load = 불러오지 못함
+note.garbage_collector_churn = 가비지 컬렉션 부하
+note.gore_garbage_collector_churn = 유혈; 가비지 컬렉션 부하
+note.if_the_first_start_fails_start_it_again = 첫 실행이 실패하면 다시 실행하세요
+note.images_106_mb_as_shipped = 이미지 원본 106 MB
+note.images_94_mb_22_mb_even_at_256_px_crashes_on_v6 = 이미지 94 MB: 256 px에서도 +22 MB, v6에서 충돌
+note.learn_the_basics = 기본 배우기
+note.lua_heap_grew_to_313_mb_in_15_s = Lua 힙이 15초 만에 313 MB로 증가
+note.needs_a_trusted_mod_ffi = 신뢰된 모드 필요 (FFI)
+note.server_10_24x_minetest_game_at_idle = 대기 중 서버 부하가 Minetest Game의 10-24배
+note.survival_sim = 생존 시뮬레이션

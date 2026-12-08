@@ -1,0 +1,6 @@
+#!/bin/sh
+# DOOM II as a LuxMIPS app: the engine (luxdoom) with the IWAD from /usr/share/games/doom.
+# Saves and settings live in /root/.local/share/luxdoom. Leave the game: hold BACK on the remote.
+data=/root/.local/share/luxdoom
+mkdir -p "$data" && cd "$data" || exit 1
+exec /usr/local/bin/luxdoom -iwad /usr/share/games/doom/DOOM2.WAD "$@"

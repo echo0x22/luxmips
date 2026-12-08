@@ -1,0 +1,28 @@
+--- a/core/src/main/java/org/teavm/backend/c/runtime/fs/CFileSystem.java
++++ b/core/src/main/java/org/teavm/backend/c/runtime/fs/CFileSystem.java
+@@ -58,9 +58,14 @@
+     }
+ 
+     CVirtualFile getByPath(String path) {
++        // luxspd: the file object is held here until it is returned. Only the weak entry referred to
++        // a new one, and cache.put() allocates: a collection there cleared it and this returned null
++        // (NullPointerException in File.mkdirs while SPD saved, under GC pressure).
+         Entry entry = cache.get(path);
+-        if (entry == null || entry.get() == null) {
+-            entry = new Entry(new CVirtualFile(this, path), referenceQueue);
++        CVirtualFile file = entry != null ? entry.get() : null;
++        if (file == null) {
++            file = new CVirtualFile(this, path);
++            entry = new Entry(file, referenceQueue);
+             cache.put(path, entry);
+         }
+         while (true) {
+@@ -72,7 +77,7 @@
+                 cache.remove(staleEntry.path);
+             }
+         }
+-        return entry.get();
++        return file;
+     }
+ 
+     @Override

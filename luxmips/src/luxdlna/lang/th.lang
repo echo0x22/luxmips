@@ -1,0 +1,13 @@
+# luxdlna: ไทย (th); English (en.lang) is the source, the keys and printf conversions match it.
+@code = th
+@name = ไทย
+@rtl = 0
+
+dlna.caps = วิดีโอจากเครื่องเล่น
+dlna.ask.title = เล่นวิดีโอนี้ไหม
+dlna.ask.line1 = กด OK เพื่ออนุญาตผู้ส่งนี้
+dlna.failed = เล่นสตรีมไม่ได้
+dlna.ready = พร้อมใช้งานบน Wi-Fi
+dlna.ready.line1 = เลือก %s ในแอป DLNA
+dlna.line2 = เสียง AAC / Opus ตามระดับเสียงระบบ กด BACK เพื่อปิด
+dlna.label = วิดีโอจากเครื่องเล่น

@@ -1,0 +1,86 @@
+#!/bin/sh
+# vf-mode — LuxMIPS performance profile switcher for VF320.
+#
+# Profiles (values from clean_dev/vf320_ultra.yaml):
+#   normal : balanced daily profile
+#   ultra  : tiny dirty windows + aggressive reclaim for USB-PIO-OUT storage
+#   heavy  : ultra + tuned for apt/dpkg/deploy bursts (run those via vf-apt)
+#   status : show current state
+#
+# Block-queue tuning targets the USB stick (sda): the MUSB host bulk-OUT
+# path is PIO (TX-DMA babbles), so small request sizes keep interactivity.
+set -u
+
+SDA_Q=/sys/block/sda/queue
+
+apply_block() { # $1=read_ahead $2=nr_requests $3=max_sectors
+	[ -d "$SDA_Q" ] || return 0
+	echo mq-deadline > $SDA_Q/scheduler 2>/dev/null
+	echo "$1" > $SDA_Q/read_ahead_kb
+	echo "$2" > $SDA_Q/nr_requests 2>/dev/null
+	echo "$3" > $SDA_Q/max_sectors_kb
+	echo 0 > $SDA_Q/rotational
+	echo 0 > $SDA_Q/add_random
+	echo 0 > $SDA_Q/iostats 2>/dev/null
+}
+
+apply_vm() { # swappiness cache_pressure dirty_bg dirty wb_cs exp_cs minfree
+	sysctl -qw vm.swappiness="$1" vm.vfs_cache_pressure="$2" \
+		vm.page-cluster=0 \
+		vm.dirty_background_bytes="$3" vm.dirty_bytes="$4" \
+		vm.dirty_writeback_centisecs="$5" vm.dirty_expire_centisecs="$6" \
+		vm.min_free_kbytes="$7" vm.watermark_scale_factor=200
+	sysctl -qw vm.compaction_proactiveness=0 2>/dev/null
+}
+
+apply_prio() {
+	# keep the control path responsive under load
+	for name in sshd wpa_supplicant dhclient; do
+		for pid in $(pidof "$name" 2>/dev/null); do
+			renice -n -5 -p "$pid" >/dev/null 2>&1
+			echo -900 > /proc/$pid/oom_score_adj 2>/dev/null
+		done
+	done
+	# RTW_CMD_THREAD services the WiFi chip; starving it drops the link
+	for pid in $(ps ax -o pid,comm 2>/dev/null | awk '$2=="RTW_CMD_THREAD"{print $1}'); do
+		renice -n -10 -p "$pid" >/dev/null 2>&1
+	done
+}
+
+case "${1:-status}" in
+normal)
+	apply_vm 80 150 524288 2097152 100 500 2048
+	apply_block 128 32 64
+	apply_prio
+	echo normal > /run/vf-mode
+	;;
+ultra)
+	apply_vm 100 250 262144 1048576 50 300 4096
+	apply_block 64 32 64
+	apply_prio
+	echo ultra > /run/vf-mode
+	;;
+heavy)
+	apply_vm 120 300 262144 1048576 50 300 4096
+	apply_block 64 32 32
+	apply_prio
+	echo heavy > /run/vf-mode
+	echo "note: run the heavy job itself via vf-apt / nice -n12 ionice -c3"
+	;;
+status)
+	echo "profile: $(cat /run/vf-mode 2>/dev/null || echo unset)"
+	for k in swappiness vfs_cache_pressure dirty_background_bytes dirty_bytes \
+	         dirty_writeback_centisecs min_free_kbytes; do
+		echo "vm.$k = $(cat /proc/sys/vm/$k)"
+	done
+	if [ -d "$SDA_Q" ]; then
+		for k in scheduler read_ahead_kb nr_requests max_sectors_kb rotational add_random; do
+			echo "sda/$k = $(cat $SDA_Q/$k)"
+		done
+	fi
+	exit 0
+	;;
+*)
+	echo "usage: vf-mode {normal|ultra|heavy|status}"; exit 2 ;;
+esac
+echo "vf-mode: applied $1"

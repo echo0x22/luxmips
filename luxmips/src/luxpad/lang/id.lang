@@ -1,0 +1,22 @@
+# luxpad (controller setup): the prompts mkassets.py renders into the language packs; en.lang is the master.
+# "BACK" is the remote's key and stays as it is.
+@code = id
+@rtl = 0
+title = Atur controller
+done = Selesai! Tombol sudah disimpan
+footer = BACK di remote: keluar
+step.triangle = Tekan tombol ATAS di kanan
+step.circle = Tekan tombol KANAN di kanan
+step.cross = Tekan tombol BAWAH di kanan
+step.square = Tekan tombol KIRI di kanan
+step.l1 = Tombol bahu atas, KIRI
+step.r1 = Tombol bahu atas, KANAN
+step.l2 = Pemicu bawah, KIRI (yang belakang)
+step.r2 = Pemicu bawah, KANAN (yang belakang)
+step.options = Tombol kecil di KANAN touchpad
+step.create = Tombol kecil di KIRI touchpad
+step.ps = Tombol bulat berlogo
+step.touchpad = Tekan touchpad besar ke bawah
+step.left_up = Stik kiri penuh ke ATAS
+step.right_right = Stik kanan penuh ke KANAN
+step.dpad_up = D-pad di kiri: ATAS

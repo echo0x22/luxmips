@@ -1,0 +1,23 @@
+# luxmiracast: Nederlands (nl); English (en.lang) is the source, the keys and printf conversions match it.
+@code = nl
+@name = Nederlands
+@rtl = 0
+
+mc.ready.who = Klaar op Wi-Fi. Druk op OK om een verbinding te accepteren.
+mc.ready.lan = Pc & Android: Win+K, Draadloze weergave / LuxLink of GNOME Network Displays.
+mc.p2p_state = Wi-Fi Direct %s
+mc.net_state = Netwerk %s
+mc.on = aan
+mc.off = uit
+mc.ask.title = Een apparaat
+mc.ask.p2p = Wil hier zijn scherm tonen (Wi-Fi Direct)
+mc.ask.lan = Wil hier zijn scherm tonen (netwerk)
+mc.ask.pin = Voer deze pincode in op het apparaat.
+mc.ask.ok = Druk op OK om deze afzender toe te staan.
+mc.ask.deny = BACK weigert het verzoek.
+mc.msg.back = BACK gaat terug naar Casten.
+mc.connecting.title = Verbinden…
+mc.ended.title = Casten beëindigd
+mc.ended.who = Klaar voor een nieuwe verbinding.
+mc.stopping.title = Stoppen…
+mc.playing = BACK stopt

@@ -1,0 +1,12 @@
+[Unit]
+Description=Route desktop audio to the active LuxMIPS HDMI input
+PartOf=graphical-session.target
+After=pipewire-pulse.service
+
+[Service]
+ExecStart=%h/.local/bin/luxhdmi-audio watch --adopt
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=graphical-session.target

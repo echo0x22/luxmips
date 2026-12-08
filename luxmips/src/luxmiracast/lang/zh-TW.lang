@@ -1,0 +1,23 @@
+# luxmiracast: 繁體中文 (zh-TW); English (en.lang) is the source, the keys and printf conversions match it.
+@code = zh-TW
+@name = 繁體中文
+@rtl = 0
+
+mc.ready.who = Wi-Fi 已就緒。按 OK 接受連線。
+mc.ready.lan = 電腦與 Android：Win+K、無線顯示器 / LuxLink，或 GNOME Network Displays。
+mc.p2p_state = Wi-Fi Direct %s
+mc.net_state = 網路 %s
+mc.on = 開
+mc.off = 關
+mc.ask.title = 一台裝置
+mc.ask.p2p = 想在這裡顯示它的畫面 (Wi-Fi Direct)
+mc.ask.lan = 想在這裡顯示它的畫面 (網路)
+mc.ask.pin = 請在裝置上輸入此 PIN。
+mc.ask.ok = 按 OK 允許此傳送端。
+mc.ask.deny = 按 BACK 拒絕請求。
+mc.msg.back = 按 BACK 返回投屏。
+mc.connecting.title = 正在連線…
+mc.ended.title = 投屏已結束
+mc.ended.who = 可以接受新的連線。
+mc.stopping.title = 正在停止…
+mc.playing = 按 BACK 停止

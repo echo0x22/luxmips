@@ -1,0 +1,87 @@
+# luxchess texts: 繁體中文 (zh-TW), translated from en.lang (the source; same keys)
+# Format: key = value (UTF-8); "#" starts a comment; "\n" is a line break. Installed in
+# /usr/share/luxmips/lang/luxchess/ and read through luxmips/src/luxi18n.h (domain "luxchess").
+# Check after an edit: python3 luxmips/tools/luxi18n.py check luxmips/src/luxchess/lang
+@code = zh-TW
+@rtl = 0
+
+# The panel: title and what is being played
+title = 西洋棋
+mode.vs_ai = 人機對戰
+mode.pvp = 雙人對戰
+
+# The players' cards
+player.you = 你
+player.computer = 電腦
+side.white = 白方
+side.black = 黑方
+status.your_move = 輪到你走
+status.to_move = 輪到走棋
+status.thinking = 思考中
+status.hinting = 正在尋找提示
+# after "Your move · "
+status.check = 將軍！
+status.winner = 獲勝
+status.lost = 落敗
+
+# The result card: a title and a line under it
+result.checkmate = 將死
+result.stalemate = 逼和
+result.draw = 和棋
+result.white_wins = 白方獲勝
+result.black_wins = 黑方獲勝
+result.you_win = 你贏了！
+result.computer_wins = 電腦獲勝
+result.repetition = 三次重複局面
+result.fifty = 五十步規則
+result.material = 子力不足，無法將死
+
+# Key hints: what the remote's keys OK, BACK, PLAY and the arrows do
+key.move = 走棋
+key.cancel = 取消
+key.menu = 選單
+key.change = 變更
+key.choose = 選擇
+key.close = 關閉
+key.start = 開始
+# back to the board from the result card
+key.board = 回到棋盤
+
+# The game menu
+menu.title = 對局選單
+menu.resume = 繼續
+menu.new = 新對局…
+menu.undo = 悔棋
+menu.hint = 提示
+menu.level = 難度
+menu.rotate = 棋盤旋轉
+menu.flip = 翻轉棋盤
+menu.theme = 棋盤
+menu.quit = 離開
+value.auto = 自動
+value.off = 關
+
+# The new-game card
+new.title = 新對局
+new.opponent = 對手
+new.computer = 電腦
+new.friend = 朋友
+new.colour = 我的顏色
+new.random = 隨機
+new.start = 開始對局
+new.rotate_note = 每走一步，棋盤都會轉向輪到走棋的一方
+
+# Difficulty levels: 1-3 our own engine, 4-8 Stockfish (Master and Grandmaster are the top two)
+level.1 = 新手
+level.2 = 入門
+level.3 = 業餘
+level.4 = 進階
+level.5 = 俱樂部棋手
+level.6 = 俱樂部高手
+level.7 = 大師
+level.8 = 特級大師
+
+# Board colours
+theme.wood = 木紋
+theme.tournament = 比賽
+theme.ice = 冰藍

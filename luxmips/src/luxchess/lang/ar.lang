@@ -1,0 +1,88 @@
+# luxchess texts: العربية (ar), translated from en.lang (the source; same keys)
+# Format: key = value (UTF-8); "#" starts a comment; "\n" is a line break. Installed in
+# /usr/share/luxmips/lang/luxchess/ and read through luxmips/src/luxi18n.h (domain "luxchess").
+# Check after an edit: python3 luxmips/tools/luxi18n.py check luxmips/src/luxchess/lang
+@code = ar
+# Stored in logical order; luxi18n.h shapes Arabic and turns it into visual order.
+@rtl = 1
+
+# The panel: title and what is being played
+title = شطرنج
+mode.vs_ai = ضد الكمبيوتر
+mode.pvp = لاعبان
+
+# The players' cards
+player.you = أنت
+player.computer = الكمبيوتر
+side.white = الأبيض
+side.black = الأسود
+status.your_move = دورك
+status.to_move = الدور
+status.thinking = يفكر
+status.hinting = أبحث عن تلميح
+# after "Your move · "
+status.check = كش!
+status.winner = فائز
+status.lost = خاسر
+
+# The result card: a title and a line under it
+result.checkmate = كش مات
+result.stalemate = طريق مسدود
+result.draw = تعادل
+result.white_wins = فوز الأبيض
+result.black_wins = فوز الأسود
+result.you_win = لقد فزت!
+result.computer_wins = فاز الكمبيوتر
+result.repetition = تكرار الوضع ثلاث مرات
+result.fifty = قاعدة الخمسين نقلة
+result.material = لا توجد قطع كافية لكش مات
+
+# Key hints: what the remote's keys OK, BACK, PLAY and the arrows do
+key.move = نقل
+key.cancel = إلغاء
+key.menu = القائمة
+key.change = تغيير
+key.choose = اختيار
+key.close = إغلاق
+key.start = بدء
+# back to the board from the result card
+key.board = إلى الرقعة
+
+# The game menu
+menu.title = قائمة اللعبة
+menu.resume = متابعة
+menu.new = لعبة جديدة…
+menu.undo = التراجع عن نقلة
+menu.hint = تلميح
+menu.level = الصعوبة
+menu.rotate = تدوير الرقعة
+menu.flip = قلب الرقعة
+menu.theme = الرقعة
+menu.quit = خروج
+value.auto = تلقائي
+value.off = إيقاف
+
+# The new-game card
+new.title = لعبة جديدة
+new.opponent = الخصم
+new.computer = الكمبيوتر
+new.friend = صديق
+new.colour = لوني
+new.random = عشوائي
+new.start = ابدأ اللعب
+new.rotate_note = بعد كل نقلة تدور الرقعة نحو اللاعب صاحب الدور
+
+# Difficulty levels: 1-3 our own engine, 4-8 Stockfish (Master and Grandmaster are the top two)
+level.1 = مبتدئ
+level.2 = متعلم
+level.3 = هاوي
+level.4 = متقدم
+level.5 = لاعب نادي
+level.6 = لاعب قوي
+level.7 = أستاذ
+level.8 = أستاذ كبير
+
+# Board colours
+theme.wood = خشب
+theme.tournament = بطولة
+theme.ice = جليد

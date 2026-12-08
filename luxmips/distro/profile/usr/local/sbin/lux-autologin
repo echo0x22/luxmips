@@ -1,0 +1,6 @@
+#!/bin/sh
+# getty -n runs this instead of asking for a name: a root session on the projector screen.
+# The kernel starts with the text cursor hidden (vt.global_cursor_default=0, so nothing blinks
+# over the boot animation); show it again for the shell.
+printf '\033[?25h'
+exec /bin/login -f root

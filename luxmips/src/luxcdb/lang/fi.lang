@@ -1,0 +1,59 @@
+# luxcdb (Luanti content from ContentDB): Suomi. English (en.lang) is the master; every language has the same keys.
+# Texts luxcdb writes into the files LuxMenu shows (done file, games.tsv). Installed as
+# /usr/share/luxmips/lang/luxcdb/fi.lang; luxi18n.py check luxmips/src/luxcdb/lang
+@code = fi
+
+# Errors in /run/luxcdb/done that LuxMenu shows as they are (codes space, type, exists)
+err.space_needs = Tarvitsee %llu Mt, vapaana %lld Mt
+
+# any other "space" error (the technical text goes to the log)
+err.no_space = USB-muisti on täynnä
+err.type_none = Kelvollista modia, modipakettia tai peliä ei löytynyt
+
+# %s: what it is instead (type.*)
+err.type_not_txp = Ei tekstuuripaketti (%s)
+
+# first %s: the type asked for, second: the type found (type.*)
+err.type_wrong = Odotettiin: %s, löytyi: %s
+
+# %s: the package name
+err.type_folder = Asennus: sopivaa kansion nimeä ei löytynyt kohteelle %s
+
+# first %s: the type (type.*), second: the folder name
+err.exists = Toinen sisältö (%s) nimeltä %s on jo asennettu
+
+# any other "exists" error
+err.exists_folder = Samanniminen kansio on jo olemassa
+
+# content types in the messages above
+type.nothing = ei mitään
+type.mod = modi
+type.modpack = modipaketti
+type.game = peli
+type.texture_pack = tekstuuripaketti
+type.unknown = tuntematon
+
+# Notes of the catalogue (catalog/catalog.tsv, "note" column) and of built-in games: the key is
+# "note." + the English note in lower case, every run of other characters as "_", at most 48
+# characters (cdb_note() in cdb_util.c); a note without a key stays English
+note.built_in = Sisäänrakennettu
+note.builds_16_levels_on_the_first_start = Rakentaa 16 tasoa ensimmäisellä käynnistyksellä
+note.classic_minetest_its_mapgen_gc_comes_from_patch_ = Klassinen Minetest; kartangeneraattorin GC tulee korjauksesta 0007
+note.content_alcohol_tobacco = Sisältö: alkoholi, tupakka
+note.content_alcohol_tobacco_gambling_gore_horror_vio = Sisältö: alkoholi, tupakka, uhkapelit, verisyys, kauhu, väkivalta
+note.contentdb_serves_release_0_4_to_5_18 = ContentDB tarjoaa 5.18:lle version 0.4
+note.content_horror = Sisältö: kauhu
+note.crashes_on_5_18 = Kaatuu versiossa 5.18
+note.crashes_on_5_18_strict_vectors = Kaatuu versiossa 5.18 (tiukat vektorit)
+note.crashes_on_v6 = Kaatuu v6:lla
+note.does_not_load = Ei lataudu
+note.garbage_collector_churn = Paljon roskienkeruuta
+note.gore_garbage_collector_churn = Verisyyttä; paljon roskienkeruuta
+note.if_the_first_start_fails_start_it_again = Jos ensimmäinen käynnistys epäonnistuu, käynnistä uudelleen
+note.images_106_mb_as_shipped = Kuvat 106 Mt sellaisenaan
+note.images_94_mb_22_mb_even_at_256_px_crashes_on_v6 = Kuvat 94 Mt: +22 Mt jopa 256 px:llä; kaatuu v6:lla
+note.learn_the_basics = Opettele perusteet
+note.lua_heap_grew_to_313_mb_in_15_s = Lua-keko kasvoi 313 Mt:iin 15 sekunnissa
+note.needs_a_trusted_mod_ffi = Vaatii luotetun modin (FFI)
+note.server_10_24x_minetest_game_at_idle = Palvelin levossa 10-24x Minetest Game
+note.survival_sim = Selviytymissimulaattori

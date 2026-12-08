@@ -1,0 +1,4 @@
+# The files here are parts of ui.c (one translation unit): on their own they lack ui.c's
+# declarations, so an editor's per-file diagnostics are meaningless. Open ui.c for those.
+Diagnostics:
+  Suppress: '*'

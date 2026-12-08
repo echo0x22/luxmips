@@ -1,0 +1,22 @@
+# luxpad (controller setup): the prompts mkassets.py renders into the language packs; en.lang is the master.
+# "BACK" is the remote's key and stays as it is.
+@code = ko
+@rtl = 0
+title = 컨트롤러 설정
+done = 완료! 버튼이 저장되었습니다
+footer = 리모컨의 BACK: 나가기
+step.triangle = 오른쪽의 위쪽 버튼을 누르세요
+step.circle = 오른쪽의 오른쪽 버튼을 누르세요
+step.cross = 오른쪽의 아래쪽 버튼을 누르세요
+step.square = 오른쪽의 왼쪽 버튼을 누르세요
+step.l1 = 위쪽 숄더 버튼, 왼쪽
+step.r1 = 위쪽 숄더 버튼, 오른쪽
+step.l2 = 아래쪽 트리거, 왼쪽 (안쪽)
+step.r2 = 아래쪽 트리거, 오른쪽 (안쪽)
+step.options = 터치패드 오른쪽의 작은 버튼
+step.create = 터치패드 왼쪽의 작은 버튼
+step.ps = 로고가 있는 둥근 버튼
+step.touchpad = 큰 터치패드를 눌러 주세요
+step.left_up = 왼쪽 스틱을 끝까지 위로
+step.right_right = 오른쪽 스틱을 끝까지 오른쪽으로
+step.dpad_up = 왼쪽 방향 버튼: 위

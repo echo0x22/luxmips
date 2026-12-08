@@ -1,0 +1,4 @@
+/* Candidate only: include after the exact audio1 board DTS. */
+&uart0 {
+	compatible = "hichip,d3100-uart", "ns16550a";
+};

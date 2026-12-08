@@ -1,0 +1,184 @@
+#!/usr/bin/env python3
+"""prism-build — build a .prism package from a payload directory.
+
+Usage:
+  prism-build <payload-dir> --name N --version V [--class tool]
+              [--kernel-release RELEASE] [--requires "a,b"]
+              [--requires c] [--hook-post-install FILE] [-o OUTDIR]
+
+The payload dir is rooted at / (payload-dir/usr/local/bin/x installs to
+/usr/local/bin/x). Produces <name>_<version>_mipsel.prism (outer tar
+uncompressed: manifest + data.tar.gz [+ hooks/]).
+"""
+import argparse
+import gzip
+import hashlib
+import io
+import os
+import re
+import sys
+import tarfile
+import time
+
+ARCH = "mipsel"
+TOKEN_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+-]*$")
+
+
+def validate_token(kind, value):
+    if not TOKEN_RE.fullmatch(value):
+        raise ValueError(
+            f"invalid {kind}: {value!r} (use letters, digits, dot, underscore, plus, hyphen)"
+        )
+
+
+def validate_payload_path(rel):
+    # the raw path: normalizing it first (os.path.relpath) would hide "." and ".." parts
+    if any(part in ("", ".", "..") for part in rel.split(os.sep)):
+        raise ValueError(f"invalid payload path: {rel!r}")
+    if any(char.isspace() for char in rel):
+        raise ValueError(f"payload paths cannot contain whitespace: {rel!r}")
+
+
+def install_path(payload, full):
+    """payload/usr/local/bin/x -> /usr/local/bin/x, validated."""
+    rel = os.path.relpath(full, payload)
+    validate_payload_path(rel)
+    return "/" + rel
+
+
+def file_mode(full):
+    return oct(os.stat(full).st_mode & 0o7777)[2:]
+
+
+def link_entry(full, rel):
+    target = os.readlink(full)
+    if not target or any(char.isspace() for char in target):
+        raise ValueError(
+            f"symlink targets cannot be empty or contain whitespace: {target!r}"
+        )
+    return f"L {target} {rel}"
+
+
+def sha256_file(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 16), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def build(payload, name, version, pclass, requires, kernel_release, hook_post, outdir):
+    validate_token("package name", name)
+    validate_token("version", version)
+    for dependency in requires.split():
+        validate_token("dependency name", dependency)
+    if pclass in ("kernel", "driver"):
+        if not kernel_release:
+            raise ValueError(f"Class {pclass} requires --kernel-release")
+        validate_token("kernel release", kernel_release)
+    elif kernel_release:
+        raise ValueError("--kernel-release is only valid for kernel or driver packages")
+    entries = []  # manifest F/D/L lines
+    for root, dirs, files in os.walk(payload):
+        dirs.sort()
+        for d in dirs:
+            full = os.path.join(root, d)
+            rel = install_path(payload, full)
+            if os.path.islink(full):
+                # os.walk lists a link to a directory here; the archive stores it as a link,
+                # and a "D" line made the device refuse the whole package at install time
+                entries.append(link_entry(full, rel))
+                continue
+            entries.append(f"D {file_mode(full)} {rel}")
+        for fn in sorted(files):
+            full = os.path.join(root, fn)
+            rel = install_path(payload, full)
+            if os.path.islink(full):
+                entries.append(link_entry(full, rel))
+            else:
+                mode = file_mode(full)
+                # udhcpc execs its event hook directly; an ACK can otherwise be
+                # logged even though no address was configured after reboot.
+                if rel == "/etc/lux.d/udhcpc.script" and not (int(mode, 8) & 0o111):
+                    raise ValueError("/etc/lux.d/udhcpc.script must be executable")
+                entries.append(f"F {mode} {sha256_file(full)} {rel}")
+
+    # deterministic data.tar.gz (sorted, fixed mtime, numeric owner; the gzip header's time
+    # stamp is fixed as well: tarfile's own "w:gz" mode writes the build time there)
+    data = io.BytesIO()
+    with gzip.GzipFile(fileobj=data, mode="wb", compresslevel=9, mtime=0) as gz, \
+            tarfile.open(fileobj=gz, mode="w", format=tarfile.USTAR_FORMAT) as t:
+        def norm(ti):
+            ti.uid = ti.gid = 0
+            ti.uname = ti.gname = "root"
+            ti.mtime = 0
+            return ti
+        t.add(payload, arcname=".", filter=norm)
+    data_bytes = data.getvalue()
+    dsha = hashlib.sha256(data_bytes).hexdigest()
+
+    nfiles = sum(1 for e in entries if e.startswith("F "))
+    manifest = "".join([
+        f"Name: {name}\n",
+        f"Version: {version}\n",
+        f"Arch: {ARCH}\n",
+        f"Class: {pclass}\n",
+        f"Kernel-Release: {kernel_release}\n" if kernel_release else "",
+        f"Requires: {requires}\n" if requires else "",
+        f"Data-SHA256: {dsha}\n",
+        f"Payload-Bytes: {len(data_bytes)}\n",
+        f"Files: {nfiles}\n",
+        f"Built: {time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())}\n",
+    ]) + "\n".join(entries) + "\n"
+
+    out = os.path.join(outdir, f"{name}_{version}_{ARCH}.prism")
+    with tarfile.open(out, mode="w", format=tarfile.USTAR_FORMAT) as t:
+        def add_bytes(arcname, b, mode=0o644):
+            ti = tarfile.TarInfo(arcname)
+            ti.size = len(b)
+            ti.mode = mode
+            ti.mtime = 0
+            t.addfile(ti, io.BytesIO(b))
+        add_bytes("manifest", manifest.encode())
+        add_bytes("data.tar.gz", data_bytes)
+        if hook_post:
+            with open(hook_post, "rb") as f:
+                add_bytes("hooks/post-install", f.read(), 0o755)
+    print(f"{out}\t{sha256_file(out)}\t{os.path.getsize(out)}")
+    return out
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("payload")
+    ap.add_argument("--name", required=True)
+    ap.add_argument("--version", required=True)
+    ap.add_argument("--class", dest="pclass", default="tool",
+                    choices="core kernel firmware driver userland tool debug experimental dtb".split())
+    ap.add_argument(
+        "--requires", action="append", default=[],
+        help="dependency names; repeat option or separate names with commas/spaces",
+    )
+    ap.add_argument("--kernel-release")
+    ap.add_argument("--hook-post-install")
+    ap.add_argument("-o", "--outdir", default=".")
+    a = ap.parse_args()
+    if not os.path.isdir(a.payload):
+        sys.exit(f"not a directory: {a.payload}")
+    os.makedirs(a.outdir, exist_ok=True)
+    try:
+        requires = " ".join(
+            dependency
+            for value in a.requires
+            for dependency in value.replace(",", " ").split()
+        )
+        if len(requires.split()) != len(set(requires.split())):
+            raise ValueError("duplicate dependency name")
+        build(a.payload, a.name, a.version, a.pclass, requires, a.kernel_release,
+              a.hook_post_install, a.outdir)
+    except ValueError as exc:
+        ap.error(str(exc))
+
+
+if __name__ == "__main__":
+    main()

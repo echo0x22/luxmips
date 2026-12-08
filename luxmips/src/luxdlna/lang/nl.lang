@@ -1,0 +1,13 @@
+# luxdlna: Nederlands (nl); English (en.lang) is the source, the keys and printf conversions match it.
+@code = nl
+@name = Nederlands
+@rtl = 0
+
+dlna.caps = Video uit spelers
+dlna.ask.title = Deze video afspelen?
+dlna.ask.line1 = Druk op OK om deze afzender toe te staan.
+dlna.failed = De stream kon niet worden afgespeeld.
+dlna.ready = Klaar op Wi-Fi
+dlna.ready.line1 = Kies %s in een DLNA-app.
+dlna.line2 = AAC / Opus op systeemvolume. BACK sluit.
+dlna.label = Video uit spelers

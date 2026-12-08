@@ -1,0 +1,10 @@
+# luxairplay: Nederlands (nl); English (en.lang) is the source, the keys and printf conversions match it.
+@code = nl
+@name = Nederlands
+@rtl = 0
+
+air.caps = Telefoon & geluid
+air.who.playing = Geluid ontvangen
+air.who.waiting = iPhone of iPad op dezelfde Wi-Fi
+air.line1 = Open in het bedieningspaneel het menu voor audio-uitvoer en kies LuxMIPS Audio.
+air.line2 = Voer dit wachtwoord in als erom gevraagd wordt. BACK gaat terug.

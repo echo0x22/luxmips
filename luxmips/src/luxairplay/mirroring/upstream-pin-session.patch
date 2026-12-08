@@ -1,0 +1,520 @@
+--- a/lib/raop.h
++++ b/lib/raop.h
+@@ -79,7 +79,18 @@
+     RESET_TYPE_RTP_TO_HLS_TEARDOWN
+ } reset_type_t;
+ 
++enum pin_event {
++    PIN_START, PIN_CHALLENGE, PIN_PROOF_OK, PIN_ENROLLED, PIN_REJECTED,
++    PIN_VERIFY_KNOWN, PIN_VERIFY_UNKNOWN, PIN_VERIFY_FAILED, PIN_VERIFIED,
++    PIN_SETUP_REQUEST, PIN_SETUP_DENIED, PIN_SETUP_REPLY, PIN_TIMING_SETUP,
++    PIN_MIRROR_LISTENING, PIN_RECORD, PIN_CLOSED, PIN_BUSY, PIN_OTHER_TRANSPORT,
++    PIN_EVENTS
++};
+ struct raop_callbacks_s {
++    /* Enrollment receives only the client public key authenticated by PIN setup.
++     * Events expose fixed phase codes; the opaque connection token is never logged. */
++    bool (*enroll_pin_key)(void *cls, const char *pk);
++    void (*pin_event)(void *cls, const void *connection, enum pin_event event);
+     void* cls;
+ 
+     void  (*audio_process)(void *cls, raop_ntp_t *ntp, audio_decode_struct *data);
+--- a/lib/raop.c
++++ b/lib/raop.c
+@@ -120,9 +120,17 @@
+ 
+     char *client_session_id;
+     bool authenticated;
++    bool pin_proof_ok;
++    bool pin_verify_pending;
++    bool pin_verified;
+     bool have_active_remote;
+ };
+ typedef struct raop_conn_s raop_conn_t;
++
++static void pin_event(raop_conn_t *conn, enum pin_event event) {
++    raop_callbacks_t *cb = &conn->raop->callbacks;
++    if (cb->pin_event) cb->pin_event(cb->cls, conn, event);
++}
+ 
+ #include "raop_handlers.h"
+ #include "http_handlers.h"
+@@ -252,6 +260,17 @@
+         cseq = cseq_buf;
+     }
+ 
++    bool pair_path = !strcmp(url, "/pair-pin-start") || !strcmp(url, "/pair-setup-pin") ||
++                     !strcmp(url, "/pair-setup") || !strcmp(url, "/pair-verify");
++    if (pair_path && strcmp(protocol, "RTSP/1.0"))
++        pin_event(conn, PIN_OTHER_TRANSPORT);
++    /* Pairing and discovery do not own the media slot. A signed, verified client
++     * may open its stream socket before its pairing socket has closed. */
++    bool pairing_control = raop->callbacks.enroll_pin_key && cseq && !strcmp(protocol, "RTSP/1.0") &&
++        ((!strcmp(method, "POST") && pair_path) || (!strcmp(method, "GET") && !strcmp(url, "/info")) ||
++         (!strcmp(method, "POST") && !strcmp(url, "/feedback") && conn->pin_verified) ||
++         !strcmp(method, "OPTIONS"));
++
+     /* ¨identify if request is a response to a BLE beacon */    
+     bool ble = false;
+     if (!strcmp(protocol,"RTSP/1.0") && !cseq  && (strstr(url, "txtAirPlay") || strstr(url, "txtRAOP") )) {
+@@ -269,7 +288,7 @@
+     const char *host = http_request_get_header(request, "Host");
+     hls_request =  (host && !cseq && !client_session_id);
+ 
+-    if (conn->connection_type == CONNECTION_TYPE_UNKNOWN) {
++    if (conn->connection_type == CONNECTION_TYPE_UNKNOWN && !pairing_control) {
+         if (cseq || ble) {
+             if (httpd_count_connection_type(raop->httpd, CONNECTION_TYPE_RAOP)) {
+                 char ipaddr[40] = { '\0' };
+@@ -281,6 +300,7 @@
+                         raop->callbacks.video_reset(raop->callbacks.cls, RESET_TYPE_NOHOLD);
+                     }
+                 } else {
++                    pin_event(conn, PIN_BUSY);
+                     logger_log(raop->logger, LOGGER_WARNING, "rejecting new connection request from %s", ipaddr);
+                     *response = http_response_create();
+                     http_response_init(*response, protocol, 409, "Conflict: Server is connected to another client");
+@@ -567,7 +587,8 @@
+         raop_ntp_destroy(conn->raop_ntp);
+     }
+ 
+-    if (raop->callbacks.video_flush) {
++    pin_event(conn, PIN_CLOSED);
++    if (raop->callbacks.video_flush && (!raop->callbacks.enroll_pin_key || conn->raop_rtp_mirror)) {
+         raop->callbacks.video_flush(raop->callbacks.cls);
+     }
+ 
+--- a/lib/raop_handlers.h
++++ b/lib/raop_handlers.h
+@@ -267,6 +267,7 @@
+     }
+     char pin[6] = { '\0' };
+     snprintf(pin, 5, "%04u", pin_4);
++    pin_event(conn, PIN_START);
+     if (raop->callbacks.display_pin) {
+          raop->callbacks.display_pin(raop->callbacks.cls, pin);
+     }
+@@ -309,6 +310,7 @@
+   
+     if (PLIST_IS_STRING(req_method_node) && PLIST_IS_STRING(req_user_node)) {
+         /* this is the initial pair-setup-pin request */
++        conn->pin_proof_ok = false;
+         const char *salt = NULL;
+         char pin[6] = { '\0' };
+         char *pk = NULL;
+@@ -340,6 +342,7 @@
+             goto authentication_failed;
+         }
+         plist_t res_root_node = plist_new_dict();
++        pin_event(conn, PIN_CHALLENGE);
+         plist_t res_salt_node = plist_new_data(salt, len_salt);
+         plist_t res_pk_node = plist_new_data(pk, len_pk);
+         free(pk);
+@@ -382,6 +385,8 @@
+             free (str);
+         }
+         plist_t res_root_node = plist_new_dict();
++        conn->pin_proof_ok = true;
++        pin_event(conn, PIN_PROOF_OK);
+         plist_t res_proof_node = plist_new_data((const char *) proof, SRP_PROOF_SIZE);
+         plist_dict_set_item(res_root_node, "proof", res_proof_node);	
+         plist_to_bin(res_root_node, response_data, (uint32_t*) response_datalen);
+@@ -408,7 +413,8 @@
+             logger_log(raop->logger, LOGGER_DEBUG, "client_authtag  %d:\n%s\n", (int) client_authtag_len, str);
+             free (str);
+         }
+-        if (client_epk_len == ED25519_KEY_SIZE && client_authtag_len == GCM_AUTHTAG_SIZE) { 
++        if ((!raop->callbacks.enroll_pin_key || conn->pin_proof_ok) &&
++            client_epk_len == ED25519_KEY_SIZE && client_authtag_len == GCM_AUTHTAG_SIZE) { 
+             memcpy(epk, client_epk, ED25519_KEY_SIZE);
+             memcpy(authtag, client_authtag, GCM_AUTHTAG_SIZE);
+             ret = srp_confirm_pair_setup(conn->session, raop->pairing, epk, authtag);
+@@ -416,12 +422,21 @@
+         plist_mem_free(client_authtag);
+         plist_mem_free(client_epk);
+         plist_free(req_root_node);
+-        if (ret < 0) {
++        conn->pin_proof_ok = false;
++        if (ret != ED25519_KEY_SIZE) {
+             logger_log(raop->logger, LOGGER_ERR, "pair-pin-setup (step 3): client authentication failed\n");
+             goto authentication_failed;
+         } else {
+             logger_log(raop->logger, LOGGER_DEBUG, "pair-pin-setup success\n");
+         }
++        if (raop->callbacks.enroll_pin_key) {
++            char *user = NULL, *pk = NULL;
++            get_pairing_session_client_data(conn->session, &user, &pk);
++            bool stored = pk && raop->callbacks.enroll_pin_key(raop->callbacks.cls, pk);
++            free(pk);
++            if (!stored) goto authentication_failed;
++        }
++        pin_event(conn, PIN_ENROLLED);
+         pairing_session_set_setup_status(conn->session);
+         plist_t res_root_node = plist_new_dict();
+         plist_t res_epk_node = plist_new_data((const char *) epk, 32);
+@@ -434,6 +449,8 @@
+         return;
+     }
+  authentication_failed:;
++    conn->pin_proof_ok = false;
++    pin_event(conn, PIN_REJECTED);
+     http_response_init(response, "RTSP/1.0", 470, "Client Authentication Failure");
+ }
+ 
+@@ -492,6 +509,8 @@
+     }
+     switch (data[0]) {
+     case 1:
++        conn->pin_verified = false;
++        conn->pin_verify_pending = false;
+         if (datalen != 4 + X25519_KEY_SIZE + ED25519_KEY_SIZE) {
+             logger_log(raop->logger, LOGGER_ERR, "Invalid pair-verify data");
+             return;
+@@ -506,8 +525,8 @@
+         if (pairing_session_get_signature(conn->session, signature)) {
+             logger_log(raop->logger, LOGGER_ERR, "Error getting ED25519 signature");
+         }
+-        if (register_check) {
+-            bool registered_client = true;
++        if (register_check || raop->callbacks.enroll_pin_key) {
++            bool registered_client = !raop->callbacks.enroll_pin_key;
+             if (raop->callbacks.check_register) {
+                 const unsigned char *pk = data + 4 + X25519_KEY_SIZE;
+                 char *pk64 = NULL;
+@@ -516,10 +535,13 @@
+                 free (pk64);
+             }
+ 
++            pin_event(conn, registered_client ? PIN_VERIFY_KNOWN : PIN_VERIFY_UNKNOWN);
+             if (!registered_client) {
++                http_response_init(response, "RTSP/1.0", 470, "Client Authentication Failure");
+                 return;
+             }
+         }
++        conn->pin_verify_pending = true;
+         *response_data = calloc(1, sizeof(public_key) + sizeof(signature));
+         if (*response_data) {
+             http_response_add_header(response, "Content-Type", "application/octet-stream");
+@@ -535,11 +557,17 @@
+             return;
+         }
+ 
+-        if (pairing_session_finish(conn->session, data + 4)) {
++        if ((raop->callbacks.enroll_pin_key && !conn->pin_verify_pending) ||
++            pairing_session_finish(conn->session, data + 4)) {
++            conn->pin_verify_pending = false;
++            pin_event(conn, PIN_VERIFY_FAILED);
+             logger_log(raop->logger, LOGGER_ERR, "Incorrect pair-verify signature");
+             http_response_set_disconnect(response, 1);
+             return;
+         }
++        conn->pin_verify_pending = false;
++        conn->pin_verified = true;
++        pin_event(conn, PIN_VERIFIED);
+         logger_log(raop->logger, LOGGER_DEBUG, "pair-verify: signature is verified");	    
+         http_response_add_header(response, "Content-Type", "application/octet-stream");
+         break;
+@@ -748,6 +776,13 @@
+         if (conn->raop_rtp) {
+             raop_rtp_remote_control_id(conn->raop_rtp, dacp_id, active_remote_header);
+         }
++    }
++
++    pin_event(conn, PIN_SETUP_REQUEST);
++    if (raop->callbacks.enroll_pin_key && !conn->pin_verified) {
++        pin_event(conn, PIN_SETUP_DENIED);
++        http_response_init(response, "RTSP/1.0", 470, "Client Authentication Failure");
++        return;
+     }
+ 
+     // Parsing bplist
+@@ -963,6 +998,7 @@
+         conn->raop_ntp = raop_ntp_init(raop->logger, &raop->callbacks, remote,
+                                        conn->remotelen, (unsigned short) timing_rport, &time_protocol);
+         raop_ntp_start(conn->raop_ntp, &timing_lport);
++        pin_event(conn, PIN_TIMING_SETUP);
+         conn->raop_rtp = raop_rtp_init(raop->logger, &raop->callbacks, conn->raop_ntp,
+                                        remote, conn->remotelen, aeskey, aesiv);
+         conn->raop_rtp_mirror = raop_rtp_mirror_init(raop->logger, &raop->callbacks,
+@@ -1005,6 +1041,7 @@
+                 if (conn->raop_rtp_mirror) {
+                     raop_rtp_mirror_init_aes(conn->raop_rtp_mirror, &stream_connection_id);
+                     raop_rtp_mirror_start(conn->raop_rtp_mirror, &dport, raop->clientFPSdata);
++                    if (dport) pin_event(conn, PIN_MIRROR_LISTENING);
+                     logger_log(raop->logger, LOGGER_DEBUG, "Mirroring initialized successfully");
+                 } else {
+                     logger_log(raop->logger, LOGGER_ERR, "Mirroring not initialized at SETUP, playing will fail!");
+@@ -1101,6 +1138,7 @@
+     }
+ 
+     plist_to_bin(res_root_node, response_data, (uint32_t*) response_datalen);
++    pin_event(conn, PIN_SETUP_REPLY);
+     plist_free(res_root_node);
+     plist_free(req_root_node);
+     http_response_add_header(response, "Content-Type", "application/x-apple-binary-plist");
+@@ -1265,6 +1303,7 @@
+     snprintf(audio_latency, sizeof(audio_latency), "%u", ad);
+     logger_log(raop->logger, LOGGER_DEBUG, "raop_handler_record");
+     http_response_add_header(response, "Audio-Latency", audio_latency);
++    pin_event(conn, PIN_RECORD);
+     http_response_add_header(response, "Audio-Jack-Status", "connected; type=analog");
+ }
+ 
+--- a/lib/playfair/modified_md5.c
++++ b/lib/playfair/modified_md5.c
+@@ -1,5 +1,4 @@
+ #include <stdint.h>
+-#include <math.h>
+ #include <stdlib.h>
+ #include <stdio.h>
+ #include <assert.h>
+@@ -45,6 +44,26 @@
+    *b = c;
+ }
+ 
++/* RFC 1321 round constants, floor(2^32 * abs(sin(i+1))). */
++static const uint32_t round_constant[64] = {
++   0xd76aa478u, 0xe8c7b756u, 0x242070dbu, 0xc1bdceeeu,
++   0xf57c0fafu, 0x4787c62au, 0xa8304613u, 0xfd469501u,
++   0x698098d8u, 0x8b44f7afu, 0xffff5bb1u, 0x895cd7beu,
++   0x6b901122u, 0xfd987193u, 0xa679438eu, 0x49b40821u,
++   0xf61e2562u, 0xc040b340u, 0x265e5a51u, 0xe9b6c7aau,
++   0xd62f105du, 0x02441453u, 0xd8a1e681u, 0xe7d3fbc8u,
++   0x21e1cde6u, 0xc33707d6u, 0xf4d50d87u, 0x455a14edu,
++   0xa9e3e905u, 0xfcefa3f8u, 0x676f02d9u, 0x8d2a4c8au,
++   0xfffa3942u, 0x8771f681u, 0x6d9d6122u, 0xfde5380cu,
++   0xa4beea44u, 0x4bdecfa9u, 0xf6bb4b60u, 0xbebfbc70u,
++   0x289b7ec6u, 0xeaa127fau, 0xd4ef3085u, 0x04881d05u,
++   0xd9d4d039u, 0xe6db99e5u, 0x1fa27cf8u, 0xc4ac5665u,
++   0xf4292244u, 0x432aff97u, 0xab9423a7u, 0xfc93a039u,
++   0x655b59c3u, 0x8f0ccc92u, 0xffeff47du, 0x85845dd1u,
++   0x6fa87e4fu, 0xfe2ce6e0u, 0xa3014314u, 0x4e0811a1u,
++   0xf7537e82u, 0xbd3af235u, 0x2ad7d2bbu, 0xeb86d391u,
++};
++
+ void modified_md5(unsigned char* originalblockIn, unsigned char* keyIn, unsigned char* keyOut)
+ {
+    unsigned char blockIn[64];
+@@ -76,7 +95,7 @@
+ 
+       input = blockIn[4*j] << 24 | blockIn[4*j+1] << 16 | blockIn[4*j+2] << 8 | blockIn[4*j+3];
+       printf("Key = %08x\n", A);
+-      Z = A + input + (int)(long long)((1LL << 32) * fabs(sin(i + 1)));
++      Z = A + input + round_constant[i];
+       if (i < 16)
+          Z = rol(Z + F(B,C,D), shift[i]);
+       else if (i < 32)
+@@ -87,7 +106,7 @@
+          Z = rol(Z + I(B,C,D), shift[i]);
+       if (i == 63)
+          printf("Ror is %08x\n", Z);
+-      printf("Output of round %d: %08X + %08X = %08X (shift %d, constant %08X)\n", i, Z, B, Z+B, shift[i], (int)(long long)((1LL << 32) * fabs(sin(i + 1))));
++      printf("Output of round %d: %08X + %08X = %08X (shift %d, constant %08X)\n", i, Z, B, Z+B, shift[i], round_constant[i]);
+       Z = Z + B;
+       tmp = D;
+       D = C;
+--- a/lib/raop_rtp_mirror.c
++++ b/lib/raop_rtp_mirror.c
+@@ -181,6 +181,9 @@
+     unsigned char packet[128] = {0};
+     unsigned char sps_pps[1024] = {0};
+     size_t sps_pps_len = 0;
++    bool h264_config_pending = false;
++    size_t h264_sps_size = 0;
++    unsigned short h264_geometry[6] = {0};
+     unsigned char* payload = NULL;
+     unsigned int readstart = 0;
+     bool conn_reset = false;
+@@ -411,36 +414,19 @@
+ 
+                 unsigned char* payload_out;
+                 unsigned char* payload_decrypted;
+-                /*
+-                 * nal_types:1   Coded non-partitioned slice of a non-IDR picture
+-                 *           5   Coded non-partitioned slice of an IDR picture
+-                 *           6   Supplemental enhancement information (SEI)
+-                 *           7   Sequence parameter set (SPS)
+-                 *           8   Picture parameter set (PPS)
+-                 *
+-                 * if a previous unencrypted packet contains an SPS (type 7) and PPS (type 8) NAL which has not 
+-                 * yet been sent, it should be prepended to the current NAL.    The M1 Macs have increased the h264 level, 
+-                 * and now the first  encrypted packet after the  unencrypted SPS+PPS packet may also contain a SEI (type 6) NAL 
+-                 * prepended to its VCL NAL.
+-                 *
+-                 * A non-zero value of sps_pps_len will signal that the  previous packet contained a SPS NAL + a PPS NAL, 
+-                 * that has not yet been sent.   This will trigger prepending it to the current NAL, and sps_pps_len 
+-                 * will be set to 0 after the sps_pps-prepended packet is finalized.  */
+-
+-                if (sps_pps_len && (ntp_timestamp_raw != ntp_timestamp_nal)) {
+-                        logger_log(raop_rtp_mirror->logger, LOGGER_DEBUG,
++                /* H.264 configuration stays available for each subsequent IDR.
++                 * HEVC retains its timestamp-matched one-packet configuration. */
++                if (h265_video && sps_pps_len && ntp_timestamp_raw != ntp_timestamp_nal) {
++                    logger_log(raop_rtp_mirror->logger, LOGGER_DEBUG,
+                                    "raop_rtp_mirror: prepended sps_pps timestamp does not match timestamp of "
+                                    "video payload\n%llu\n%llu , discarding", ntp_timestamp_raw, ntp_timestamp_nal);
+-                        sps_pps_len = 0;
++                    sps_pps_len = 0;
+                 }
+                 payload_out = (unsigned char*) malloc(payload_size + sps_pps_len);
+                 if (!payload_out) {
+                     logger_log(raop_rtp_mirror->logger, LOGGER_ERR,"raop_rtp_mirror: Memory allocation failed (payload_out)");
+                     exit(1);
+                 }
+-                if (sps_pps_len) {
+-                    memcpy(payload_out, sps_pps, sps_pps_len);
+-                }
+                 payload_decrypted = payload_out + sps_pps_len;
+                 // Decrypt data: AES-CTR encryption/decryption  does not change the size of the data
+                 mirror_buffer_decrypt(raop_rtp_mirror->buffer, payload, payload_decrypted, payload_size);
+@@ -448,13 +434,18 @@
+                 // It seems the AirPlay protocol prepends NALs with their size, which we're replacing with the 4-byte
+                 // start code for the NAL Byte-Stream Format.
+                 bool valid_data = true;
++                bool h264_idr = false, h264_inband_config = false, config_changed = false;
+                 int nalu_size = 0;
+                 int nalus_count = 0;
+                 while (nalu_size < payload_size) {
++                    if (payload_size - nalu_size < 4) {
++                        valid_data = false;
++                        break;
++                    }
+                     int nc_len = byteutils_get_int_be(payload_decrypted, nalu_size);
+                     /* nc_len is read from the payload, so it is only a
+                      * length if the unit it claims fits in what is left. */
+-                    if (nc_len < 0 || nalu_size + 4 > payload_size ||
++                    if (nc_len <= 0 ||
+                         nc_len > payload_size - nalu_size - 4) {
+                         valid_data = false;
+                         break;
+@@ -474,6 +465,17 @@
+                     } else {
+                         nalu_type = payload_decrypted[nalu_size] & 0x1f;
+                         int ref_idc = (payload_decrypted[nalu_size] >> 5);
++                        if (nalu_type == 5) h264_idr = true;
++                        if (nalu_type == 7 || nalu_type == 8) {
++                            h264_inband_config = true;
++                            if (sps_pps_len) {
++                                size_t offset = nalu_type == 7 ? 4 : 8 + h264_sps_size;
++                                size_t length = nalu_type == 7 ? h264_sps_size : sps_pps_len - offset;
++                                if ((size_t)nc_len != length ||
++                                    memcmp(payload_decrypted + nalu_size, sps_pps + offset, length))
++                                    config_changed = true;
++                            }
++                        }
+                         switch (nalu_type) {
+                         case 14:  /* Prefix NALu , seen before all VCL Nalu's in AirMyPc */
+                         case 5:   /*IDR, slice_layer_without_partitioning */
+@@ -525,29 +527,30 @@
+                     nalu_size += nc_len;
+                 }
+                 if (nalu_size != payload_size) valid_data = false;
+-                if(!valid_data) {
+-                    logger_log(raop_rtp_mirror->logger, LOGGER_DEBUG, "nalu marked as invalid");
+-                    payload_out[0] = 1; /* mark video data as invalid h264 (failed decryption) */
+-                }
+-
+-		
+-                payload_decrypted = NULL;
++                bool prefix = sps_pps_len && (h265_video || (valid_data && !h264_inband_config &&
++                              (h264_idr || (h264_config_pending && ntp_timestamp_raw == ntp_timestamp_nal))));
+                 video_decode_struct video_data;
+                 video_data.is_h265 = h265_video;
+                 video_data.ntp_time_local = ntp_timestamp_local;
+                 video_data.ntp_time_remote = ntp_timestamp_remote;
+-                video_data.nal_count = nalus_count;   /*nal_count will be the number of nal units in the packet */
++                video_data.nal_count = nalus_count;
+                 video_data.data_len = payload_size;
+-                video_data.data = payload_out;
+-                if (sps_pps_len) {
++                video_data.data = payload_decrypted;
++                if (prefix) {
++                    memcpy(payload_out, sps_pps, sps_pps_len);
++                    video_data.data = payload_out;
+                     video_data.data_len += sps_pps_len;
+-                    video_data.nal_count += 2;
+-                    if (h265_video) {
+-                        video_data.nal_count++;
+-                    }
++                    video_data.nal_count += h265_video ? 3 : 2;
++                    h264_config_pending = false;
++                }
++                if (h265_video || (valid_data && config_changed)) {
++                    /* In-band parameter sets supersede the last out-of-band configuration. */
+                     sps_pps_len = 0;
+                 }
+-
++                if (!valid_data) {
++                    logger_log(raop_rtp_mirror->logger, LOGGER_DEBUG, "nalu marked as invalid");
++                    video_data.data[0] = 1;
++                }
+                 raop_rtp_mirror->callbacks.video_process(raop_rtp_mirror->callbacks.cls, raop_rtp_mirror->ntp, &video_data);
+                 free(payload_out);
+                 break;
+@@ -705,27 +708,18 @@
+ 			   
+                     memcpy(ptr, pps, pps_size);
+                 } else {
+-                    if (codec == VIDEO_CODEC_UNKNOWN) {
+-                        codec = VIDEO_CODEC_H264;
+-                        h265_video = false;
+-                        if (raop_rtp_mirror->callbacks.video_set_codec_and_size(raop_rtp_mirror->callbacks.cls, codec,
+-                                                                                (unsigned short) width_source, (unsigned short) height_source,
+-                                                                                (unsigned short) x_offset, (unsigned short) y_offset,
+-                                                                                (unsigned short) width, (unsigned short) height)  < 0) {
+-                            logger_log(raop_rtp_mirror->logger, LOGGER_ERR, "failed to set video codec as H264 ");
+-                            /* drop connection */
+-                            conn_reset = true;
+-                            break;
+-                        }
+-                    } else if (codec != VIDEO_CODEC_H264) {
+-                        logger_log(raop_rtp_mirror->logger, LOGGER_ERR, "invalid codec change to H264: codec was set previously");
+-                        /* drop connection */
++                    if (codec != VIDEO_CODEC_UNKNOWN && codec != VIDEO_CODEC_H264) {
++                        logger_log(raop_rtp_mirror->logger, LOGGER_ERR, "invalid codec change to H264");
+                         conn_reset = true;
+                         break;
+                     }
+-                    short sps_size = byteutils_get_short_be(payload,6);
++                    if (payload_size < 11) break;
++                    unsigned short sps_size = byteutils_get_short_be(payload, 6);
++                    if (!sps_size || sps_size > payload_size - 11) break;
+                     unsigned char *sequence_parameter_set = payload + 8;
+-                    short pps_size = byteutils_get_short_be(payload, sps_size + 9);
++                    unsigned short pps_size = byteutils_get_short_be(payload, sps_size + 9);
++                    if (!pps_size || pps_size > payload_size - 11 - sps_size ||
++                        (size_t)sps_size + pps_size + 8 > sizeof(sps_pps)) break;
+                     unsigned char *picture_parameter_set = payload + sps_size + 11;
+                     int data_size = 6;
+                     if (logger_debug) {
+@@ -752,13 +746,24 @@
+                         logger_log(raop_rtp_mirror->logger, LOGGER_ERR, " pps_sps error: packet remainder size = %d < 0", data_size);
+                     }
+ 
+-                    // Copy the sps and pps into a buffer to prepend to the next NAL unit.
+-                    sps_pps_len = sps_size + pps_size + 8;
+-                    if (sps_pps_len > sizeof(sps_pps)) {
+-                        logger_log(raop_rtp_mirror->logger, LOGGER_ERR, "\nInvalid SPS+PPS length %zu exceeds limit %zu, aborting",
+-                                   sps_pps_len, sizeof(sps_pps));
+-                        break;
++                    unsigned short geometry[] = {
++                        (unsigned short)width_source, (unsigned short)height_source,
++                        (unsigned short)x_offset, (unsigned short)y_offset,
++                        (unsigned short)width, (unsigned short)height
++                    };
++                    if (codec == VIDEO_CODEC_UNKNOWN || memcmp(h264_geometry, geometry, sizeof(geometry))) {
++                        if (raop_rtp_mirror->callbacks.video_set_codec_and_size(raop_rtp_mirror->callbacks.cls,
++                                VIDEO_CODEC_H264, geometry[0], geometry[1], geometry[2], geometry[3],
++                                geometry[4], geometry[5]) < 0) {
++                            conn_reset = true;
++                            break;
++                        }
++                        codec = VIDEO_CODEC_H264;
++                        memcpy(h264_geometry, geometry, sizeof(geometry));
+                     }
++                    h264_sps_size = sps_size;
++                    h264_config_pending = true;
++                    sps_pps_len = sps_size + pps_size + 8;
+                     unsigned char *ptr = sps_pps;
+                     memcpy(ptr, nal_start_code, 4);
+                     ptr += 4;

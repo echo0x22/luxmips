@@ -1,0 +1,7 @@
+# build artifacts (regenerable)
+*.uImage
+*.cpio
+*.cpio.gz
+*.o
+*.dtb
+overlay/**/*.o

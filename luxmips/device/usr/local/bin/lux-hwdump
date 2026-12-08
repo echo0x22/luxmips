@@ -1,0 +1,48 @@
+#!/bin/sh
+# lux-hwdump — read-only MMIO register dumper for VF320 / HC16xx D3100.
+#
+# Driven by map files in /etc/luxmips/hwregs.d/*.map with lines:
+#   <block-name> <phys-addr-hex> <word-count>
+# Reads 32-bit words via busybox devmem. STRICTLY READ-ONLY.
+#
+# Safety: only dump blocks whose reads are known side-effect-free.
+# Never map UART data/FIFO registers (RBR read pops the FIFO) or any
+# read-to-clear IRQ status you don't own — curate the .map files.
+#
+# Usage: lux-hwdump [block-name ...]   (default: all blocks in all maps)
+set -u
+
+MAPDIR=/etc/luxmips/hwregs.d
+DEVMEM="busybox devmem"
+
+[ -d "$MAPDIR" ] || { echo "no $MAPDIR"; exit 1; }
+
+want_all=1
+[ $# -gt 0 ] && want_all=0
+
+dump_block() { # name base count
+	name=$1; base=$2; count=$3
+	echo "## $name @ $base ($count words)"
+	i=0
+	addr=$(( base ))
+	while [ $i -lt "$count" ]; do
+		v=$($DEVMEM $addr 32 2>/dev/null) || v=ERR
+		printf '%08x: %s\n' $addr "$v"
+		addr=$(( addr + 4 ))
+		i=$(( i + 1 ))
+	done
+}
+
+cat "$MAPDIR"/*.map 2>/dev/null | grep -v '^\s*#' | grep -v '^\s*$' | \
+while read -r name base count; do
+	if [ $want_all -eq 1 ]; then
+		dump_block "$name" "$base" "$count"
+	else
+		for w in "$@"; do
+			if [ "$w" = "$name" ]; then
+				dump_block "$name" "$base" "$count"
+			fi
+		done
+	fi
+done
+exit 0

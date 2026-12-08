@@ -1,0 +1,14 @@
+# luxsurf ad blocker lists: the default set of uBlock Origin (assets.json, November 2026) plus
+# RU AdList (uBO's regional list for Russian). file  sha256  url  licence
+# Pinned: uAssetsCDN 13571c7a (2026-11-27), uAssets c07bee3e (2026-11-27), RUAdListCDN c6f26093.
+# tools/update-lists.sh fetches the current versions and rewrites this file.
+filters.min.txt  2cc2ee08bb6e29c1aae7df1d35e6df35cda1358e1ff2eb325ec4ed38cb7f77df  https://raw.githubusercontent.com/uBlockOrigin/uAssetsCDN/13571c7aec3feb464109fe73b3c484c079e26ebb/filters/filters.min.txt  GPL-3.0 (uBlock filters)
+badware.min.txt  671d4ef6821c818cc6c6eb13ab5d0236b88e9afb1fc93253cfc508658860e3f3  https://raw.githubusercontent.com/uBlockOrigin/uAssetsCDN/13571c7aec3feb464109fe73b3c484c079e26ebb/filters/badware.min.txt  GPL-3.0 (uBlock filters - Badware risks)
+privacy.min.txt  f98ee877daebbadbb9300804602264251ad1ccfad862aa8a576af8ad3cf3dfce  https://raw.githubusercontent.com/uBlockOrigin/uAssetsCDN/13571c7aec3feb464109fe73b3c484c079e26ebb/filters/privacy.min.txt  GPL-3.0 (uBlock filters - Privacy)
+unbreak.min.txt  7fbebd8768efaf57e412a2b28bd73afd684557884e0f4f9d02e58fb0bff66827  https://raw.githubusercontent.com/uBlockOrigin/uAssetsCDN/13571c7aec3feb464109fe73b3c484c079e26ebb/filters/unbreak.min.txt  GPL-3.0 (uBlock filters - Unbreak)
+quick-fixes.min.txt  ccbce6793a69f9c2a101722fd25f48f741c94e8a43e4437f86a5b79df54e1c9a  https://raw.githubusercontent.com/uBlockOrigin/uAssetsCDN/13571c7aec3feb464109fe73b3c484c079e26ebb/filters/quick-fixes.min.txt  GPL-3.0 (uBlock filters - Quick fixes)
+easylist.txt  ab46e5c978c02a117001f9040e91dcc09ccfc58df29cf1879dbe3a31c3d9d95d  https://raw.githubusercontent.com/uBlockOrigin/uAssetsCDN/13571c7aec3feb464109fe73b3c484c079e26ebb/thirdparties/easylist.txt  GPL-3.0-or-later OR CC-BY-SA-3.0 (EasyList)
+easyprivacy.txt  4ba918d986b78d00a8695a0d226638e717ba73efdfa0db5412662c9a39243d08  https://raw.githubusercontent.com/uBlockOrigin/uAssetsCDN/13571c7aec3feb464109fe73b3c484c079e26ebb/thirdparties/easyprivacy.txt  GPL-3.0-or-later OR CC-BY-SA-3.0 (EasyPrivacy)
+serverlist.txt  d14feaff08619ea6c06bba1001dc28b0297a3494c7588e543a6f29424fb91611  https://raw.githubusercontent.com/uBlockOrigin/uAssets/c07bee3e5787edf40c687bcbc018f3adcb10f742/thirdparties/pgl.yoyo.org/as/serverlist  no licence stated (Peter Lowe, pgl.yoyo.org; free to download and use, in uBO by default)
+urlhaus-filter-online.txt  fb0a1986a84b08298da1cfacf6808c7432705c70823f96ef7ddd7c92e68994b9  https://raw.githubusercontent.com/uBlockOrigin/uAssets/c07bee3e5787edf40c687bcbc018f3adcb10f742/thirdparties/urlhaus-filter/urlhaus-filter-online.txt  CC0-1.0 (abuse.ch URLhaus data) + MIT (malware-filter)
+ruadlist.ubo.min.txt  9dead5b5afc927e17cfd12e907de3b4310ba8b7cb6acf60ea82e46a856f9e9aa  https://raw.githubusercontent.com/dimisa-RUAdList/RUAdListCDN/c6f26093306d0b0cc6803d236eb8bec9a1ca721d/lists/ruadlist.ubo.min.txt  GPL-3.0 (RU AdList, RUAdListCDN LICENSE)

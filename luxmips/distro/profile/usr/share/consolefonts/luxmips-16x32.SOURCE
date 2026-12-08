@@ -1,0 +1,13 @@
+luxmips-16x32.psf is an unmodified, decompressed copy of:
+  kbd 2.10.0, data/consolefonts/latarcyrheb-sun32.psfu
+  https://github.com/legionus/kbd/tree/v2.10.0/data/consolefonts
+
+Local source package: kbd 2.10.0-1.1
+Local source file: /usr/share/kbd/consolefonts/latarcyrheb-sun32.psfu.gz
+Conversion: gzip decompression only; glyphs and Unicode mapping unchanged.
+Format: PSF2, 512 glyphs, 16x32 pixels, 64 bytes per glyph.
+Size: 34377 bytes
+SHA256: f47e277d15d22b7dcc75c4009d66f53f31b1dcd2eb23e5176175de11df3c3e8d
+
+The upstream kbd project and its font contributors retain their attribution.
+This filename describes LuxMIPS's selected console size, not a new font design.

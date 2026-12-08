@@ -1,0 +1,254 @@
+/dts-v1/;
+
+/*
+ * hc16xx-d3100.dts — minimal MAINLINE skeleton for the HiChip HC16xx/D3100 (VF320).
+ * Self-contained (no #include) so it builds standalone with `dtc -I dts -O dtb`.
+ * The vendor bootloader hands this DTB in via UHI (fw_arg0 = -2,
+ * fw_arg1 = *0xb8800004); the kernel takes cmdline from /chosen/bootargs.
+ */
+
+/ {
+	model = "Hichip HC16xx D3100 (VF320)";
+	compatible = "hichip,hc16xx-d3100", "hichip,hc16xx";
+	#address-cells = <1>;
+	#size-cells = <1>;
+	interrupt-parent = <&cpuintc>;
+
+	aliases {
+		serial0 = &uart0;	/* ttyS0 = the VF320 console (matches deployed Debian) */
+		serial1 = &uart1;
+	};
+
+	chosen {
+		/*
+		 * GROUND TRUTH from the working Debian dtb: the console is uart0
+		 * @0x18818300 (console=ttyS0, earlycon @0x18818300). Both uart0 and
+		 * uart1 are populated, but 0x18818300 is the one wired to the debug
+		 * adapter. mem=76M is the reliable RAM window.
+		 * No root= for the first boot test — we want to reach as far as the
+		 * runtime bring-up goes (clk/timer/irq/driver probe) and see the
+		 * "VFS: unable to mount root fs" panic AFTER, not stall on rootwait.
+		 * For a real Debian boot later add: root=/dev/sda3 rootfstype=ext4 rw
+		 */
+		/* noulri + rdhwr_noopt: vendor-proven on this 74Kc — o32 glibc uses
+		 * rdhwr $3,$29 (ULR/TLS); hw path SIGILLs userland here, so force
+		 * trap-and-emulate (exactly the shipped Debian cmdline). */
+		/*
+		 * mem=71M (not 76M): a hardware media/DMA buffer continuously fills
+		 * the top 288 KiB of the 76M window (PA 0x04bb8000..0x04c00000) with
+		 * 0x10801080, clobbering any user page (busybox) that lands there ->
+		 * non-deterministic SIGILL. The vendor hides this region via its mmz
+		 * driver; we simply cap Linux below it (0x04b00000).
+		 */
+		/*
+		 * RAM ladder rev B (2026-07-06 evening): --stress bisect showed the
+		 * hostile write-eaten window is 0x04bb0000-0x04c70000 (768K) this boot
+		 * (wider than the old 0x04bb8000+288K). Hole carved 0x04ba0000-0x04c80000
+		 * with 64K margins. Banks: 0-71M + 640K@0x04b00000 + top@0x04c80000.
+		 * fb 4MiB @0x04700000 stays out. Rollback: dtb_turbo1008.bin (71M).
+		 */
+		bootargs = "console=ttyS0,115200 earlycon=uart8250,mmio,0x18818300,115200n8 noulri rdhwr_noopt mem=71M mem=640K@0x04b00000 mem=0x3380000@0x04c80000";
+		stdout-path = "serial0:115200n8";
+	};
+
+	cpus {
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		cpu@0 {
+			device_type = "cpu";
+			/* vendor DTS uses "MIPS 74Kc"; mainline idiom below */
+			compatible = "mti,mips74Kc";
+			reg = <0>;
+			clocks = <&cpu_clk>;
+			/* LuxMIPS turbo: mux sel7 = dig-PLL, PLL = 2.4MHz x (N+1) -> 1008 MHz.
+			 * Programmed by hc16xx_set_cpu_clk() (arch/mips/hc16xx/init.c).
+			 * Rollback: boot dtb_stock.bin. */
+			clock = <7>;
+			mcpu-dig-pll-clk = <1008>;
+		};
+	};
+
+	cpuintc: interrupt-controller {
+		/* mainline spelling — vendor DTS has a stray space "mips, cpu-..." */
+		compatible = "mips,cpu-interrupt-controller";
+		interrupt-controller;
+		#address-cells = <0>;
+		#interrupt-cells = <1>;
+	};
+
+	/*
+	 * 128MB DRAM at phys 0 (KSEG0 0x80000000). The top is carved out for the
+	 * AVP coprocessor RTOS + MMZ media zones; the reliable Linux window on
+	 * VF320 is 76MB (mem=76M). Keep the memory node at the safe window and
+	 * reserve the rest so Linux never touches the coprocessor RAM.
+	 */
+	memory@0 {
+		device_type = "memory";
+		reg = <0x00000000 0x04c00000>;	/* 76 MB */
+	};
+
+	/*
+	 * reserved-memory node removed for the boot test: mem=76M already caps RAM
+	 * at 0x04c00000, so everything above (the AVP RTOS + MMZ) is already outside
+	 * the memory map. The no-map region sat exactly at the 76M boundary and the
+	 * boot froze right after processing it — retest without it.
+	 */
+
+	/*
+	 * Clock tree — replicated from the working Debian dtb. drivers/clk/hc16xx
+	 * binds CLK_OF_DECLARE("hichip,base-clk") and, for each child cpu-clk,
+	 * registers a mux clock via clkdev under its clock-output-names ("cpu_clk").
+	 * plat_time_init() does of_clk_init() + clk_get_sys(NULL,"cpu_clk"). The
+	 * cpu_clk selects one of the 8 fixed parents by reading the PLL register at
+	 * 0x18800074/0x70 (ctrl/info/trig shifts, 3-bit width). Our earlier minimal
+	 * "hichip,cpu-clk" node did NOT match the driver -> "unable to get CPU clock".
+	 */
+	clocks {
+		#address-cells = <1>;
+		#size-cells = <1>;
+		compatible = "simple-bus";
+		ranges;
+
+		f594: f594  { #clock-cells = <0>; compatible = "fixed-clock"; clock-frequency = <594000000>;  clock-output-names = "f594"; };
+		f396: f396  { #clock-cells = <0>; compatible = "fixed-clock"; clock-frequency = <396000000>;  clock-output-names = "f396"; };
+		f297: f297  { #clock-cells = <0>; compatible = "fixed-clock"; clock-frequency = <297000000>;  clock-output-names = "f297"; };
+		f198: f198  { #clock-cells = <0>; compatible = "fixed-clock"; clock-frequency = <198000000>;  clock-output-names = "f198"; };
+		f900: f900  { #clock-cells = <0>; compatible = "fixed-clock"; clock-frequency = <900000000>;  clock-output-names = "f900"; };
+		f1188: f1188 { #clock-cells = <0>; compatible = "fixed-clock"; clock-frequency = <1188000000>; clock-output-names = "f1188"; };
+		f24: f24    { #clock-cells = <0>; compatible = "fixed-clock"; clock-frequency = <24000000>;   clock-output-names = "f24"; };
+		fdig: fdig  { #clock-cells = <0>; compatible = "fixed-clock"; clock-frequency = <1008000000>;  clock-output-names = "fdig"; };
+
+		base_clk {
+			compatible = "hichip,base-clk";
+			#address-cells = <1>;
+			#size-cells = <1>;
+			ranges;
+
+			cpu_clk: cpu_clk@18800070 {
+				#clock-cells = <0>;
+				compatible = "hichip,cpu-clk";
+				reg = <0x18800074 0x04 0x18800070 0x04>;
+				ctrl_shift = [08];
+				info_shift = [08];
+				trig_shift = [16];
+				width = [03];
+				clocks = <&f594 &f396 &f297 &f198 &f900 &f1188 &f24 &fdig>;
+				clock-output-names = "cpu_clk";
+			};
+		};
+	};
+
+	soc: soc {
+		compatible = "hichip,hc16xx", "simple-bus";
+		#address-cells = <1>;
+		#size-cells = <1>;
+		ranges;
+		/*
+		 * Non-coherent 74Kc: bus (DMA) address == CPU phys for 0..128MB
+		 * (the vendor mask 0x1fffffff is an identity no-op below 512MB).
+		 * Replaces the removed 4.4 plat_map_dma_mem/plat_dma_addr_to_phys.
+		 */
+		dma-ranges = <0x00000000 0x00000000 0x08000000>;
+		interrupt-parent = <&intc>;
+
+		intc: interrupt-controller@18800028 {
+			compatible = "hichip,generic-intc";
+			interrupt-controller;
+			#interrupt-cells = <1>;
+			max-irqs = <0x60>;	/* 96 — required by intc_of_init (was missing) */
+			/* polarity, status, enable, mbox_status (each 0x18) */
+			reg = <0x18800028 0x18>,
+			      <0x18800030 0x18>,
+			      <0x18800038 0x18>,
+			      <0x18800020 0x18>;
+			interrupt-parent = <&cpuintc>;
+			interrupts = <3 2>;	/* chained on CPU IP3 and IP2 */
+		};
+
+		uart0: serial@18818300 {	/* ttyS0 — the console (matches Debian dtb) */
+			compatible = "ns16550a";
+			reg = <0x18818300 0x0c>;
+			reg-shift = <0>;
+			reg-io-width = <1>;
+			reg-offset = <0>;
+			fifo-size = <16>;
+			clock-frequency = <1843200>;	/* 0x1c2000, from the Debian dtb */
+			current-speed = <115200>;
+			/*
+			 * NO interrupt on purpose -> port->irq=0 -> the 8250 core runs
+			 * univ8250_setup_timer()'s poll timer (serial8250_timeout) for RX.
+			 * The SoC intc never delivered this line (IRQ16 stayed 0 even while
+			 * typing); polled RX gives a working interactive console now. The
+			 * intc bring-up is deferred to the MUSB/USB work that needs it.
+			 * (vendor used interrupt-parent=&intc; interrupts=<16>.)
+			 */
+			status = "okay";
+		};
+
+		uart1: serial@18818600 {
+			compatible = "ns16550a";
+			reg = <0x18818600 0x0c>;
+			reg-shift = <0>;
+			reg-io-width = <1>;
+			clock-frequency = <1843200>;
+			interrupts = <17>;
+			status = "okay";
+		};
+
+		/*
+		 * MUSB OTG controllers (Mentor core + hc16xx glue). The internal USB
+		 * WiFi (Realtek RTL8188FU 0bda:f72b) and USB-storage sit on these.
+		 * IRQs 53(mc)/52(dma) and 55(mc)/54(dma) are SoC-intc lines -> this is
+		 * the first real test of the intc delivering a peripheral interrupt.
+		 * (vendor dtb: usb@18844000/usb@18850000, ctrl_base 0x18800000.)
+		 */
+		usb0: usb@18844000 {
+			compatible = "hichip,hc16xx-musb";
+			reg = <0x18844000 0x1000>;
+			interrupt-parent = <&intc>;
+			interrupts = <53>, <52>;
+			interrupt-names = "mc", "dma";
+			dr_mode = "host";
+			index_num = <0>;
+			ctrl_base = <0x18800000>;
+			status = "okay";
+		};
+
+		usb1: usb@18850000 {
+			compatible = "hichip,hc16xx-musb";
+			reg = <0x18850000 0x1000>;
+			interrupt-parent = <&intc>;
+			interrupts = <51>, <50>;	/* vendor dtb: usb1 = 51(mc)/50(dma) */
+			interrupt-names = "mc", "dma";
+			dr_mode = "host";
+			index_num = <1>;
+			ctrl_base = <0x18800000>;
+			status = "okay";
+		};
+
+		fb0: fb0@18808000 {
+			compatible = "hichip,hc16xx-fb";
+			reg = <0x18808000 0x1000>;
+			bits_per_pixel = <32>;
+			xres = <1280>;
+			yres = <720>;
+			xres_virtual = <1280>;
+			yres_virtual = <720>;
+			xoffset = <0>;
+			yoffset = <0>;
+			scale = <1280 720 1280 720>;	/* 1:1 — fixes the old 1.5x upscale crop */
+			/* Top 4 MiB excluded from Linux by mem=71M; avoids late order-10 dma_alloc failure. */
+			buffer-source = "static";
+			buffer-phy-static = <0x04700000 0x00400000>;
+			default-on;
+			status = "okay";
+		};
+
+		wdt: watchdog@18818500 {
+			compatible = "hichip,hc16xx-wdt";
+			reg = <0x18818500 0x100>;
+			/* board.c restart() pokes this WDT */
+		};
+	};
+};

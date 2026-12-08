@@ -1,0 +1,101 @@
+# result type url page  (uBO / ABP semantics, one feature per block)
+# plain ||host^: the host and its subdomains, not look-alikes
+block image https://ads.example.com/x.png https://site.com/
+block image https://sub.ads.example.com/x.png https://site.com/
+none image https://notads.example.com/x.png https://site.com/
+none image https://example.com/ads.png https://site.com/
+# wildcards
+block image https://x.com/banner/1/ad_2.png https://x.com/
+none image https://x.com/banner/ad_2.png https://x.com/
+block image https://wild.com/a/b/ad.gif https://s.com/
+# party: registrable domains (www.tracker.net is first party on tracker.net)
+block script https://tracker.net/t.js https://site.com/
+none script https://tracker.net/t.js https://tracker.net/
+none script https://www.tracker.net/t.js https://tracker.net/page
+block script https://selfads.com/x.js https://selfads.com/
+none script https://selfads.com/x.js https://other.com/
+# exception and type
+block script https://cdn.example.org/ads/x.js https://site.com/
+allow script https://cdn.example.org/ads/allowed.js https://site.com/
+none image https://cdn.example.org/ads/x.png https://site.com/
+# $important beats @@
+block script https://bad.com/x.js https://site.com/
+# $badfilter cancels its twin
+none script https://cancelled.com/x.js https://site.com/
+# domain= with a negated subdomain, negation only, entity
+block script https://widgets.net/w.js https://news.com/
+block script https://widgets.net/w.js https://www.news.com/
+none script https://widgets.net/w.js https://sports.news.com/
+none script https://widgets.net/w.js https://other.com/
+block script https://onlyon.net/x.js https://other.com/
+none script https://onlyon.net/x.js https://example.com/
+block script https://ent.net/x.js https://www.google.co.uk/
+block script https://ent.net/x.js https://google.de/
+none script https://ent.net/x.js https://notgoogle.com/
+# types and negated types
+block image https://img.net/a.png https://s.com/
+none script https://img.net/a.js https://s.com/
+block script https://noimg.net/a.js https://s.com/
+none image https://noimg.net/a.png https://s.com/
+block xhr https://xhronly.com/api https://s.com/
+none image https://xhronly.com/a.png https://s.com/
+# ^ separator: a separator character or the end of the address
+block image https://sep.com/foo/bar https://s.com/
+block image https://sep.com/foo https://s.com/
+block image https://sep.com/foo?x=1 https://s.com/
+none image https://sep.com/foobar https://s.com/
+# | anchors
+block image https://start.com/x/y https://s.com/
+none image https://www.start.com/x https://s.com/
+block image https://end.com/path https://s.com/
+none image https://end.com/path/more https://s.com/
+# denyallow= and to=
+block script https://any.com/x.js https://pub.com/
+none script https://good.com/x.js https://pub.com/
+none script https://any.com/x.js https://notpub.com/
+none image https://any.com/x.png https://pub.com/
+block image https://track.io/p https://s.com/
+none image https://ok.track.io/p https://s.com/
+# documents: $document rules, strict blocking of ||host^, no blocking by other filters
+block document https://malware.biz/payload/ https://malware.biz/payload/
+block document https://malware.biz/payload/?id=7 https://malware.biz/payload/?id=7
+none document https://malware.biz/payload/x.exe https://malware.biz/payload/x.exe
+none document https://malware.biz/other.html https://malware.biz/other.html
+block document https://ads.example.com/landing https://ads.example.com/landing
+none document https://tracker.net/ https://tracker.net/
+none document https://x.com/banner/1/ad_2.html https://x.com/
+# @@$document whitelists a page; $all reaches documents too
+allow document https://docwhite.com/ https://docwhite.com/
+block document https://all.com/ https://all.com/
+# subdocuments and their exceptions
+block subdocument https://frames.com/x.html https://s.com/
+allow subdocument https://frames.com/ok/x.html https://s.com/
+# page-level exceptions
+allow generichide https://nohide.com/ https://nohide.com/
+none generichide https://site.com/ https://site.com/
+# skipped on purpose: popup-only, $csp, regular expressions
+none document https://popuponly.com/ https://s.com/
+none script https://csponly.com/x.js https://s.com/
+none script https://regex.com/x.js https://s.com/
+# lowercased matching ($match-case is approximated)
+block image https://case.com/abc https://s.com/
+# hosts file lines
+block image https://hostsfile.com/x https://s.com/
+none image https://localhost/x https://s.com/
+# element hiding: generic by the page's class/id, site lists, exceptions, entities
+css site.com .ad-banner .ad-banner
+nocss site.com .ad-banner .other
+nocss example.com .ad-banner .ad-banner
+css example.com .local-ad
+css sub.example.com .local-ad
+nocss site.com .local-ad .local-ad
+css site.com div.sponsored .sponsored
+css site.com #top-ad #top-ad
+css www.google.co.uk .g-ad
+nocss google.co.uk.evil.com .g-ad
+# highly generic attribute selectors on common tags are dropped (cost), custom elements kept
+nocss site.com a[href*="doubleclick.net"]
+css site.com amp-ad
+css site.com iframe[src*="adserver"]
+css any.com .not-on-exempt .not-on-exempt
+nocss exempt.com .not-on-exempt .not-on-exempt

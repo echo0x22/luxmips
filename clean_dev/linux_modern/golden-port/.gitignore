@@ -1,0 +1,5 @@
+/build/
+/package/
+/previews/
+__pycache__/
+/*.log

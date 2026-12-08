@@ -1,0 +1,22 @@
+# luxpad (controller setup): the prompts mkassets.py renders into the language packs; en.lang is the master.
+# "BACK" is the remote's key and stays as it is.
+@code = uk
+@rtl = 0
+title = Налаштування контролера
+done = Готово! Кнопки збережено
+footer = BACK на пульті: вихід
+step.triangle = Натисніть ВЕРХНЮ кнопку праворуч
+step.circle = Натисніть ПРАВУ кнопку праворуч
+step.cross = Натисніть НИЖНЮ кнопку праворуч
+step.square = Натисніть ЛІВУ кнопку праворуч
+step.l1 = Верхня плечова кнопка, ЛІВА
+step.r1 = Верхня плечова кнопка, ПРАВА
+step.l2 = Нижній курок, ЛІВИЙ (дальній)
+step.r2 = Нижній курок, ПРАВИЙ (дальній)
+step.options = Маленька кнопка ПРАВОРУЧ від тачпада
+step.create = Маленька кнопка ЛІВОРУЧ від тачпада
+step.ps = Кругла кнопка з логотипом
+step.touchpad = Натисніть на великий тачпад
+step.left_up = Лівий стік до упору ВГОРУ
+step.right_right = Правий стік до упору ПРАВОРУЧ
+step.dpad_up = Хрестовина ліворуч: ВГОРУ

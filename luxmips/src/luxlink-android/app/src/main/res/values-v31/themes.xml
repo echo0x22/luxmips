@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12+ splash screen in the projector's colours (the lens icon on Ashen Ember). -->
+    <style name="Theme.LuxLink" parent="android:Theme.Material.NoActionBar">
+        <item name="android:colorBackground">@color/ember</item>
+        <item name="android:windowBackground">@color/ember</item>
+        <item name="android:colorPrimary">@color/amber</item>
+        <item name="android:colorAccent">@color/amber</item>
+        <item name="android:colorControlActivated">@color/amber</item>
+        <item name="android:colorControlNormal">@color/dim</item>
+        <item name="android:textColorPrimary">@color/ink</item>
+        <item name="android:textColorSecondary">@color/dim</item>
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:alertDialogTheme">@style/Theme.LuxLink.Dialog</item>
+        <item name="android:windowSplashScreenBackground">@color/ember</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_launcher_fg</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">@color/ember</item>
+    </style>
+</resources>

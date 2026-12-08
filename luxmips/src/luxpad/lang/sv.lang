@@ -1,0 +1,22 @@
+# luxpad (controller setup): the prompts mkassets.py renders into the language packs; en.lang is the master.
+# "BACK" is the remote's key and stays as it is.
+@code = sv
+@rtl = 0
+title = Ställ in handkontrollen
+done = Klart! Knapparna är sparade
+footer = BACK på fjärrkontrollen: avsluta
+step.triangle = Tryck på den ÖVRE knappen till höger
+step.circle = Tryck på den HÖGRA knappen till höger
+step.cross = Tryck på den NEDRE knappen till höger
+step.square = Tryck på den VÄNSTRA knappen till höger
+step.l1 = Övre axelknapp, VÄNSTER
+step.r1 = Övre axelknapp, HÖGER
+step.l2 = Nedre avtryckare, VÄNSTER (den bakre)
+step.r2 = Nedre avtryckare, HÖGER (den bakre)
+step.options = Liten knapp till HÖGER om styrplattan
+step.create = Liten knapp till VÄNSTER om styrplattan
+step.ps = Den runda knappen med logotypen
+step.touchpad = Tryck ner den stora styrplattan
+step.left_up = Vänster spak hela vägen UPP
+step.right_right = Höger spak hela vägen till HÖGER
+step.dpad_up = Styrkors till vänster: UPP

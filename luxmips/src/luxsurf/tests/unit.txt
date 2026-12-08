@@ -1,0 +1,48 @@
+! luxsurf ad blocker unit list: one feature per rule, checked by unit.vectors
+||ads.example.com^
+/banner/*/ad_
+||tracker.net^$third-party
+||cdn.example.org/ads/$script
+@@||cdn.example.org/ads/allowed.js^$script
+||bad.com^$important
+@@||bad.com^
+||cancelled.com^
+||cancelled.com^$badfilter
+||widgets.net^$domain=news.com|~sports.news.com
+||onlyon.net^$domain=~example.com
+||ent.net^$domain=google.*
+||img.net^$image
+||noimg.net^$~image
+||sep.com/foo^
+|https://start.com/x
+end.com/path|
+||wild.com/*/ad.gif
+||selfads.com^$1p
+*$script,domain=pub.com,denyallow=good.com
+||track.io^$to=~ok.track.io
+||malware.biz/payload/^$document
+@@||nohide.com^$generichide
+||popuponly.com^$popup
+||csponly.com^$csp=script-src 'none'
+/^https?:\/\/regex\.com\//
+||case.com/AbC^
+||xhronly.com^$xhr
+||frames.com^$subdocument
+@@||frames.com/ok/$subdocument
+||all.com^$all
+@@||docwhite.com^$document
+||docwhite.com/ads/^
+##.ad-banner
+##div.sponsored
+###top-ad
+example.com##.local-ad
+example.com#@#.ad-banner
+~exempt.com##.not-on-exempt
+google.*##.g-ad
+##a[href*="doubleclick.net"]
+example.com##div:has(> .x)
+example.com##+js(set-constant, x, 1)
+0.0.0.0 hostsfile.com
+127.0.0.1 localhost
+##amp-ad
+##iframe[src*="adserver"]

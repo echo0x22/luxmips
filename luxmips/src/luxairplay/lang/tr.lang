@@ -1,0 +1,10 @@
+# luxairplay: Türkçe (tr); English (en.lang) is the source, the keys and printf conversions match it.
+@code = tr
+@name = Türkçe
+@rtl = 0
+
+air.caps = Telefon ve ses
+air.who.playing = Ses alınıyor
+air.who.waiting = Aynı Wi-Fi'deki iPhone veya iPad
+air.line1 = Denetim Merkezi'nde ses çıkışı menüsünü açın ve LuxMIPS Audio'yu seçin.
+air.line2 = Sorulduğunda bu parolayı girin. Geri dönmek için BACK.

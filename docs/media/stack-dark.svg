@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 550" width="1200" height="550" font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif">
+<defs>
+<linearGradient id="g0" x1="0" x2="1"><stop offset="0" stop-color="#5fb6ff" stop-opacity="0.28"/><stop offset="0.45" stop-color="#5fb6ff" stop-opacity="0.06"/><stop offset="1" stop-color="#5fb6ff" stop-opacity="0"/></linearGradient>
+<linearGradient id="g1" x1="0" x2="1"><stop offset="0" stop-color="#b48cff" stop-opacity="0.28"/><stop offset="0.45" stop-color="#b48cff" stop-opacity="0.06"/><stop offset="1" stop-color="#b48cff" stop-opacity="0"/></linearGradient>
+<linearGradient id="g2" x1="0" x2="1"><stop offset="0" stop-color="#ffb347" stop-opacity="0.28"/><stop offset="0.45" stop-color="#ffb347" stop-opacity="0.06"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></linearGradient>
+<linearGradient id="g3" x1="0" x2="1"><stop offset="0" stop-color="#ff6b6b" stop-opacity="0.28"/><stop offset="0.45" stop-color="#ff6b6b" stop-opacity="0.06"/><stop offset="1" stop-color="#ff6b6b" stop-opacity="0"/></linearGradient>
+</defs>
+<rect x="24" y="24" width="1152" height="112" rx="18" fill="#1d1a22" stroke="#3a3440"/>
+<rect x="24" y="24" width="1152" height="112" rx="18" fill="url(#g0)"/>
+<rect x="24" y="46" width="5" height="68" rx="2.5" fill="#5fb6ff"/>
+<text x="50" y="72" font-size="24" font-weight="700" fill="#f2ece4">LuxMIPS</text>
+<text x="50" y="96" font-size="13" fill="#a59c92">the distribution</text>
+<text x="50" y="113" font-size="13" fill="#a59c92">everything on the wall</text>
+<rect x="290" y="50" width="129" height="26" rx="13" fill="none" stroke="#5fb6ff" stroke-opacity="0.75"/>
+<text x="354" y="67.5" font-size="13" text-anchor="middle" fill="#f2ece4">LuxMenu · 60 Hz</text>
+<rect x="429" y="50" width="112" height="26" rx="13" fill="none" stroke="#5fb6ff" stroke-opacity="0.75"/>
+<text x="484" y="67.5" font-size="13" text-anchor="middle" fill="#f2ece4">Video &amp; music</text>
+<rect x="550" y="50" width="127" height="26" rx="13" fill="none" stroke="#5fb6ff" stroke-opacity="0.75"/>
+<text x="614" y="67.5" font-size="13" text-anchor="middle" fill="#f2ece4">Screen Mirroring</text>
+<rect x="688" y="50" width="124" height="26" rx="13" fill="none" stroke="#5fb6ff" stroke-opacity="0.75"/>
+<text x="749" y="67.5" font-size="13" text-anchor="middle" fill="#f2ece4">Wireless display</text>
+<rect x="821" y="50" width="126" height="26" rx="13" fill="none" stroke="#5fb6ff" stroke-opacity="0.75"/>
+<text x="884" y="67.5" font-size="13" text-anchor="middle" fill="#f2ece4">Video from apps</text>
+<rect x="957" y="50" width="143" height="26" rx="13" fill="none" stroke="#5fb6ff" stroke-opacity="0.75"/>
+<text x="1029" y="67.5" font-size="13" text-anchor="middle" fill="#f2ece4">Games &amp; emulators</text>
+<rect x="290" y="84" width="110" height="26" rx="13" fill="none" stroke="#5fb6ff" stroke-opacity="0.75"/>
+<text x="345" y="101.5" font-size="13" text-anchor="middle" fill="#f2ece4">Phone remote</text>
+<rect x="410" y="84" width="77" height="26" rx="13" fill="none" stroke="#5fb6ff" stroke-opacity="0.75"/>
+<text x="448" y="101.5" font-size="13" text-anchor="middle" fill="#f2ece4">Terminal</text>
+<rect x="497" y="84" width="75" height="26" rx="13" fill="none" stroke="#5fb6ff" stroke-opacity="0.75"/>
+<text x="534" y="101.5" font-size="13" text-anchor="middle" fill="#f2ece4">Browser</text>
+<rect x="24" y="154" width="1152" height="112" rx="18" fill="#1d1a22" stroke="#3a3440"/>
+<rect x="24" y="154" width="1152" height="112" rx="18" fill="url(#g1)"/>
+<rect x="24" y="176" width="5" height="68" rx="2.5" fill="#b48cff"/>
+<text x="50" y="202" font-size="24" font-weight="700" fill="#f2ece4">Linux 7.4</text>
+<text x="50" y="226" font-size="13" fill="#a59c92">mainline kernel</text>
+<text x="50" y="243" font-size="13" fill="#a59c92">with the VF320 port</text>
+<rect x="290" y="180" width="156" height="26" rx="13" fill="none" stroke="#b48cff" stroke-opacity="0.75"/>
+<text x="368" y="197.5" font-size="13" text-anchor="middle" fill="#f2ece4">Display &amp; video plane</text>
+<rect x="456" y="180" width="117" height="26" rx="13" fill="none" stroke="#b48cff" stroke-opacity="0.75"/>
+<text x="514" y="197.5" font-size="13" text-anchor="middle" fill="#f2ece4">H.264 decoder</text>
+<rect x="582" y="180" width="158" height="26" rx="13" fill="none" stroke="#b48cff" stroke-opacity="0.75"/>
+<text x="661" y="197.5" font-size="13" text-anchor="middle" fill="#f2ece4">Sound + speaker DSP</text>
+<rect x="751" y="180" width="134" height="26" rx="13" fill="none" stroke="#b48cff" stroke-opacity="0.75"/>
+<text x="818" y="197.5" font-size="13" text-anchor="middle" fill="#f2ece4">USB &amp; stick guard</text>
+<rect x="895" y="180" width="110" height="26" rx="13" fill="none" stroke="#b48cff" stroke-opacity="0.75"/>
+<text x="950" y="197.5" font-size="13" text-anchor="middle" fill="#f2ece4">Wi-Fi 8733BU</text>
+<rect x="1015" y="180" width="93" height="26" rx="13" fill="none" stroke="#b48cff" stroke-opacity="0.75"/>
+<text x="1061" y="197.5" font-size="13" text-anchor="middle" fill="#f2ece4">HDMI input</text>
+<rect x="290" y="214" width="83" height="26" rx="13" fill="none" stroke="#b48cff" stroke-opacity="0.75"/>
+<text x="331" y="231.5" font-size="13" text-anchor="middle" fill="#f2ece4">IR remote</text>
+<rect x="383" y="214" width="102" height="26" rx="13" fill="none" stroke="#b48cff" stroke-opacity="0.75"/>
+<text x="434" y="231.5" font-size="13" text-anchor="middle" fill="#f2ece4">Second CPU</text>
+<rect x="24" y="284" width="1152" height="112" rx="18" fill="#1d1a22" stroke="#3a3440"/>
+<rect x="24" y="284" width="1152" height="112" rx="18" fill="url(#g2)"/>
+<rect x="24" y="306" width="5" height="68" rx="2.5" fill="#ffb347"/>
+<text x="50" y="332" font-size="24" font-weight="700" fill="#f2ece4">OmniBoot</text>
+<text x="50" y="356" font-size="13" fill="#a59c92">open bootloader</text>
+<text x="50" y="373" font-size="13" fill="#a59c92">in SPI flash</text>
+<rect x="290" y="327" width="136" height="26" rx="13" fill="none" stroke="#ffb347" stroke-opacity="0.75"/>
+<text x="358" y="344.5" font-size="13" text-anchor="middle" fill="#f2ece4">Boot chime &amp; logo</text>
+<rect x="436" y="327" width="83" height="26" rx="13" fill="none" stroke="#ffb347" stroke-opacity="0.75"/>
+<text x="477" y="344.5" font-size="13" text-anchor="middle" fill="#f2ece4">Safe boot</text>
+<rect x="529" y="327" width="163" height="26" rx="13" fill="none" stroke="#ffb347" stroke-opacity="0.75"/>
+<text x="610" y="344.5" font-size="13" text-anchor="middle" fill="#f2ece4">Updates from the stick</text>
+<rect x="702" y="327" width="143" height="26" rx="13" fill="none" stroke="#ffb347" stroke-opacity="0.75"/>
+<text x="774" y="344.5" font-size="13" text-anchor="middle" fill="#f2ece4">Clean-room drivers</text>
+<rect x="24" y="414" width="1152" height="112" rx="18" fill="#1d1a22" stroke="#3a3440"/>
+<rect x="24" y="414" width="1152" height="112" rx="18" fill="url(#g3)"/>
+<rect x="24" y="436" width="5" height="68" rx="2.5" fill="#ff6b6b"/>
+<text x="50" y="462" font-size="24" font-weight="700" fill="#f2ece4">VF320</text>
+<text x="50" y="486" font-size="13" fill="#a59c92">HiChip D3100 · MIPS 74Kc</text>
+<text x="50" y="503" font-size="13" fill="#a59c92">~1 GHz · 128 MB DDR3</text>
+<rect x="290" y="457" width="93" height="26" rx="13" fill="none" stroke="#ff6b6b" stroke-opacity="0.75"/>
+<text x="336" y="474.5" font-size="13" text-anchor="middle" fill="#f2ece4">720p panel</text>
+<rect x="393" y="457" width="100" height="26" rx="13" fill="none" stroke="#ff6b6b" stroke-opacity="0.75"/>
+<text x="443" y="474.5" font-size="13" text-anchor="middle" fill="#f2ece4">one speaker</text>
+<rect x="503" y="457" width="51" height="26" rx="13" fill="none" stroke="#ff6b6b" stroke-opacity="0.75"/>
+<text x="528" y="474.5" font-size="13" text-anchor="middle" fill="#f2ece4">USB</text>
+<rect x="563" y="457" width="131" height="26" rx="13" fill="none" stroke="#ff6b6b" stroke-opacity="0.75"/>
+<text x="629" y="474.5" font-size="13" text-anchor="middle" fill="#f2ece4">Wi-Fi + Bluetooth</text>
+<rect x="705" y="457" width="73" height="26" rx="13" fill="none" stroke="#ff6b6b" stroke-opacity="0.75"/>
+<text x="741" y="474.5" font-size="13" text-anchor="middle" fill="#f2ece4">HDMI in</text>
+</svg>

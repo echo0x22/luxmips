@@ -1,0 +1,87 @@
+# luxchess texts: 한국어 (ko), translated from en.lang (the source; same keys)
+# Format: key = value (UTF-8); "#" starts a comment; "\n" is a line break. Installed in
+# /usr/share/luxmips/lang/luxchess/ and read through luxmips/src/luxi18n.h (domain "luxchess").
+# Check after an edit: python3 luxmips/tools/luxi18n.py check luxmips/src/luxchess/lang
+@code = ko
+@rtl = 0
+
+# The panel: title and what is being played
+title = 체스
+mode.vs_ai = 컴퓨터와 대결
+mode.pvp = 2인 대결
+
+# The players' cards
+player.you = 나
+player.computer = 컴퓨터
+side.white = 백
+side.black = 흑
+status.your_move = 내 차례
+status.to_move = 차례
+status.thinking = 생각 중
+status.hinting = 힌트 찾는 중
+# after "Your move · "
+status.check = 체크!
+status.winner = 승리
+status.lost = 패배
+
+# The result card: a title and a line under it
+result.checkmate = 체크메이트
+result.stalemate = 스테일메이트
+result.draw = 무승부
+result.white_wins = 백 승리
+result.black_wins = 흑 승리
+result.you_win = 승리했습니다!
+result.computer_wins = 컴퓨터 승리
+result.repetition = 동일 국면 3회 반복
+result.fifty = 50수 규칙
+result.material = 체크메이트할 기물 부족
+
+# Key hints: what the remote's keys OK, BACK, PLAY and the arrows do
+key.move = 이동
+key.cancel = 취소
+key.menu = 메뉴
+key.change = 변경
+key.choose = 선택
+key.close = 닫기
+key.start = 시작
+# back to the board from the result card
+key.board = 보드로
+
+# The game menu
+menu.title = 게임 메뉴
+menu.resume = 계속하기
+menu.new = 새 게임…
+menu.undo = 한 수 무르기
+menu.hint = 힌트
+menu.level = 난이도
+menu.rotate = 보드 회전
+menu.flip = 보드 뒤집기
+menu.theme = 보드
+menu.quit = 종료
+value.auto = 자동
+value.off = 끄기
+
+# The new-game card
+new.title = 새 게임
+new.opponent = 상대
+new.computer = 컴퓨터
+new.friend = 친구
+new.colour = 내 색
+new.random = 무작위
+new.start = 게임 시작
+new.rotate_note = 한 수를 둘 때마다 다음 차례인 사람 쪽으로 보드가 돌아갑니다
+
+# Difficulty levels: 1-3 our own engine, 4-8 Stockfish (Master and Grandmaster are the top two)
+level.1 = 입문
+level.2 = 초보
+level.3 = 아마추어
+level.4 = 중급
+level.5 = 클럽 선수
+level.6 = 클럽 강자
+level.7 = 마스터
+level.8 = 그랜드마스터
+
+# Board colours
+theme.wood = 나무
+theme.tournament = 토너먼트
+theme.ice = 얼음

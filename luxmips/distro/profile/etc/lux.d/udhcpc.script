@@ -1,0 +1,28 @@
+#!/bin/sh
+# udhcpc event script (busybox) — minimal, resolv.conf + default route
+case "$1" in
+bound|renew)
+	lease=$ip/${mask:-24}
+	# Deleting an unchanged address interrupts established streams on every renewal.
+	if ! ip -o -4 addr show dev "$interface" | awk -v lease="$lease" '
+		$3 == "inet" && $4 == lease { found = 1 }
+		END { exit !found }
+	'; then
+		ip addr flush dev "$interface" 2>/dev/null
+		ip addr add "$lease" dev "$interface"
+	fi
+	[ -n "$router" ] && ip route replace default via "${router%% *}" dev "$interface"
+	: > /etc/resolv.conf
+	for d in $dns; do echo "nameserver $d" >> /etc/resolv.conf; done
+	;;
+deconfig)
+	ip addr flush dev "$interface" 2>/dev/null
+	;;
+esac
+# Update only the next login banner; never redraw or restart an active console.
+case "$1" in
+bound|renew|deconfig)
+	/etc/lux.d/56-console.sh --refresh-issue >/dev/null 2>&1 || true
+	;;
+esac
+exit 0

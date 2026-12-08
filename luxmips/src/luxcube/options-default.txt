@@ -1,0 +1,15 @@
+viewdist=32
+fpslimit=Limit30FPS
+hacks-fullblockstep=True
+gfx-smoothlighting=False
+viewbobbing=False
+entityshadow=None
+singleplayerphysics=True
+gfx-maxchunkupdates=12
+soundsvolume=100
+musicvolume=0
+key-LookUp=Up
+key-LookDown=Down
+key-LookLeft=Left
+key-LookRight=Right
+gui-showfps=False

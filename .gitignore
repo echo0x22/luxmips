@@ -1,0 +1,59 @@
+# Build output and generated files. This repository holds sources only.
+# Not a bare `build/`: luxspd has a Java package of that name.
+/luxmips/src/*/build/
+/luxmips/src/luxairplay/*/build/
+/luxmips/src/*/dist/
+/luxmips/src/luxspd/java/build/
+/luxmips/src/luxspd/java/*/build/
+/luxmips/src/luxspd/java/.gradle/
+/luxmips/distro/build/
+/luxmips/distro/rootfs/
+/luxmips/prism/repo/
+/clean_dev/linux_modern/*/build/
+/clean_dev/linux_modern/*/package/
+/clean_dev/linux_modern/artifacts/*/
+!/clean_dev/linux_modern/artifacts/linux-mainline-drm1/
+!/clean_dev/linux_modern/artifacts/linux-mainline-drm1-hidps/
+# the cross toolchain is expected here
+/clean_dev/linux_modern/toolchain-7x
+/clean_dev/linux_modern/toolchains/
+/clean_dev/linux_modern/worktrees/
+/out/
+# downloads and build output
+/scratchpad/
+
+*.o
+*.ko
+*.a
+*.so
+*.elf
+*.bin
+*.img
+*.uImage
+*.dtb
+*.cmd
+*.mod
+!go.mod
+*.mod.c
+modules.order
+Module.symvers
+__pycache__/
+*.pyc
+.pytest_cache/
+local.properties
+*.apk
+*.core
+
+# generated assets (README, "Generated files")
+*.dat
+*.lxf
+*.wav
+*.psf
+/luxmips/src/luxcast/lxfont.h
+/luxmips/src/luxremote/web.h
+/luxmips/src/luxremote/web/nosleep.mp4
+/clean_dev/linux_modern/port-kit/initramfs/busybox
+/clean_dev/linux_modern/port-kit/initramfs/stick/
+
+# kernel/ is upstream Linux with its own .gitignore files; nothing above applies to it
+!/kernel/**

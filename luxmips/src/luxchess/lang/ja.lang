@@ -1,0 +1,87 @@
+# luxchess texts: 日本語 (ja), translated from en.lang (the source; same keys)
+# Format: key = value (UTF-8); "#" starts a comment; "\n" is a line break. Installed in
+# /usr/share/luxmips/lang/luxchess/ and read through luxmips/src/luxi18n.h (domain "luxchess").
+# Check after an edit: python3 luxmips/tools/luxi18n.py check luxmips/src/luxchess/lang
+@code = ja
+@rtl = 0
+
+# The panel: title and what is being played
+title = チェス
+mode.vs_ai = コンピューター対戦
+mode.pvp = 2人で対戦
+
+# The players' cards
+player.you = あなた
+player.computer = コンピューター
+side.white = 白
+side.black = 黒
+status.your_move = あなたの番
+status.to_move = 手番
+status.thinking = 考え中
+status.hinting = ヒントを検索中
+# after "Your move · "
+status.check = チェック！
+status.winner = 勝ち
+status.lost = 負け
+
+# The result card: a title and a line under it
+result.checkmate = チェックメイト
+result.stalemate = ステイルメイト
+result.draw = 引き分け
+result.white_wins = 白の勝ち
+result.black_wins = 黒の勝ち
+result.you_win = あなたの勝ち！
+result.computer_wins = コンピューターの勝ち
+result.repetition = 同一局面の3回反復
+result.fifty = 50手ルール
+result.material = メイトに必要な駒が不足
+
+# Key hints: what the remote's keys OK, BACK, PLAY and the arrows do
+key.move = 指す
+key.cancel = キャンセル
+key.menu = メニュー
+key.change = 変更
+key.choose = 選択
+key.close = 閉じる
+key.start = 開始
+# back to the board from the result card
+key.board = 盤面へ
+
+# The game menu
+menu.title = ゲームメニュー
+menu.resume = 再開
+menu.new = 新しい対局…
+menu.undo = 一手戻す
+menu.hint = ヒント
+menu.level = 難易度
+menu.rotate = 盤の回転
+menu.flip = 盤を反転
+menu.theme = 盤
+menu.quit = 終了
+value.auto = 自動
+value.off = オフ
+
+# The new-game card
+new.title = 新しい対局
+new.opponent = 対戦相手
+new.computer = コンピューター
+new.friend = 友達
+new.colour = 自分の色
+new.random = ランダム
+new.start = 対局開始
+new.rotate_note = 一手ごとに、次に指すプレイヤーの方へ盤が回転します
+
+# Difficulty levels: 1-3 our own engine, 4-8 Stockfish (Master and Grandmaster are the top two)
+level.1 = 入門
+level.2 = 初心者
+level.3 = 初級
+level.4 = 中級
+level.5 = 上級
+level.6 = 有段者
+level.7 = マスター
+level.8 = グランドマスター
+
+# Board colours
+theme.wood = 木目
+theme.tournament = 大会
+theme.ice = 氷

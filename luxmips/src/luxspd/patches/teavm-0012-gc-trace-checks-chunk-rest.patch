@@ -1,0 +1,12 @@
+--- a/core/src/main/java/org/teavm/runtime/GC.java
++++ b/core/src/main/java/org/teavm/runtime/GC.java
+@@ -145,6 +145,9 @@
+     private static boolean getNextChunkIfPossible(int size) {
+         while (true) {
+             if (currentChunk.toAddress().isLessThan(currentChunkLimit)) {
++                // luxspd: TEAVM_MEMORY_TRACE builds check that the rest of the chunk is free
++                MemoryTrace.assertFree(currentChunk.toAddress(),
++                        (int) (currentChunkLimit.toLong() - currentChunk.toAddress().toLong()));
+                 currentChunk.classReference = 0;
+                 currentChunk.size = (int) (currentChunkLimit.toLong() - currentChunk.toAddress().toLong());
+             }

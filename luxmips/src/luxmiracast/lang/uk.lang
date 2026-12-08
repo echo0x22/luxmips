@@ -1,0 +1,23 @@
+# luxmiracast: Українська (uk); English (en.lang) is the source, the keys and printf conversions match it.
+@code = uk
+@name = Українська
+@rtl = 0
+
+mc.ready.who = Готовий до роботи через Wi-Fi. Натисніть OK, щоб прийняти під'єднання.
+mc.ready.lan = ПК та Android: Win+K, «Бездротовий екран» / LuxLink або GNOME Network Displays.
+mc.p2p_state = Wi-Fi Direct %s
+mc.net_state = Мережа %s
+mc.on = увімк
+mc.off = вимк
+mc.ask.title = Пристрій
+mc.ask.p2p = Хоче показати тут свій екран (Wi-Fi Direct)
+mc.ask.lan = Хоче показати тут свій екран (мережа)
+mc.ask.pin = Введіть цей PIN на пристрої.
+mc.ask.ok = Натисніть OK, щоб дозволити цьому відправнику.
+mc.ask.deny = BACK відхиляє запит.
+mc.msg.back = BACK повертає до трансляції.
+mc.connecting.title = Під'єднання…
+mc.ended.title = Трансляцію завершено
+mc.ended.who = Готовий до нового під'єднання.
+mc.stopping.title = Зупинка…
+mc.playing = BACK зупиняє

@@ -1,0 +1,23 @@
+# luxmiracast: ไทย (th); English (en.lang) is the source, the keys and printf conversions match it.
+@code = th
+@name = ไทย
+@rtl = 0
+
+mc.ready.who = พร้อมใช้งานบน Wi-Fi กด OK เพื่อรับการเชื่อมต่อ
+mc.ready.lan = PC และ Android: Win+K, จอแสดงผลไร้สาย / LuxLink หรือ GNOME Network Displays
+mc.p2p_state = Wi-Fi Direct %s
+mc.net_state = เครือข่าย %s
+mc.on = เปิด
+mc.off = ปิด
+mc.ask.title = อุปกรณ์
+mc.ask.p2p = ต้องการแสดงหน้าจอที่นี่ (Wi-Fi Direct)
+mc.ask.lan = ต้องการแสดงหน้าจอที่นี่ (เครือข่าย)
+mc.ask.pin = ป้อน PIN นี้บนอุปกรณ์
+mc.ask.ok = กด OK เพื่ออนุญาตผู้ส่งนี้
+mc.ask.deny = กด BACK เพื่อปฏิเสธคำขอ
+mc.msg.back = กด BACK เพื่อกลับไปที่ส่งหน้าจอ
+mc.connecting.title = กำลังเชื่อมต่อ…
+mc.ended.title = การส่งหน้าจอสิ้นสุดแล้ว
+mc.ended.who = พร้อมรับการเชื่อมต่อใหม่
+mc.stopping.title = กำลังหยุด…
+mc.playing = กด BACK เพื่อหยุด

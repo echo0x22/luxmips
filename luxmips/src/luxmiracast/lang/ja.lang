@@ -1,0 +1,23 @@
+# luxmiracast: 日本語 (ja); English (en.lang) is the source, the keys and printf conversions match it.
+@code = ja
+@name = 日本語
+@rtl = 0
+
+mc.ready.who = Wi-Fi で待機中。OK を押すと接続を受け入れます。
+mc.ready.lan = PC・Android：Win+K、ワイヤレスディスプレイ／LuxLink、または GNOME Network Displays。
+mc.p2p_state = Wi-Fi Direct %s
+mc.net_state = ネットワーク %s
+mc.on = オン
+mc.off = オフ
+mc.ask.title = デバイス
+mc.ask.p2p = ここに画面を表示しようとしています (Wi-Fi Direct)
+mc.ask.lan = ここに画面を表示しようとしています (ネットワーク)
+mc.ask.pin = デバイスでこの PIN を入力してください。
+mc.ask.ok = この送信元を許可するには OK を押してください。
+mc.ask.deny = BACK でリクエストを拒否します。
+mc.msg.back = BACK でキャストに戻ります。
+mc.connecting.title = 接続中…
+mc.ended.title = キャストが終了しました
+mc.ended.who = 新しい接続を待っています。
+mc.stopping.title = 停止中…
+mc.playing = BACK で停止

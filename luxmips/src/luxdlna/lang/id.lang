@@ -1,0 +1,13 @@
+# luxdlna: Bahasa Indonesia (id); English (en.lang) is the source, the keys and printf conversions match it.
+@code = id
+@name = Bahasa Indonesia
+@rtl = 0
+
+dlna.caps = Video dari pemutar
+dlna.ask.title = Putar video ini?
+dlna.ask.line1 = Tekan OK untuk mengizinkan pengirim ini.
+dlna.failed = Stream tidak bisa diputar.
+dlna.ready = Siap di Wi-Fi
+dlna.ready.line1 = Pilih %s di aplikasi DLNA.
+dlna.line2 = AAC / Opus dengan volume sistem. BACK menutup.
+dlna.label = Video dari pemutar

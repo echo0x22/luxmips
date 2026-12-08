@@ -1,0 +1,26 @@
+# real lists (uAssets/EasyList/... pinned in lists.lock): well-known ad and tracker requests, and
+# ordinary requests that must pass
+block script https://www.googletagmanager.com/gtm.js?id=GTM-XXXX https://www.example.com/
+block script https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js https://news.example.com/
+block subdocument https://googleads.g.doubleclick.net/pagead/ads?client=ca-pub-1 https://news.example.com/
+block image https://www.google-analytics.com/collect?v=1 https://www.example.com/
+block script https://www.google-analytics.com/analytics.js https://www.example.com/
+block script https://connect.facebook.net/en_US/fbevents.js https://shop.example.com/
+block script https://mc.yandex.ru/metrika/tag.js https://lenta.ru/
+block image https://mc.yandex.ru/watch/12345 https://lenta.ru/
+block script https://an.yandex.ru/system/context.js https://www.rbc.ru/
+block script https://static.criteo.net/js/ld/publishertag.js https://news.example.com/
+block script https://securepubads.g.doubleclick.net/tag/js/gpt.js https://news.example.com/
+block script https://cdn.taboola.com/libtrc/site/loader.js https://news.example.com/
+block script https://widgets.outbrain.com/outbrain.js https://news.example.com/
+block xhr https://bat.bing.com/action/0?ti=1 https://www.example.com/
+none script https://code.jquery.com/jquery-3.7.1.min.js https://www.example.com/
+none stylesheet https://en.wikipedia.org/w/load.php?modules=site.styles https://en.wikipedia.org/wiki/Main_Page
+none image https://upload.wikimedia.org/wikipedia/commons/a/a9/Example.jpg https://en.wikipedia.org/wiki/Example
+none document https://www.bbc.com/news https://www.bbc.com/news
+none document https://lenta.ru/ https://lenta.ru/
+none script https://www.google.com/recaptcha/api.js https://www.example.com/login
+none image https://news.ycombinator.com/y18.svg https://news.ycombinator.com/
+css site.com ins.adsbygoogle[data-ad-client] .adsbygoogle
+css site.com #ad-slot #ad-slot
+nocss site.com #ad-slot #content

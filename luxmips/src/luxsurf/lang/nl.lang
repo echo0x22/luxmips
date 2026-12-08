@@ -1,0 +1,52 @@
+# luxsurf (the web browser): Nederlands. English (en.lang) is the master; every language has the same keys.
+# Installed as /usr/share/luxmips/lang/luxsurf/nl.lang; luxi18n.py check luxmips/src/luxsurf/lang
+@code = nl
+
+# Start page (res/start.tmpl.html, made by tools/mkstart.py)
+page.title = Nieuw tabblad
+
+# %s: the toolbar button's label (toolbar.block)
+page.adblock = advertenties blokkeren: de knop %s bovenaan
+page.search = Zoek met DuckDuckGo of typ een adres
+
+# the search button (LuxMenu kb.find)
+page.search_go = Zoeken
+page.sites = Websites
+# under the brand: what the browser cannot do, said before anyone tries
+page.basic = Een zeer eenvoudige browser zonder JavaScript. Artikelen, Wikipedia en eenvoudige sites werken; YouTube, Reddit, sociale netwerken en webapps niet.
+
+# the Wikipedia edition of this language (host name, not a translation)
+page.wikipedia = nl.wikipedia.org
+
+# the remote hint line: OK, BACK and PLAY are the remote's key names and stay as they are
+hint.arrows_key = Pijlen
+hint.arrows = kiezen
+hint.ok = openen
+hint.back = terug, ingedrukt houden om te stoppen
+hint.play = toetsenbord
+
+# On-screen keyboard (frontend/lux_nav.c)
+osk.hint_field = Typ in het veld...  (BACK / PLAY om te sluiten)
+osk.hint_address = Adres of zoekterm...  (BACK / PLAY om te sluiten)
+
+# key labels (the keys are 88-316 px wide at 15 px: keep them short)
+osk.shift = Shift
+osk.space = Spatie
+
+# deletes the character before the cursor
+osk.del = Wissen
+
+# opens what was typed in the address bar
+osk.go = Ga
+
+# Enter in a page field (submits a form)
+osk.enter = Enter
+
+# Toolbar buttons. NOT USED YET: the labels are in NetSurf's gui.c (patches/netsurf-0001-luxsurf.patch);
+# they are here so that the patch only needs lux_text("toolbar.home") etc. (see frontend/lux_nav.h).
+toolbar.home = Start
+toolbar.block = Blokkeren
+toolbar.block_off = Blokkeren: uit
+
+# %u: requests blocked on this page
+toolbar.block_count = Blokkeren: %u

@@ -1,0 +1,107 @@
+#!/bin/sh
+# luxmenu — the LuxMIPS home menu (LuxMenu, /usr/local/bin/luxmenud).
+#
+#   luxmenu            bring the menu back to the screen (typed on the console), or start it
+#   luxmenu --daemon   (used by /etc/lux.d/57-luxmenu.sh) run luxmenud and start it again after a
+#                      crash, at most 3 times in 2 minutes; then the text console keeps the screen
+#   luxmenu stop       end it; the text console on tty1 gets the screen
+#   luxmenu restart
+#   luxmenu status
+#   luxmenu bench      stop it, measure frame times on this projector (~20 s on screen), start again
+#
+# The menu has a virtual terminal of its own (number in /run/luxmenu.vt); the root console stays
+# on tty1 behind it. From the menu: Apps > System > Console. Back: INPUT on the remote, or this
+# command. Settings: /etc/luxmenu.conf (mode=plane|graphics, lang=en|ru, idle=MINUTES).
+# Not at boot: touch /etc/luxmenu.disable, or luxmenu=0 on the kernel command line.
+BIN=/usr/local/bin/luxmenud
+SUP=/run/luxmenu.pid
+PID=/run/luxmenud.pid
+LOG=/run/luxmenu.log
+
+running() { [ -r "$PID" ] && kill -0 "$(cat "$PID")" 2>/dev/null; }
+supervised() { [ -r "$SUP" ] && kill -0 "$(cat "$SUP")" 2>/dev/null; }
+
+front() {
+	if [ -r /run/luxmenu.vt ]; then
+		chvt "$(cat /run/luxmenu.vt)"
+	else
+		kill -USR2 "$(cat "$PID")"	# no VT of its own: it draws over tty1 again
+	fi
+}
+
+start() {
+	(setsid "$0" --daemon </dev/null >>"$LOG" 2>&1 &)
+}
+
+stop() {
+	touch /run/luxmenu.stop
+	# by pid file, and any other instance too (a pid file can be lost in a quick stop/start)
+	for p in $(cat "$PID" 2>/dev/null) $(pidof luxmenud); do kill "$p" 2>/dev/null; done
+	i=0
+	while pidof luxmenud >/dev/null && [ $i -lt 30 ]; do sleep 0.1; i=$((i + 1)); done
+	if pidof luxmenud >/dev/null; then
+		kill -9 $(pidof luxmenud) 2>/dev/null
+		chvt 1
+	fi
+	i=0					# every supervisor must have seen the stop flag
+	while pgrep -f 'luxmenu --daemon' >/dev/null && [ $i -lt 30 ]; do sleep 0.1; i=$((i + 1)); done
+	rm -f /run/luxmenu.stop
+}
+
+# the video plane off (as vplane.h vp_off()): after a crash it would shine through the console
+plane_off() {
+	c=$(devmem 0x18808190 32 2>/dev/null) || return 0
+	devmem 0x18808190 32 $((c | 1))
+	devmem 0x18808190 32 $(((c & ~0x200000) | 1))
+	devmem 0x18808190 32 $((c & ~0x200001))
+}
+
+supervise() {
+	echo $$ > "$SUP"
+	rm -f /run/luxmenu.stop
+	n=0
+	t0=$(cut -d. -f1 /proc/uptime)
+	while :; do
+		"$BIN" "$@"
+		rc=$?
+		[ -e /run/luxmenu.stop ] && break
+		[ "$rc" = 0 ] && break
+		now=$(cut -d. -f1 /proc/uptime)
+		[ $((now - t0)) -gt 120 ] && { n=0; t0=$now; }
+		n=$((n + 1))
+		echo "luxmenu: luxmenud ended with status $rc ($n in 2 minutes)"
+		plane_off
+		if [ "$n" -ge 3 ]; then
+			echo "luxmenu: giving up; the text console keeps the screen"
+			chvt 1 2>/dev/null
+			break
+		fi
+		sleep 1
+	done
+	rm -f "$SUP"
+}
+
+case "${1:-}" in
+--daemon) shift; supervise "$@" ;;
+stop) stop ;;
+restart) stop; start ;;
+status)
+	if running; then
+		echo "luxmenud running (pid $(cat "$PID"), VT $(cat /run/luxmenu.vt 2>/dev/null || echo tty1))"
+	else
+		echo "luxmenud not running"
+	fi
+	tail -n 5 "$LOG" 2>/dev/null ;;
+bench)
+	was=0
+	pidof luxmenud >/dev/null && { was=1; stop; }
+	"$BIN" --bench
+	[ "$was" = 1 ] && start ;;
+"")
+	if running; then front
+	elif pidof luxmenud >/dev/null; then echo "luxmenu: an instance runs without pid file; use: luxmenu restart"
+	else start; fi ;;
+*)
+	sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'
+	exit 2 ;;
+esac

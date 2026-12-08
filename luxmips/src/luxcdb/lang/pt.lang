@@ -1,0 +1,59 @@
+# luxcdb (Luanti content from ContentDB): Português. English (en.lang) is the master; every language has the same keys.
+# Texts luxcdb writes into the files LuxMenu shows (done file, games.tsv). Installed as
+# /usr/share/luxmips/lang/luxcdb/pt.lang; luxi18n.py check luxmips/src/luxcdb/lang
+@code = pt
+
+# Errors in /run/luxcdb/done that LuxMenu shows as they are (codes space, type, exists)
+err.space_needs = Precisa de %llu MB, livres %lld MB
+
+# any other "space" error (the technical text goes to the log)
+err.no_space = O pendrive está cheio
+err.type_none = Nenhum mod, pacote de mods ou jogo válido encontrado
+
+# %s: what it is instead (type.*)
+err.type_not_txp = Não é um pacote de texturas (%s)
+
+# first %s: the type asked for, second: the type found (type.*)
+err.type_wrong = Esperado: %s, encontrado: %s
+
+# %s: the package name
+err.type_folder = Instalação: nenhum nome de pasta adequado para %s
+
+# first %s: the type (type.*), second: the folder name
+err.exists = Já há outro conteúdo (%s) instalado com o nome %s
+
+# any other "exists" error
+err.exists_folder = Já existe uma pasta com esse nome
+
+# content types in the messages above
+type.nothing = nada
+type.mod = mod
+type.modpack = pacote de mods
+type.game = jogo
+type.texture_pack = pacote de texturas
+type.unknown = desconhecido
+
+# Notes of the catalogue (catalog/catalog.tsv, "note" column) and of built-in games: the key is
+# "note." + the English note in lower case, every run of other characters as "_", at most 48
+# characters (cdb_note() in cdb_util.c); a note without a key stays English
+note.built_in = Integrado
+note.builds_16_levels_on_the_first_start = Cria 16 níveis na primeira abertura
+note.classic_minetest_its_mapgen_gc_comes_from_patch_ = Minetest clássico; o GC do gerador de mapas vem do patch 0007
+note.content_alcohol_tobacco = Conteúdo: álcool e tabaco
+note.content_alcohol_tobacco_gambling_gore_horror_vio = Conteúdo: álcool e tabaco, jogos de azar, sangue, terror, violência
+note.contentdb_serves_release_0_4_to_5_18 = O ContentDB entrega a versão 0.4 para 5.18
+note.content_horror = Conteúdo: terror
+note.crashes_on_5_18 = Trava no 5.18
+note.crashes_on_5_18_strict_vectors = Trava no 5.18 (vetores estritos)
+note.crashes_on_v6 = Trava com v6
+note.does_not_load = Não carrega
+note.garbage_collector_churn = Muito trabalho do coletor de lixo
+note.gore_garbage_collector_churn = Sangue; muito trabalho do coletor de lixo
+note.if_the_first_start_fails_start_it_again = Se a primeira abertura falhar, abra de novo
+note.images_106_mb_as_shipped = Imagens com 106 MB como vêm
+note.images_94_mb_22_mb_even_at_256_px_crashes_on_v6 = Imagens com 94 MB: +22 MB mesmo a 256 px; trava com v6
+note.learn_the_basics = Aprenda o básico
+note.lua_heap_grew_to_313_mb_in_15_s = O heap do Lua chegou a 313 MB em 15 s
+note.needs_a_trusted_mod_ffi = Precisa de um mod confiável (FFI)
+note.server_10_24x_minetest_game_at_idle = Servidor ocioso 10-24 vezes o Minetest Game
+note.survival_sim = Simulador de sobrevivência

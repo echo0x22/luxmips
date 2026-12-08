@@ -1,0 +1,13 @@
+# luxdlna: Dansk (da); English (en.lang) is the source, the keys and printf conversions match it.
+@code = da
+@name = Dansk
+@rtl = 0
+
+dlna.caps = Video fra afspillere
+dlna.ask.title = Afspil denne video?
+dlna.ask.line1 = Tryk OK for at tillade denne afsender.
+dlna.failed = Streamen kunne ikke afspilles.
+dlna.ready = Klar på Wi-Fi
+dlna.ready.line1 = Vælg %s i en DLNA-app.
+dlna.line2 = AAC / Opus ved systemlydstyrke. BACK lukker.
+dlna.label = Video fra afspillere

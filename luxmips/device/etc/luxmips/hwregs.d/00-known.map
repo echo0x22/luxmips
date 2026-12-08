@@ -1,0 +1,31 @@
+# Confirmed-safe HC16xx D3100 MMIO blocks.
+# Evidence: analysis/luxmips/soc-register-map.md + a full dump on the device.
+#
+# ⚠ HARD SAFETY RULE: reading a register in
+# a clock-GATED block STALLS THE BUS FABRIC and hard-wedges the SoC — DTR/RTS
+# reset does NOT recover it; only a physical power-cycle does. The GE block
+# (0x18806000) did exactly this. Before adding ANY block here, prove its gate
+# bit is clear in 0x18800060/0x18800064/0x1880008c (bit set = gated), or that
+# it lives in the always-on SYS/CRU domain.
+#
+# Blocks read safely on the device (a full dump completed):
+# Format: <name> <phys-base-hex> <32bit-word-count>
+cru_head   0x18800000 32
+cpu_clk    0x18800070 12
+clk_gates  0x18800060 4
+clk_gates2 0x1880008c 4
+pll_mcpu   0x18800380 4
+pll_scpu   0x188003b0 4
+sys_lvds   0x18800440 4
+ddr_ctrl   0x18801000 40
+ddr_phy_tr 0x18801800 32
+ddr_pll    0x1883e000 32
+# display engine GMA layer (scanning live; validated)
+de_ctl     0x18808300 16
+#
+# DO NOT ADD without a gate check first:
+#   ge (0x18806000)      — WEDGED THE SOC (gated after the loader's teardown)
+#   lvds (0x18860000)    — unvalidated, may be gated
+#   MUSB (0x18844000/50) — read-to-clear IRQ regs
+#   I2C3 (0x18818c00)    — serves live HDMI DDC
+#   intc status          — races the kernel ack path

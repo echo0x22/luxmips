@@ -1,0 +1,23 @@
+# luxmiracast: 한국어 (ko); English (en.lang) is the source, the keys and printf conversions match it.
+@code = ko
+@name = 한국어
+@rtl = 0
+
+mc.ready.who = Wi-Fi 준비됨. OK를 누르면 연결을 수락합니다.
+mc.ready.lan = PC 및 Android: Win+K, 무선 디스플레이 / LuxLink 또는 GNOME Network Displays.
+mc.p2p_state = Wi-Fi Direct %s
+mc.net_state = 네트워크 %s
+mc.on = 켜짐
+mc.off = 꺼짐
+mc.ask.title = 기기
+mc.ask.p2p = 여기에 화면을 표시하려고 합니다 (Wi-Fi Direct)
+mc.ask.lan = 여기에 화면을 표시하려고 합니다 (네트워크)
+mc.ask.pin = 기기에서 이 PIN을 입력하세요.
+mc.ask.ok = 이 송신자를 허용하려면 OK를 누르세요.
+mc.ask.deny = BACK을 누르면 요청을 거부합니다.
+mc.msg.back = BACK을 누르면 캐스트로 돌아갑니다.
+mc.connecting.title = 연결 중…
+mc.ended.title = 캐스트가 끝났습니다
+mc.ended.who = 새 연결을 받을 수 있습니다.
+mc.stopping.title = 중지하는 중…
+mc.playing = BACK으로 중지

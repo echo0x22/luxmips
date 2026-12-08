@@ -1,0 +1,13 @@
+# luxdlna: Norsk (nb); English (en.lang) is the source, the keys and printf conversions match it.
+@code = nb
+@name = Norsk
+@rtl = 0
+
+dlna.caps = Video fra avspillere
+dlna.ask.title = Spille av denne videoen?
+dlna.ask.line1 = Trykk OK for å tillate denne avsenderen.
+dlna.failed = Strømmen kunne ikke spilles av.
+dlna.ready = Klar på Wi-Fi
+dlna.ready.line1 = Velg %s i en DLNA-app.
+dlna.line2 = AAC / Opus med systemvolum. BACK lukker.
+dlna.label = Video fra avspillere

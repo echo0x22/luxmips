@@ -1,0 +1,22 @@
+# luxpad (controller setup): the prompts mkassets.py renders into the language packs; en.lang is the master.
+# "BACK" is the remote's key and stays as it is.
+@code = ar
+@rtl = 1
+title = إعداد يد التحكم
+done = تم! حُفظت الأزرار
+footer = BACK على جهاز التحكم: خروج
+step.triangle = اضغط الزر العلوي على اليمين
+step.circle = اضغط الزر الأيمن على اليمين
+step.cross = اضغط الزر السفلي على اليمين
+step.square = اضغط الزر الأيسر على اليمين
+step.l1 = زر الكتف العلوي، الأيسر
+step.r1 = زر الكتف العلوي، الأيمن
+step.l2 = الزناد السفلي، الأيسر (الخلفي)
+step.r2 = الزناد السفلي، الأيمن (الخلفي)
+step.options = الزر الصغير يمين لوحة اللمس
+step.create = الزر الصغير يسار لوحة اللمس
+step.ps = الزر الدائري ذو الشعار
+step.touchpad = اضغط لوحة اللمس الكبيرة
+step.left_up = العصا اليسرى إلى الأعلى تمامًا
+step.right_right = العصا اليمنى إلى اليمين تمامًا
+step.dpad_up = أزرار الاتجاه على اليسار: أعلى

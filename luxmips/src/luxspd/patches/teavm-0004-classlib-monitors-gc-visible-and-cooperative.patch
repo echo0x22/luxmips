@@ -1,0 +1,527 @@
+diff --git a/classlib/src/main/java/org/teavm/classlib/java/lang/TObject.java b/classlib/src/main/java/org/teavm/classlib/java/lang/TObject.java
+index 0bc79cf..0d97fab 100644
+--- a/classlib/src/main/java/org/teavm/classlib/java/lang/TObject.java
++++ b/classlib/src/main/java/org/teavm/classlib/java/lang/TObject.java
+@@ -42,7 +42,10 @@ import org.teavm.runtime.reflect.ClassInfo;
+ 
+ @Superclass("")
+ public class TObject {
+-    Monitor monitor;
++    // luxspd: no monitor field. TeaVM's C backend packs it into the object header's hash code
++    // word, where the garbage collector neither marks nor relocates it: a GC while any monitor
++    // is held freed the Monitor (IllegalMonitorStateException, crashes). Monitors are kept in
++    // TObjectMonitors instead, keyed by identity.
+ 
+     static class Monitor {
+         static final int MASK = 0x80000000;
+@@ -52,6 +55,10 @@ public class TObject {
+         TThread owner;
+         int count;
+         int id;
++        // luxspd (cooperative monitors): owners displaced by monitorEnterSync, innermost last
++        TThread[] stashOwner;
++        int[] stashCount;
++        int stashSize;
+ 
+         Monitor() {
+             this.owner = TThread.currentThread();
+@@ -66,28 +73,70 @@ public class TObject {
+         if (Thread.currentThread() == null) {
+             return;
+         }
+-        if (o.monitor == null) {
+-            createMonitor(o);
+-        }
+-        if (o.monitor.owner == null) {
+-            o.monitor.owner = TThread.currentThread();
+-        } else if (o.monitor.owner != TThread.currentThread()) {
+-            throw new IllegalStateException("Can't enter monitor from another thread synchronously");
++        Monitor m = getMonitor(o);
++        if (m == null) {
++            m = newMonitor();
++            setMonitor(o, m);
++        }
++        if (m.owner == null) {
++            m.owner = TThread.currentThread();
++        } else if (m.owner != TThread.currentThread()) {
++            // luxspd: the owner is suspended (green threads switch only at sleep/wait/join/yield)
++            // and this thread cannot suspend before it leaves again: borrow the monitor, give it
++            // back on exit.
++            if (m.stashOwner == null || m.stashSize == m.stashOwner.length) {
++                int n = m.stashOwner == null ? 2 : m.stashOwner.length * 2;
++                TThread[] owners = new TThread[n];
++                int[] counts = new int[n];
++                for (int i = 0; i < m.stashSize; ++i) {
++                    owners[i] = m.stashOwner[i];
++                    counts[i] = m.stashCount[i];
++                }
++                m.stashOwner = owners;
++                m.stashCount = counts;
++            }
++            m.stashOwner[m.stashSize] = m.owner;
++            m.stashCount[m.stashSize] = m.count;
++            m.stashSize++;
++            m.owner = TThread.currentThread();
++            m.count = 0;
+         }
+-        o.monitor.count++;
++        m.count++;
+     }
+ 
+     static void monitorExitSync(TObject o) {
+         if (Thread.currentThread() == null) {
+             return;
+         }
+-        if (o.isEmptyMonitor() || o.monitor.owner != TThread.currentThread()) {
++        Monitor m = getMonitor(o);
++        if (m == null || m.owner != TThread.currentThread()) {
+             throw new TIllegalMonitorStateException();
+         }
+-        if (--o.monitor.count == 0) {
+-            o.monitor.owner = null;
++        if (--m.count == 0) {
++            monitorReleased(o);
++        }
++    }
++
++    // luxspd: the last exit gives a borrowed monitor back, or lets waiting threads in
++    private static void monitorReleased(TObject o) {
++        Monitor monitor = getMonitor(o);
++        if (monitor.stashSize > 0) {
++            monitor.stashSize--;
++            monitor.owner = monitor.stashOwner[monitor.stashSize];
++            monitor.count = monitor.stashCount[monitor.stashSize];
++            monitor.stashOwner[monitor.stashSize] = null;
++            return;
++        }
++        monitor.owner = null;
++        if (monitor.enteringThreads != null && !monitor.enteringThreads.isEmpty()) {
++            if (PlatformDetector.isLowLevel() || PlatformDetector.isWebAssemblyGC()) {
++                EventQueue.offer(() -> waitForOtherThreads(o));
++            } else {
++                Platform.postpone(() -> waitForOtherThreads(o));
++            }
++        } else {
++            o.isEmptyMonitor();
+         }
+-        o.isEmptyMonitor();
+     }
+ 
+     static void monitorEnter(TObject o) {
+@@ -95,60 +144,67 @@ public class TObject {
+     }
+ 
+     static void monitorEnter(TObject o, int count) {
+-        if (o.monitor == null) {
++        if (getMonitor(o) == null) {
+            createMonitor(o);
+         }
+-        if (o.monitor.owner == null) {
+-            o.monitor.owner = TThread.currentThread();
++        if (getMonitor(o).owner == null) {
++            getMonitor(o).owner = TThread.currentThread();
+         }
+-        if (o.monitor.owner != TThread.currentThread()) {
++        if (getMonitor(o).owner != TThread.currentThread()) {
+             monitorEnterWait(o, count);
+         } else {
+-            o.monitor.count += count;
++            getMonitor(o).count += count;
+         }
+     }
+ 
+     private static void createMonitor(TObject o) {
+         if (PlatformDetector.isWebAssemblyGC()) {
+             int hashCode = o.wasmGCIdentity();
+-            o.monitor = new Monitor();
+-            o.monitor.id = hashCode;
+-        } else if (PlatformDetector.isLowLevel()) {
+-            int hashCode = hashCodeLowLevel(o);
+-            o.monitor = new Monitor();
+-            o.monitor.id = hashCode;
++            setMonitor(o, new Monitor());
++            getMonitor(o).id = hashCode;
+         } else {
+-            o.monitor = new Monitor();
++            setMonitor(o, newMonitor());
+         }
+     }
+ 
++    // luxspd: monitors are reused (TObjectMonitors' pool); one is given back only once it has no
++    // owner, no threads entering and none waiting, and nothing refers to it after that
++    private static Monitor newMonitor() {
++        Monitor m = (Monitor) TObjectMonitors.take();
++        if (m == null) {
++            return new Monitor();
++        }
++        m.owner = TThread.currentThread();
++        return m;
++    }
++
+     @Async
+     static native void monitorEnterWait(TObject o, int count);
+ 
+     static void monitorEnterWait(TObject o, int count, AsyncCallback<Void> callback) {
+         TThread thread = TThread.currentThread();
+-        if (o.monitor == null) {
++        if (getMonitor(o) == null) {
+             createMonitor(o);
+             TThread.setCurrentThread(thread);
+-            o.monitor.count += count;
++            getMonitor(o).count += count;
+             callback.complete(null);
+             return;
+-        } else if (o.monitor.owner == null) {
+-            o.monitor.owner = thread;
++        } else if (getMonitor(o).owner == null) {
++            getMonitor(o).owner = thread;
+             TThread.setCurrentThread(thread);
+-            o.monitor.count += count;
++            getMonitor(o).count += count;
+             callback.complete(null);
+             return;
+         }
+ 
+-        Monitor monitor = o.monitor;
++        Monitor monitor = getMonitor(o);
+         if (monitor.enteringThreads == null) {
+             monitor.enteringThreads = new ArrayDeque<>();
+         }
+         monitor.enteringThreads.add(() -> {
+             TThread.setCurrentThread(thread);
+-            o.monitor.owner = thread;
+-            o.monitor.count += count;
++            getMonitor(o).owner = thread;
++            getMonitor(o).count += count;
+             callback.complete(null);
+         });
+     }
+@@ -158,33 +214,23 @@ public class TObject {
+     }
+ 
+     static void monitorExit(TObject o, int count) {
+-        if (o.isEmptyMonitor() || o.monitor.owner != TThread.currentThread()) {
++        if (o.isEmptyMonitor() || getMonitor(o).owner != TThread.currentThread()) {
+             throw new TIllegalMonitorStateException();
+         }
+ 
+-        Monitor monitor = o.monitor;
++        Monitor monitor = getMonitor(o);
+         monitor.count -= count;
+         if (monitor.count > 0) {
+             return;
+         }
+-
+-        monitor.owner = null;
+-        if (monitor.enteringThreads != null && !monitor.enteringThreads.isEmpty()) {
+-            if (PlatformDetector.isLowLevel() || PlatformDetector.isWebAssemblyGC()) {
+-                EventQueue.offer(() -> waitForOtherThreads(o));
+-            } else {
+-                Platform.postpone(() -> waitForOtherThreads(o));
+-            }
+-        } else {
+-            o.isEmptyMonitor();
+-        }
++        monitorReleased(o);
+     }
+ 
+     private static void waitForOtherThreads(TObject o) {
+-        if (o.isEmptyMonitor() || o.monitor.owner != null) {
++        if (o.isEmptyMonitor() || getMonitor(o).owner != null) {
+             return;
+         }
+-        Monitor monitor = o.monitor;
++        Monitor monitor = getMonitor(o);
+         if (monitor.enteringThreads != null && !monitor.enteringThreads.isEmpty()) {
+             var enteringThreads = monitor.enteringThreads;
+             PlatformRunnable r = enteringThreads.remove();
+@@ -194,7 +240,7 @@ public class TObject {
+     }
+ 
+     final boolean isEmptyMonitor() {
+-        Monitor monitor = this.monitor;
++        Monitor monitor = getMonitor(this);
+         if (monitor == null) {
+             return true;
+         }
+@@ -209,18 +255,43 @@ public class TObject {
+     }
+ 
+     private void deleteMonitor() {
+-        if (PlatformDetector.isLowLevel()) {
+-            int id = monitor.id;
+-            setHashCodeLowLevel(this, id);
+-        } else if (PlatformDetector.isWebAssemblyGC()) {
+-            setWasmGCIdentity(monitor.id);
+-        } else {
+-            monitor = null;
++        Monitor m = getMonitor(this);
++        setMonitor(this, null);
++        if (m != null) {
++            m.owner = null;
++            m.count = 0;
++            m.id = 0;
++            m.enteringThreads = null;
++            m.notifyListeners = null;
++            m.stashSize = 0;
++            TObjectMonitors.give(m);
++        }
++    }
++
++    // luxspd: the monitor table (C target only)
++    static Monitor getMonitor(TObject o) {
++        return (Monitor) TObjectMonitors.get(o, monitorHash(o));
++    }
++
++    static void setMonitor(TObject o, Monitor m) {
++        TObjectMonitors.put(o, monitorHash(o), m);
++    }
++
++    static int monitorHashOf(Object o) {
++        return monitorHash((TObject) o);
++    }
++
++    private static int monitorHash(TObject o) {
++        int h = hashCodeLowLevel(o);
++        if (h == 0) {
++            h = identityLowLevel();
++            setHashCodeLowLevel(o, h);
+         }
++        return h;
+     }
+ 
+     static boolean holdsLock(TObject o) {
+-        return o.monitor != null && o.monitor.owner == TThread.currentThread();
++        return getMonitor(o) != null && getMonitor(o).owner == TThread.currentThread();
+     }
+ 
+     @Rename("fakeInit")
+@@ -266,7 +337,7 @@ public class TObject {
+         if (PlatformDetector.isWebAssemblyGC()) {
+             var identity = wasmGCIdentity();
+             if (identity < 0) {
+-                var monitor = this.monitor;
++                var monitor = getMonitor(this);
+                 if (monitor != null) {
+                     if (monitor.id < 0) {
+                         monitor.id = WasmGCSupport.nextObjectId() & 0x7fffffff;
+@@ -279,22 +350,7 @@ public class TObject {
+             }
+             return identity;
+         } else if (PlatformDetector.isLowLevel()) {
+-            Monitor monitor = this.monitor;
+-            if (monitor == null) {
+-                int hashCode = hashCodeLowLevel(this);
+-                if (hashCode == 0) {
+-                    hashCode = identityLowLevel();
+-                    setHashCodeLowLevel(this, hashCode);
+-                }
+-                return hashCode;
+-            } else {
+-                int hashCode = monitor.id;
+-                if (hashCode == 0) {
+-                    hashCode = identityLowLevel();
+-                    monitor.id = hashCode;
+-                }
+-                return hashCode;
+-            }
++            return monitorHash(this);
+         }
+         PlatformObject platformThis = Platform.getPlatformObject(this);
+         if (platformThis.getId() == 0) {
+@@ -400,7 +456,7 @@ public class TObject {
+         if (!holdsLock(this)) {
+             throw new TIllegalMonitorStateException();
+         }
+-        var listeners = monitor.notifyListeners;
++        var listeners = getMonitor(this).notifyListeners;
+         if (listeners == null) {
+             return;
+         }
+@@ -416,7 +472,7 @@ public class TObject {
+             }
+         }
+         if (listeners.isEmpty()) {
+-            monitor.notifyListeners = null;
++            getMonitor(this).notifyListeners = null;
+         }
+     }
+ 
+@@ -425,7 +481,7 @@ public class TObject {
+         if (!holdsLock(this)) {
+             throw new TIllegalMonitorStateException();
+         }
+-        var listeners = monitor.notifyListeners;
++        var listeners = getMonitor(this).notifyListeners;
+         if (listeners == null) {
+             return;
+         }
+@@ -439,7 +495,7 @@ public class TObject {
+                 }
+             }
+         }
+-        monitor.notifyListeners = null;
++        getMonitor(this).notifyListeners = null;
+     }
+ 
+     @Rename("wait")
+@@ -463,7 +519,7 @@ public class TObject {
+     private native void waitImpl(long timeout, int nanos) throws TInterruptedException;
+ 
+     final void waitImpl(long timeout, int nanos, AsyncCallback<Void> callback) {
+-        Monitor monitor = this.monitor;
++        Monitor monitor = getMonitor(this);
+         var listener = new NotifyListenerImpl(this, callback, monitor.count);
+         if (monitor.notifyListeners == null) {
+             monitor.notifyListeners = new ArrayDeque<>();
+@@ -551,8 +607,25 @@ public class TObject {
+                 }
+                 timerId = -1;
+             }
++            // luxspd: the waiting thread must hold the monitor again before it sees the
++            // exception (Java semantics); without this its synchronized block ended with
++            // IllegalMonitorStateException (SPD interrupts its actor thread on every level change)
++            AsyncCallback<Void> rethrow = new AsyncCallback<Void>() {
++                @Override
++                public void complete(Void result) {
++                    callback.error(new TInterruptedException());
++                }
++
++                @Override
++                public void error(Throwable e) {
++                    callback.error(e);
++                }
++            };
+             if (PlatformDetector.isLowLevel() || PlatformDetector.isWebAssemblyGC()) {
+-                EventQueue.offer(() -> callback.error(new TInterruptedException()));
++                EventQueue.offer(() -> {
++                    TThread.setCurrentThread(currentThread);
++                    monitorEnterWait(obj, lockCount, rethrow);
++                });
+             } else {
+                 Platform.postpone(() -> callback.error(new TInterruptedException()));
+             }
+diff --git a/classlib/src/main/java/org/teavm/classlib/java/lang/TObjectMonitors.java b/classlib/src/main/java/org/teavm/classlib/java/lang/TObjectMonitors.java
+new file mode 100644
+index 0000000..dc58f38
+--- /dev/null
++++ b/classlib/src/main/java/org/teavm/classlib/java/lang/TObjectMonitors.java
+@@ -0,0 +1,118 @@
++/*
++ *  luxspd addition to TeaVM's classlib (Apache-2.0, like TeaVM).
++ */
++package org.teavm.classlib.java.lang;
++
++/**
++ * luxspd: the monitors of objects that have one (being locked or waited on), keyed by object
++ * identity. Static arrays are GC roots, so the GC marks and moves keys and monitors like any
++ * other reference (unlike the packed header word TeaVM's C backend used). Open addressing,
++ * linear probing, backward-shift deletion; a few dozen live entries at most.
++ */
++final class TObjectMonitors {
++    private static Object[] keys = new Object[64];
++    private static Object[] values = new Object[64];
++    private static int size;
++    // monitors no longer in use, for the next one: SPD enters synchronized methods a few hundred
++    // times a frame, and a new Monitor each time was most of its garbage (a GC every ~7 s)
++    private static Object[] pool = new Object[32];
++    private static int poolSize;
++
++    private TObjectMonitors() {
++    }
++
++    static Object take() {
++        if (poolSize == 0) {
++            return null;
++        }
++        Object m = pool[--poolSize];
++        pool[poolSize] = null;
++        return m;
++    }
++
++    static void give(Object m) {
++        if (poolSize < pool.length) {
++            pool[poolSize++] = m;
++        }
++    }
++
++    private static int slot(int hash, int mask) {
++        hash *= 0x9E3779B9;
++        return (hash ^ (hash >>> 16)) & mask;
++    }
++
++    static Object get(Object key, int hash) {
++        if (size == 0) {
++            return null;
++        }
++        int mask = keys.length - 1;
++        for (int i = slot(hash, mask);; i = (i + 1) & mask) {
++            Object k = keys[i];
++            if (k == null) {
++                return null;
++            }
++            if (k == key) {
++                return values[i];
++            }
++        }
++    }
++
++    static void put(Object key, int hash, Object value) {
++        int mask = keys.length - 1;
++        int i = slot(hash, mask);
++        while (keys[i] != null && keys[i] != key) {
++            i = (i + 1) & mask;
++        }
++        if (keys[i] == key) {
++            if (value != null) {
++                values[i] = value;
++                return;
++            }
++            remove(i);
++            return;
++        }
++        if (value == null) {
++            return;
++        }
++        if ((size + 1) * 2 > keys.length) {
++            grow();
++            put(key, hash, value);
++            return;
++        }
++        keys[i] = key;
++        values[i] = value;
++        size++;
++    }
++
++    private static void remove(int i) {
++        int mask = keys.length - 1;
++        keys[i] = null;
++        values[i] = null;
++        size--;
++        for (int j = (i + 1) & mask; keys[j] != null; j = (j + 1) & mask) {
++            Object k = keys[j];
++            Object v = values[j];
++            keys[j] = null;
++            values[j] = null;
++            size--;
++            reinsert(k, v);
++        }
++    }
++
++    private static void reinsert(Object k, Object v) {
++        put(k, TObject.monitorHashOf(k), v);
++    }
++
++    private static void grow() {
++        Object[] oldKeys = keys;
++        Object[] oldValues = values;
++        keys = new Object[oldKeys.length * 2];
++        values = new Object[oldKeys.length * 2];
++        size = 0;
++        for (int i = 0; i < oldKeys.length; ++i) {
++            if (oldKeys[i] != null) {
++                reinsert(oldKeys[i], oldValues[i]);
++            }
++        }
++    }
++}

@@ -1,0 +1,87 @@
+# luxchess texts: Svenska (sv), translated from en.lang (the source; same keys)
+# Format: key = value (UTF-8); "#" starts a comment; "\n" is a line break. Installed in
+# /usr/share/luxmips/lang/luxchess/ and read through luxmips/src/luxi18n.h (domain "luxchess").
+# Check after an edit: python3 luxmips/tools/luxi18n.py check luxmips/src/luxchess/lang
+@code = sv
+@rtl = 0
+
+# The panel: title and what is being played
+title = Schack
+mode.vs_ai = Mot datorn
+mode.pvp = Två spelare
+
+# The players' cards
+player.you = Du
+player.computer = Dator
+side.white = Vit
+side.black = Svart
+status.your_move = Ditt drag
+status.to_move = Vid draget
+status.thinking = Tänker
+status.hinting = Letar efter ett tips
+# after "Your move · "
+status.check = schack!
+status.winner = Vinnare
+status.lost = Förlust
+
+# The result card: a title and a line under it
+result.checkmate = Schackmatt
+result.stalemate = Patt
+result.draw = Remi
+result.white_wins = Vit vinner
+result.black_wins = Svart vinner
+result.you_win = Du vann!
+result.computer_wins = Datorn vinner
+result.repetition = Trefaldig upprepning
+result.fifty = 50-dragsregeln
+result.material = För lite material för matt
+
+# Key hints: what the remote's keys OK, BACK, PLAY and the arrows do
+key.move = Drag
+key.cancel = Avbryt
+key.menu = Meny
+key.change = Ändra
+key.choose = Välj
+key.close = Stäng
+key.start = Starta
+# back to the board from the result card
+key.board = Till brädet
+
+# The game menu
+menu.title = Spelmeny
+menu.resume = Fortsätt
+menu.new = Nytt parti…
+menu.undo = Ta tillbaka drag
+menu.hint = Tips
+menu.level = Nivå
+menu.rotate = Vrid brädet
+menu.flip = Vänd brädet
+menu.theme = Bräde
+menu.quit = Avsluta
+value.auto = Auto
+value.off = Av
+
+# The new-game card
+new.title = Nytt parti
+new.opponent = Motståndare
+new.computer = Dator
+new.friend = Vän
+new.colour = Min färg
+new.random = Slumpvis
+new.start = Starta partiet
+new.rotate_note = Efter varje drag vrids brädet mot spelaren som är vid draget
+
+# Difficulty levels: 1-3 our own engine, 4-8 Stockfish (Master and Grandmaster are the top two)
+level.1 = Nybörjare
+level.2 = Lärling
+level.3 = Hobbyspelare
+level.4 = Van spelare
+level.5 = Klubbspelare
+level.6 = Stark klubbspelare
+level.7 = Mästare
+level.8 = Stormästare
+
+# Board colours
+theme.wood = Trä
+theme.tournament = Turnering
+theme.ice = Is

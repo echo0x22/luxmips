@@ -1,0 +1,51 @@
+luxdoom: run the tic that has just become due instead of drawing the old state again.
+
+doomgeneric's TryRunTics() left its wait loop as soon as the time passed the next tic, before
+running the tic that NetUpdate() had just made available; D_Display() then redrew the previous
+state, so every tic was drawn twice in real play (45-54 % of the CPU in the attract demos on the
+projector instead of ~25 %). This is Chocolate Doom's later form of the loop (src/d_loop.c):
+return only if no tic is available yet and the wait has lasted MAX_NETGAME_STALL_TICS.
+Timedemos (singletics) are unaffected.
+--- orig/d_loop.c
++++ src/d_loop.c
+@@ -101,6 +101,12 @@
+ 
+ static loop_interface_t *loop_interface = NULL;
+ 
++// Maximum time that we wait in TryRunTics() for netgame data to be
++// received before we bail out and render a frame anyway.
++// Vanilla Doom used 20 for this value, but we use a smaller value
++// instead for better responsiveness of the menu when we're stuck.
++#define MAX_NETGAME_STALL_TICS  5
++
+ // Current players in the multiplayer game.
+ // This is distinct from playeringame[] used by the game code, which may
+ // modify playeringame[] when playing back multiplayer demos.
+@@ -773,15 +779,19 @@
+ 	if (lowtic < gametic/ticdup)
+ 	    I_Error ("TryRunTics: lowtic < gametic");
+ 
+-        // Don't stay in this loop forever.  The menu is still running,
+-        // so return to update the screen
+-
+-	if (I_GetTime() / ticdup - entertic > 0)
+-	{
+-	    return;
+-	}
++        // Still no tics to run? Sleep until some are available.
++        if (lowtic < gametic/ticdup + counts)
++        {
++            // If we're in a netgame, we might spin forever waiting for
++            // new network data to be received. So don't stay in here
++            // forever - give the menu a chance to work.
++            if (I_GetTime() / ticdup - entertic >= MAX_NETGAME_STALL_TICS)
++            {
++                return;
++            }
+ 
+-        I_Sleep(1);
++            I_Sleep(1);
++        }
+     }
+ 
+     // run the count * ticdup dics

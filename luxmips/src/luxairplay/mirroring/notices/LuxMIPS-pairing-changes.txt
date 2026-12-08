@@ -1,0 +1,25 @@
+LuxMIPS downstream changes, 2026-11-26
+
+Based on FDH2/UxPlay revision 566f3460e3cbb16c2c33a7ac607d3d2d0dd09b14.
+The distributed source patches are upstream-pin-session.patch,
+upstream-mirror-audio.patch and upstream-lifecycle.patch. The original
+files lib/raop.c, lib/raop.h and lib/raop_handlers.h retain their upstream
+copyright and LGPL-2.1-or-later notices. The GPL-3.0-or-later supervisor and
+GPL-2.0-only lxrx renderer communicate through private pipes.
+
+The patch adds post-confirmation public-key enrollment, a registry check
+for PIN-paired connections, verified media-setup admission, separation of
+pairing socket lifecycle from the active stream, and fixed-value telemetry.
+The supervisor registers the upstream DNS-SD pair with a dedicated receiver
+identity and can consume a per-opening PIN from the foreground Cast group.
+UxPlay performs the SRP proof, authenticated key confirmation and signature
+checks. Both service records belong to one screen-mirroring endpoint.
+The port uses fixed RFC 1321 constants and retains changed H.264 parameter
+sets across a display rotation until a suitable keyframe arrives.
+
+Upstream source: https://github.com/FDH2/UxPlay/tree/566f3460e3cbb16c2c33a7ac607d3d2d0dd09b14
+Source patch: luxmips/src/luxairplay/mirroring/upstream-pin-session.patch
+
+A signed second socket can send feedback while the first owns the media slot.
+Stopping only audio preserves the control connection used for video. The
+supervisor records the first reason projection ended using fixed event labels.

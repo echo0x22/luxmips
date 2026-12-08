@@ -1,0 +1,59 @@
+# luxcdb (Luanti content from ContentDB): Українська. English (en.lang) is the master; every language has the same keys.
+# Texts luxcdb writes into the files LuxMenu shows (done file, games.tsv). Installed as
+# /usr/share/luxmips/lang/luxcdb/uk.lang; luxi18n.py check luxmips/src/luxcdb/lang
+@code = uk
+
+# Errors in /run/luxcdb/done that LuxMenu shows as they are (codes space, type, exists)
+err.space_needs = Потрібно %llu МБ, вільно %lld МБ
+
+# any other "space" error (the technical text goes to the log)
+err.no_space = USB-накопичувач заповнений
+err.type_none = Не знайдено придатного мода, набору модів чи гри
+
+# %s: what it is instead (type.*)
+err.type_not_txp = Це не набір текстур (%s)
+
+# first %s: the type asked for, second: the type found (type.*)
+err.type_wrong = Очікувалося: %s, знайдено: %s
+
+# %s: the package name
+err.type_folder = Встановлення: не вдалося дібрати назву теки для %s
+
+# first %s: the type (type.*), second: the folder name
+err.exists = Уже встановлено інший вміст (%s) з назвою %s
+
+# any other "exists" error
+err.exists_folder = Тека з такою назвою вже є
+
+# content types in the messages above
+type.nothing = нічого
+type.mod = мод
+type.modpack = набір модів
+type.game = гра
+type.texture_pack = набір текстур
+type.unknown = невідомо
+
+# Notes of the catalogue (catalog/catalog.tsv, "note" column) and of built-in games: the key is
+# "note." + the English note in lower case, every run of other characters as "_", at most 48
+# characters (cdb_note() in cdb_util.c); a note without a key stays English
+note.built_in = Вбудована
+note.builds_16_levels_on_the_first_start = Будує 16 рівнів під час першого запуску
+note.classic_minetest_its_mapgen_gc_comes_from_patch_ = Класичний Minetest; GC генератора мап — з патча 0007
+note.content_alcohol_tobacco = Містить: алкоголь і тютюн
+note.content_alcohol_tobacco_gambling_gore_horror_vio = Містить: алкоголь і тютюн, азартні ігри, жорстокість, жахи, насильство
+note.contentdb_serves_release_0_4_to_5_18 = ContentDB видає для 5.18 випуск 0.4
+note.content_horror = Містить: жахи
+note.crashes_on_5_18 = Падає на 5.18
+note.crashes_on_5_18_strict_vectors = Падає на 5.18 (суворі вектори)
+note.crashes_on_v6 = Падає з генератором v6
+note.does_not_load = Не завантажується
+note.garbage_collector_churn = Навантажує збирач сміття
+note.gore_garbage_collector_churn = Жорстокість; навантажує збирач сміття
+note.if_the_first_start_fails_start_it_again = Якщо перший запуск не вдався, запустіть ще раз
+note.images_106_mb_as_shipped = Зображення 106 МБ у вихідному вигляді
+note.images_94_mb_22_mb_even_at_256_px_crashes_on_v6 = Зображення 94 МБ: +22 МБ навіть при 256 px; падає з v6
+note.learn_the_basics = Основи гри
+note.lua_heap_grew_to_313_mb_in_15_s = Купа Lua зросла до 313 МБ за 15 с
+note.needs_a_trusted_mod_ffi = Потрібен довірений мод (FFI)
+note.server_10_24x_minetest_game_at_idle = Сервер у простої — у 10-24 рази більше за Minetest Game
+note.survival_sim = Симулятор виживання

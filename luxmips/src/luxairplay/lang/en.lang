@@ -1,0 +1,12 @@
+# luxairplay: the AirPlay audio receiver (LuxMIPS Audio)
+# Format: key = value (UTF-8; # comments; \n is a line break). English is the source; every
+# language LuxMenu offers has a file with the same keys (luxmips/tools/luxi18n.py check).
+@code = en
+@name = English
+@rtl = 0
+
+air.caps = Phone & sound
+air.who.playing = Receiving audio
+air.who.waiting = iPhone, iPad or Mac on the same Wi-Fi
+air.line1 = Open Control Center → Audio Output and choose LuxMIPS Audio.
+air.line2 = Enter this code if prompted. Press BACK to exit.

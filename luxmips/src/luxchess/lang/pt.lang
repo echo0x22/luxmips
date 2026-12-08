@@ -1,0 +1,87 @@
+# luxchess texts: Português (pt), translated from en.lang (the source; same keys)
+# Format: key = value (UTF-8); "#" starts a comment; "\n" is a line break. Installed in
+# /usr/share/luxmips/lang/luxchess/ and read through luxmips/src/luxi18n.h (domain "luxchess").
+# Check after an edit: python3 luxmips/tools/luxi18n.py check luxmips/src/luxchess/lang
+@code = pt
+@rtl = 0
+
+# The panel: title and what is being played
+title = Xadrez
+mode.vs_ai = Contra o computador
+mode.pvp = Dois jogadores
+
+# The players' cards
+player.you = Você
+player.computer = Computador
+side.white = Brancas
+side.black = Pretas
+status.your_move = Sua vez
+status.to_move = A jogar
+status.thinking = Pensando
+status.hinting = Procurando uma dica
+# after "Your move · "
+status.check = xeque!
+status.winner = Vitória
+status.lost = Derrota
+
+# The result card: a title and a line under it
+result.checkmate = Xeque-mate
+result.stalemate = Afogamento
+result.draw = Empate
+result.white_wins = Brancas vencem
+result.black_wins = Pretas vencem
+result.you_win = Você venceu!
+result.computer_wins = O computador venceu
+result.repetition = Repetição tripla
+result.fifty = Regra dos 50 lances
+result.material = Material insuficiente para mate
+
+# Key hints: what the remote's keys OK, BACK, PLAY and the arrows do
+key.move = Mover
+key.cancel = Cancelar
+key.menu = Menu
+key.change = Alterar
+key.choose = Escolher
+key.close = Fechar
+key.start = Iniciar
+# back to the board from the result card
+key.board = Tabuleiro
+
+# The game menu
+menu.title = Menu da partida
+menu.resume = Continuar
+menu.new = Nova partida…
+menu.undo = Desfazer lance
+menu.hint = Dica
+menu.level = Dificuldade
+menu.rotate = Girar tabuleiro
+menu.flip = Inverter tabuleiro
+menu.theme = Tabuleiro
+menu.quit = Sair
+value.auto = Auto
+value.off = Desl
+
+# The new-game card
+new.title = Nova partida
+new.opponent = Adversário
+new.computer = Computador
+new.friend = Amigo
+new.colour = Minha cor
+new.random = Aleatória
+new.start = Iniciar partida
+new.rotate_note = Após cada lance, o tabuleiro gira para quem vai jogar
+
+# Difficulty levels: 1-3 our own engine, 4-8 Stockfish (Master and Grandmaster are the top two)
+level.1 = Iniciante
+level.2 = Aprendiz
+level.3 = Amador
+level.4 = Intermediário
+level.5 = Jogador de clube
+level.6 = Avançado
+level.7 = Mestre
+level.8 = Grande mestre
+
+# Board colours
+theme.wood = Madeira
+theme.tournament = Torneio
+theme.ice = Gelo

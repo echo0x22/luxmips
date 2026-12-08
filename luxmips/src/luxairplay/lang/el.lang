@@ -1,0 +1,10 @@
+# luxairplay: Ελληνικά (el); English (en.lang) is the source, the keys and printf conversions match it.
+@code = el
+@name = Ελληνικά
+@rtl = 0
+
+air.caps = Κινητό & ήχος
+air.who.playing = Λήψη ήχου
+air.who.waiting = iPhone ή iPad στο ίδιο Wi-Fi
+air.line1 = Στο Κέντρο ελέγχου ανοίξτε το μενού εξόδου ήχου και επιλέξτε LuxMIPS Audio.
+air.line2 = Πληκτρολογήστε αυτόν τον κωδικό όταν ζητηθεί. BACK για επιστροφή.

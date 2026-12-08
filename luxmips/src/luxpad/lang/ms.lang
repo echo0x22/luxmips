@@ -1,0 +1,22 @@
+# luxpad (controller setup): the prompts mkassets.py renders into the language packs; en.lang is the master.
+# "BACK" is the remote's key and stays as it is.
+@code = ms
+@rtl = 0
+title = Tetapan pengawal
+done = Siap! Butang telah disimpan
+footer = BACK pada alat kawalan: keluar
+step.triangle = Tekan butang ATAS di sebelah kanan
+step.circle = Tekan butang KANAN di sebelah kanan
+step.cross = Tekan butang BAWAH di sebelah kanan
+step.square = Tekan butang KIRI di sebelah kanan
+step.l1 = Butang bahu atas, KIRI
+step.r1 = Butang bahu atas, KANAN
+step.l2 = Picu bawah, KIRI (yang belakang)
+step.r2 = Picu bawah, KANAN (yang belakang)
+step.options = Butang kecil di KANAN pad sentuh
+step.create = Butang kecil di KIRI pad sentuh
+step.ps = Butang bulat berlogo
+step.touchpad = Tekan pad sentuh besar ke bawah
+step.left_up = Batang kiri habis ke ATAS
+step.right_right = Batang kanan habis ke KANAN
+step.dpad_up = Pad arah di kiri: ATAS

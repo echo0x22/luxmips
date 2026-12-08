@@ -1,0 +1,87 @@
+# luxchess texts: Tiếng Việt (vi), translated from en.lang (the source; same keys)
+# Format: key = value (UTF-8); "#" starts a comment; "\n" is a line break. Installed in
+# /usr/share/luxmips/lang/luxchess/ and read through luxmips/src/luxi18n.h (domain "luxchess").
+# Check after an edit: python3 luxmips/tools/luxi18n.py check luxmips/src/luxchess/lang
+@code = vi
+@rtl = 0
+
+# The panel: title and what is being played
+title = Cờ vua
+mode.vs_ai = Chơi với máy
+mode.pvp = Hai người chơi
+
+# The players' cards
+player.you = Bạn
+player.computer = Máy
+side.white = Trắng
+side.black = Đen
+status.your_move = Lượt của bạn
+status.to_move = Đến lượt
+status.thinking = Đang nghĩ
+status.hinting = Đang tìm gợi ý
+# after "Your move · "
+status.check = chiếu!
+status.winner = Thắng
+status.lost = Thua
+
+# The result card: a title and a line under it
+result.checkmate = Chiếu hết
+result.stalemate = Hết nước đi
+result.draw = Hòa
+result.white_wins = Trắng thắng
+result.black_wins = Đen thắng
+result.you_win = Bạn thắng!
+result.computer_wins = Máy thắng
+result.repetition = Lặp lại thế cờ ba lần
+result.fifty = Luật 50 nước
+result.material = Không đủ quân để chiếu hết
+
+# Key hints: what the remote's keys OK, BACK, PLAY and the arrows do
+key.move = Đi
+key.cancel = Hủy
+key.menu = Menu
+key.change = Đổi
+key.choose = Chọn
+key.close = Đóng
+key.start = Bắt đầu
+# back to the board from the result card
+key.board = Về bàn cờ
+
+# The game menu
+menu.title = Menu ván cờ
+menu.resume = Tiếp tục
+menu.new = Ván mới…
+menu.undo = Đi lại
+menu.hint = Gợi ý
+menu.level = Độ khó
+menu.rotate = Xoay bàn cờ
+menu.flip = Lật bàn cờ
+menu.theme = Bàn cờ
+menu.quit = Thoát
+value.auto = Tự động
+value.off = Tắt
+
+# The new-game card
+new.title = Ván mới
+new.opponent = Đối thủ
+new.computer = Máy
+new.friend = Bạn bè
+new.colour = Màu của tôi
+new.random = Ngẫu nhiên
+new.start = Bắt đầu ván cờ
+new.rotate_note = Sau mỗi nước đi, bàn cờ xoay về phía người đến lượt
+
+# Difficulty levels: 1-3 our own engine, 4-8 Stockfish (Master and Grandmaster are the top two)
+level.1 = Người mới
+level.2 = Tập chơi
+level.3 = Nghiệp dư
+level.4 = Trung bình
+level.5 = Kỳ thủ CLB
+level.6 = Cao thủ CLB
+level.7 = Kiện tướng
+level.8 = Đại kiện tướng
+
+# Board colours
+theme.wood = Gỗ
+theme.tournament = Giải đấu
+theme.ice = Băng

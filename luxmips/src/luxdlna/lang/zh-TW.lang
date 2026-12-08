@@ -1,0 +1,13 @@
+# luxdlna: 繁體中文 (zh-TW); English (en.lang) is the source, the keys and printf conversions match it.
+@code = zh-TW
+@name = 繁體中文
+@rtl = 0
+
+dlna.caps = 來自播放器的影片
+dlna.ask.title = 播放此影片？
+dlna.ask.line1 = 按 OK 允許此傳送端。
+dlna.failed = 無法播放此串流。
+dlna.ready = Wi-Fi 已就緒
+dlna.ready.line1 = 在 DLNA 應用程式中選擇 %s。
+dlna.line2 = AAC / Opus 以系統音量播放。按 BACK 關閉。
+dlna.label = 來自播放器的影片

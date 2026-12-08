@@ -1,0 +1,13 @@
+NAME="LuxMIPS"
+ID=luxmips
+VERSION="Rolling (Lumen)"
+BUILD_ID=20261010.3
+VARIANT="Rolling testing"
+VARIANT_ID=testing
+VERSION_CODENAME=lumen
+PRETTY_NAME="LuxMIPS Rolling (Lumen)"
+ANSI_COLOR="1;33"
+HOME_URL="https://github.com/echo0x22/luxmips"
+SUPPORT_URL="https://github.com/echo0x22/luxmips"
+BUG_REPORT_URL="https://github.com/echo0x22/luxmips/issues"
+LOGO=luxmips

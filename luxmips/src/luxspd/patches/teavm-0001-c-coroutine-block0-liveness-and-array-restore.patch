@@ -1,0 +1,94 @@
+diff --git a/core/src/main/java/org/teavm/backend/lowlevel/transform/CoroutineTransformation.java b/core/src/main/java/org/teavm/backend/lowlevel/transform/CoroutineTransformation.java
+index f4a8e3e..8d5dba4 100644
+--- a/core/src/main/java/org/teavm/backend/lowlevel/transform/CoroutineTransformation.java
++++ b/core/src/main/java/org/teavm/backend/lowlevel/transform/CoroutineTransformation.java
+@@ -43,6 +43,7 @@ import org.teavm.model.ValueType;
+ import org.teavm.model.Variable;
+ import org.teavm.model.instructions.BranchingCondition;
+ import org.teavm.model.instructions.BranchingInstruction;
++import org.teavm.model.instructions.CastInstruction;
+ import org.teavm.model.instructions.DoubleConstantInstruction;
+ import org.teavm.model.instructions.ExitInstruction;
+ import org.teavm.model.instructions.FloatConstantInstruction;
+@@ -83,6 +84,7 @@ public class CoroutineTransformation {
+     private int parameterCount;
+     private ValueType returnType;
+     private boolean hasThreads;
++    private int originalBlockCount;
+ 
+     public CoroutineTransformation(ClassReaderSource classSource, Set<MethodReference> asyncMethods,
+             boolean hasThreads) {
+@@ -119,6 +121,7 @@ public class CoroutineTransformation {
+         livenessAnalysis.analyze(program, methodReference.getDescriptor());
+         splitter = new BasicBlockSplitter(program);
+         int basicBlockCount = program.basicBlockCount();
++        originalBlockCount = basicBlockCount;
+         createSplitPrologue();
+         for (int i = 1; i <= basicBlockCount; ++i) {
+             processBlock(program.basicBlockAt(i));
+@@ -191,7 +194,9 @@ public class CoroutineTransformation {
+             return Collections.emptyMap();
+         }
+ 
+-        BitSet live = livenessAnalysis.liveOut(block.getIndex());
++        // The prologue moved block 0's instructions into a new block (index = the original block
++        // count), which the liveness analysis does not know: it ends like block 0 did.
++        BitSet live = livenessAnalysis.liveOut(block.getIndex() == originalBlockCount ? 0 : block.getIndex());
+ 
+         Map<Instruction, BitSet> result = new LinkedHashMap<>();
+         UsageExtractor use = new UsageExtractor();
+@@ -356,10 +361,15 @@ public class CoroutineTransformation {
+ 
+     private void restoreVariable(int var, List<Instruction> instructions) {
+         VariableType type = variableTypes.typeOf(var);
++        // An array restored by popObject() would be a plain Object to the type inference after
++        // this pass, and its elements objects too (C: a float read into a void* local). Restore
++        // into a fresh variable and cast it back to the array type (as gdx-teavm's backport).
++        ValueType restoredArrayType = restoredArrayType(type);
++        Variable restoredValue = restoredArrayType == null ? program.variableAt(var) : program.createVariable();
+         InvokeInstruction invoke = new InvokeInstruction();
+         invoke.setType(InvocationType.SPECIAL);
+         invoke.setInstance(fiberVar);
+-        invoke.setReceiver(program.variableAt(var));
++        invoke.setReceiver(restoredValue);
+ 
+         switch (type) {
+             case INT:
+@@ -380,6 +390,37 @@ public class CoroutineTransformation {
+         }
+ 
+         instructions.add(invoke);
++        if (restoredArrayType != null) {
++            CastInstruction cast = new CastInstruction();
++            cast.setValue(restoredValue);
++            cast.setReceiver(program.variableAt(var));
++            cast.setTargetType(restoredArrayType);
++            cast.setWeak(true);
++            instructions.add(cast);
++        }
++    }
++
++    private ValueType restoredArrayType(VariableType type) {
++        switch (type) {
++            case BYTE_ARRAY:
++                return ValueType.arrayOf(ValueType.BYTE);
++            case SHORT_ARRAY:
++                return ValueType.arrayOf(ValueType.SHORT);
++            case CHAR_ARRAY:
++                return ValueType.arrayOf(ValueType.CHARACTER);
++            case INT_ARRAY:
++                return ValueType.arrayOf(ValueType.INTEGER);
++            case LONG_ARRAY:
++                return ValueType.arrayOf(ValueType.LONG);
++            case FLOAT_ARRAY:
++                return ValueType.arrayOf(ValueType.FLOAT);
++            case DOUBLE_ARRAY:
++                return ValueType.arrayOf(ValueType.DOUBLE);
++            case OBJECT_ARRAY:
++                return ValueType.arrayOf(ValueType.object(Object.class.getName()));
++            default:
++                return null;
++        }
+     }
+ 
+     private boolean isSplittingClassInitializer(String className) {

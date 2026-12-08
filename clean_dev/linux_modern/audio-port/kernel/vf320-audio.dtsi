@@ -1,0 +1,40 @@
+/* Audio clock gates and the snd-vf320 node. Include AFTER the board DTS. The node is disabled
+ * here; a board DTS that wants audio enables it explicitly (the audio1 board DTS does).
+ * Names/bit positions are SDK snd_core.c + hc_clk_gate.c. */
+&{/clocks} {
+	audio_gates {
+		compatible = "hichip,gates";
+		#address-cells = <1>;
+		#size-cells = <1>;
+		ranges;
+		vf_audio_gate1: audio-gate@18800064 {
+			#clock-cells = <1>;
+			reg = <0x18800064 4>;
+			gate-mask = <0x00308000>;
+			clock-output-names = "vf-audio", "vf-spo", "vf-ddp-spo";
+		};
+		vf_audio_gate2: audio-gate@1880008c {
+			#clock-cells = <1>;
+			reg = <0x1880008c 4>;
+			gate-mask = <0x07ff0000>;
+			clock-output-names = "vf-i2si-bclk", "vf-spi-clk",
+				"vf-i2so-mclk", "vf-spo-clk", "vf-i2so-bclk0",
+				"vf-i2so-bclk1", "vf-i2so-bclk2", "vf-hdmi-sp0",
+				"vf-hdmi-sp1", "vf-hdmi-f128", "vf-pcmo-bclk";
+		};
+	};
+};
+&soc {
+	vf_audio: audio@1880a000 {
+		compatible = "hichip,d3100-vf320-audio";
+		reg = <0x1880a000 0x200>, <0x1880006c 4>, <0x18800080 4>,
+			<0x18800148 0x10>, <0x18800470 0xc>, <0x18800505 1>;
+		reg-names = "audio", "source", "reset", "divider", "pll", "pad";
+		clocks = <&vf_audio_gate1 0>, <&vf_audio_gate1 1>, <&vf_audio_gate1 2>,
+			<&vf_audio_gate2 0>, <&vf_audio_gate2 1>, <&vf_audio_gate2 2>,
+			<&vf_audio_gate2 3>, <&vf_audio_gate2 4>, <&vf_audio_gate2 5>,
+			<&vf_audio_gate2 6>, <&vf_audio_gate2 7>, <&vf_audio_gate2 8>,
+			<&vf_audio_gate2 9>, <&vf_audio_gate2 10>;
+		status = "disabled";
+	};
+};

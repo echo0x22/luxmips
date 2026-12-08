@@ -1,0 +1,22 @@
+# luxpad (controller setup): the prompts mkassets.py renders into the language packs; en.lang is the master.
+# "BACK" is the remote's key and stays as it is.
+@code = el
+@rtl = 0
+title = Ρύθμιση χειριστηρίου
+done = Έτοιμο! Τα κουμπιά αποθηκεύτηκαν
+footer = BACK στο τηλεχειριστήριο: έξοδος
+step.triangle = Πατήστε το ΠΑΝΩ κουμπί δεξιά
+step.circle = Πατήστε το ΔΕΞΙ κουμπί δεξιά
+step.cross = Πατήστε το ΚΑΤΩ κουμπί δεξιά
+step.square = Πατήστε το ΑΡΙΣΤΕΡΟ κουμπί δεξιά
+step.l1 = Πάνω κουμπί ώμου, ΑΡΙΣΤΕΡΑ
+step.r1 = Πάνω κουμπί ώμου, ΔΕΞΙΑ
+step.l2 = Κάτω σκανδάλη, ΑΡΙΣΤΕΡΑ (η πίσω)
+step.r2 = Κάτω σκανδάλη, ΔΕΞΙΑ (η πίσω)
+step.options = Μικρό κουμπί ΔΕΞΙΑ από την επιφάνεια αφής
+step.create = Μικρό κουμπί ΑΡΙΣΤΕΡΑ από την επιφάνεια αφής
+step.ps = Το στρογγυλό κουμπί με το λογότυπο
+step.touchpad = Πατήστε τη μεγάλη επιφάνεια αφής
+step.left_up = Αριστερός μοχλός τέρμα ΠΑΝΩ
+step.right_right = Δεξιός μοχλός τέρμα ΔΕΞΙΑ
+step.dpad_up = Σταυρός αριστερά: ΠΑΝΩ

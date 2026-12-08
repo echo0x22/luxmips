@@ -1,0 +1,13 @@
+# luxdlna: Português (pt); English (en.lang) is the source, the keys and printf conversions match it.
+@code = pt
+@name = Português
+@rtl = 0
+
+dlna.caps = Vídeo de players
+dlna.ask.title = Reproduzir este vídeo?
+dlna.ask.line1 = Pressione OK para permitir este remetente.
+dlna.failed = Não foi possível reproduzir o stream.
+dlna.ready = Pronto no Wi-Fi
+dlna.ready.line1 = Escolha %s em um app DLNA.
+dlna.line2 = AAC / Opus no volume do sistema. BACK fecha.
+dlna.label = Vídeo de players

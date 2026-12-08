@@ -1,0 +1,137 @@
+#!/bin/sh
+# lux-usb-mount: safe automounter and eject helper for extra USB flash drives
+# (USB-A / USB-C sticks plugged directly or through a USB-C hub/dongle).
+# Never touches /dev/sda* (the LuxMIPS boot/swap/root stick).
+#
+# Usage:
+#   lux-usb-mount scan                mount any unmounted external drives, prune stale mounts
+#   lux-usb-mount eject <mountpoint>  sync, unmount and remove an external mountpoint
+#   lux-usb-mount list                <dev>\t<label>\t<mountpoint>\t<total_bytes>\t<free_bytes>
+
+MEDIA_ROOT="/media"
+mkdir -p "$MEDIA_ROOT" 2>/dev/null
+
+sanitize_name() {
+	echo "$1" | tr -cd 'A-Za-z0-9 ._+-' | sed 's/^ *//;s/ *$//' | cut -c1-32
+}
+
+is_mounted_dev() {
+	grep -qs "^$1 " /proc/mounts
+}
+
+mount_one() {
+	dev="$1"
+	base="${dev#/dev/}"
+	case "$base" in
+		sda|sda[0-9]*|ram*|zram*|loop*) return 0 ;;
+	esac
+	[ -b "$dev" ] || return 0
+	is_mounted_dev "$dev" && return 0
+	# Under the stick guard (luxstick) the system stick can come back as sdb, sdc...: its
+	# partitions are held by device-mapper devices then. That disk is not an external drive.
+	disk="${base%%[0-9]*}"
+	for holder in /sys/class/block/"$disk"/holders/* /sys/class/block/"$disk"[0-9]*/holders/*; do
+		[ ! -e "$holder" ] || return 0
+	done
+
+	# If this is a whole disk (e.g. sdb) that has partitions (sdb1..), mount the partitions instead.
+	case "$base" in
+		sd[b-z])
+			for part in /dev/"$base"[0-9]*; do
+				[ -b "$part" ] && return 0
+			done
+			;;
+	esac
+
+	info=$(blkid "$dev" 2>/dev/null || true)
+	fstype=$(echo "$info" | sed -n 's/.*TYPE="\([^"]*\)".*/\1/p')
+	label=$(echo "$info" | sed -n 's/.*LABEL="\([^"]*\)".*/\1/p')
+	[ -n "$fstype" ] || return 0
+	[ "$fstype" = "swap" ] && return 0
+
+	name=$(sanitize_name "$label")
+	[ -n "$name" ] || name="USB-$base"
+	mp="$MEDIA_ROOT/$name"
+	if [ -d "$mp" ] && grep -qs " $mp " /proc/mounts; then
+		mp="$MEDIA_ROOT/$name-$base"
+	fi
+	mkdir -p "$mp" 2>/dev/null || return 1
+
+	case "$fstype" in
+		vfat|msdos)
+			modprobe nls_utf8 2>/dev/null || true
+			mount -t vfat -o rw,utf8,shortname=mixed,flush "$dev" "$mp" 2>/dev/null || \
+			mount -t vfat -o rw,shortname=mixed "$dev" "$mp" 2>/dev/null || \
+			mount -t vfat -o ro "$dev" "$mp" 2>/dev/null || { rmdir "$mp" 2>/dev/null; return 1; }
+			;;
+		ext2|ext3|ext4|f2fs)
+			mount -t "$fstype" -o rw,noatime "$dev" "$mp" 2>/dev/null || \
+			mount -t "$fstype" -o ro "$dev" "$mp" 2>/dev/null || { rmdir "$mp" 2>/dev/null; return 1; }
+			;;
+		isofs|udf|hfsplus|hfs|xfs|jfs)
+			modprobe "$fstype" 2>/dev/null || true
+			mount -t "$fstype" -o ro "$dev" "$mp" 2>/dev/null || { rmdir "$mp" 2>/dev/null; return 1; }
+			;;
+		*)
+			mount "$dev" "$mp" 2>/dev/null || mount -o ro "$dev" "$mp" 2>/dev/null || { rmdir "$mp" 2>/dev/null; return 1; }
+			;;
+	esac
+	return 0
+}
+
+prune_stale() {
+	while read -r dev mp rest; do
+		case "$mp" in
+			"$MEDIA_ROOT"/*)
+				if [ ! -b "$dev" ]; then
+					umount -l "$mp" 2>/dev/null || true
+					rmdir "$mp" 2>/dev/null || true
+				fi
+				;;
+		esac
+	done < /proc/mounts
+	for d in "$MEDIA_ROOT"/*; do
+		[ -d "$d" ] || continue
+		grep -qs " $d " /proc/mounts || rmdir "$d" 2>/dev/null || true
+	done
+}
+
+case "${1:-scan}" in
+	scan)
+		prune_stale
+		for dev in /dev/sd[b-z][0-9]* /dev/sd[b-z] /dev/mmcblk[0-9]p[0-9]*; do
+			[ -b "$dev" ] && mount_one "$dev" || true
+		done
+		exit 0
+		;;
+	eject)
+		mp="$2"
+		case "$mp" in
+			"$MEDIA_ROOT"/*)
+				sync
+				umount "$mp" 2>/dev/null || umount -l "$mp" 2>/dev/null || exit 1
+				rmdir "$mp" 2>/dev/null || true
+				;;
+			*) exit 2 ;;
+		esac
+		;;
+	list)
+		prune_stale
+		while read -r dev mp rest; do
+			case "$mp" in
+				"$MEDIA_ROOT"/*)
+					[ -d "$mp" ] || continue
+					label="${mp#$MEDIA_ROOT/}"
+					# df -k output: fs 1K-blocks used avail pct mount
+					sz=$(df -k "$mp" 2>/dev/null | awk 'NR==2 {printf "%lld\t%lld", $2*1024, $4*1024}')
+					[ -n "$sz" ] || sz="0	0"
+					printf "%s\t%s\t%s\t%s\n" "$dev" "$label" "$mp" "$sz"
+					;;
+			esac
+		done < /proc/mounts
+		;;
+	*)
+		echo "usage: lux-usb-mount scan|eject <mp>|list" >&2
+		exit 2
+		;;
+esac

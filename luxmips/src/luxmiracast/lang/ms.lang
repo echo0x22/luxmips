@@ -1,0 +1,23 @@
+# luxmiracast: Bahasa Melayu (ms); English (en.lang) is the source, the keys and printf conversions match it.
+@code = ms
+@name = Bahasa Melayu
+@rtl = 0
+
+mc.ready.who = Sedia di Wi-Fi. Tekan OK untuk menerima sambungan.
+mc.ready.lan = PC & Android: Win+K, Paparan wayarles / LuxLink, atau GNOME Network Displays.
+mc.p2p_state = Wi-Fi Direct %s
+mc.net_state = Rangkaian %s
+mc.on = hidup
+mc.off = padam
+mc.ask.title = Sebuah peranti
+mc.ask.p2p = Mahu menunjukkan skrinnya di sini (Wi-Fi Direct)
+mc.ask.lan = Mahu menunjukkan skrinnya di sini (rangkaian)
+mc.ask.pin = Taip PIN ini pada peranti.
+mc.ask.ok = Tekan OK untuk membenarkan penghantar ini.
+mc.ask.deny = BACK menolak permintaan.
+mc.msg.back = BACK kembali ke Pancaran.
+mc.connecting.title = Menyambung…
+mc.ended.title = Pancaran tamat
+mc.ended.who = Sedia untuk sambungan baharu.
+mc.stopping.title = Menghentikan…
+mc.playing = BACK menghentikan

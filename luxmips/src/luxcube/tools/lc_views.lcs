@@ -1,0 +1,69 @@
+# make qemu-views: seven settled views (the first one longer: its chunks take longest to mesh),
+# 20 measured frames each (between the "memory" markers, lc_fcount), then a shot of each
+world
+gen 20261116
+frames 15
+fly 1
+pos 64 50 30
+look 0 30
+frames 200
+memory m-a
+frames 20
+memory e-a
+frames 1
+shot cmp-a
+frames 2
+look 200 15
+frames 60
+memory m-b
+frames 20
+memory e-b
+frames 1
+shot cmp-b
+frames 2
+pos 40 36 70
+look 90 5
+frames 60
+memory m-c
+frames 20
+memory e-c
+frames 1
+shot cmp-c
+frames 2
+pos 10 40 10
+look 135 20
+frames 60
+memory m-d
+frames 20
+memory e-d
+frames 1
+shot cmp-d
+frames 2
+pos 100 34 100
+look 300 -10
+frames 60
+memory m-e
+frames 20
+memory e-e
+frames 1
+shot cmp-e
+frames 2
+pos 64 80 64
+look 45 80
+frames 60
+memory m-f
+frames 20
+memory e-f
+frames 1
+shot cmp-f
+frames 2
+pos 64 33 64
+look 270 0
+frames 60
+memory m-g
+frames 20
+memory e-g
+frames 1
+shot cmp-g
+frames 2
+quit

@@ -1,0 +1,27 @@
+# luxmiracast: the Miracast (Wi-Fi Display) sink
+# Format: key = value (UTF-8; # comments; \n is a line break). English is the source; every
+# language LuxMenu offers has a file with the same keys (luxmips/tools/luxi18n.py check).
+@code = en
+@name = English
+@rtl = 0
+
+mc.ready.who = Ready on Wi-Fi. Press OK to accept an incoming screen.
+mc.ready.lan = Pick this projector via Win+K, Android Cast, or GNOME Network Displays.
+# each with its on/off word; the program joins them (and the address) with " · "
+mc.p2p_state = Wi-Fi Direct %s
+mc.net_state = Network %s
+mc.on = on
+mc.off = off
+mc.ask.title = Incoming device
+mc.ask.p2p = Wants to share its screen (Wi-Fi Direct)
+mc.ask.lan = Wants to share its screen (local network)
+mc.ask.pin = Enter this PIN on the device.
+mc.ask.ok = Press OK to accept.
+mc.ask.deny = Press BACK to decline.
+mc.msg.back = BACK returns to Cast.
+mc.connecting.title = Connecting…
+mc.ended.title = Casting ended
+mc.ended.who = Ready for a new connection.
+mc.stopping.title = Stopping…
+# in the info line over the picture, after the device name
+mc.playing = BACK stops

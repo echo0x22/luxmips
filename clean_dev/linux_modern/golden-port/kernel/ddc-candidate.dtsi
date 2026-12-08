@@ -1,0 +1,32 @@
+/* Disabled reference only; NOT included by any release or candidate builder.
+ * No HPD, PHY or T22/T23 mux routing is configured by this fragment.
+ * I2C3CTRL=0xb8818c00, I2C3_INTR=51 in the SDK; SoC IRQ43 is inferred from
+ * the RTOS CPU-vector bias of 8 and still requires hardware verification.
+ * Gate: HC16_I2C4_CLK=27 in SDK hc_clk_gate.c, SYS60.bit27, active-low.
+ * Merge clock ownership with any existing provider for SYS60 before activation.
+ */
+&{/clocks} {
+	ddc_gates {
+		compatible = "hichip,gates";
+		#address-cells = <1>;
+		#size-cells = <1>;
+		ranges;
+		vf_ddc_gate: ddc-gate@18800060 {
+			#clock-cells = <1>;
+			reg = <0x18800060 4>;
+			gate-mask = <0x08000000>;
+			ignore-unused-mask = <0>;
+			clock-output-names = "vf-ddc";
+		};
+	};
+};
+&soc {
+	vf_ddc: hdmi-ddc@18818c00 {
+		compatible = "hichip,hc16xx-hdmi-ddc";
+		reg = <0x18818c00 0x100>;
+		interrupt-parent = <&intc>;
+		interrupts = <43>;
+		clocks = <&vf_ddc_gate 0>;
+		status = "disabled";
+	};
+};

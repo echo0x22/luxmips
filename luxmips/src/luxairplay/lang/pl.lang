@@ -1,0 +1,10 @@
+# luxairplay: Polski (pl); English (en.lang) is the source, the keys and printf conversions match it.
+@code = pl
+@name = Polski
+@rtl = 0
+
+air.caps = Telefon i dźwięk
+air.who.playing = Odbieranie dźwięku
+air.who.waiting = iPhone lub iPad w tej samej sieci Wi-Fi
+air.line1 = W centrum sterowania otwórz menu wyjścia audio i wybierz LuxMIPS Audio.
+air.line2 = Wpisz to hasło, gdy pojawi się prośba. BACK, aby wrócić.

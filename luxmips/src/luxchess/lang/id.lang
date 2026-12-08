@@ -1,0 +1,87 @@
+# luxchess texts: Bahasa Indonesia (id), translated from en.lang (the source; same keys)
+# Format: key = value (UTF-8); "#" starts a comment; "\n" is a line break. Installed in
+# /usr/share/luxmips/lang/luxchess/ and read through luxmips/src/luxi18n.h (domain "luxchess").
+# Check after an edit: python3 luxmips/tools/luxi18n.py check luxmips/src/luxchess/lang
+@code = id
+@rtl = 0
+
+# The panel: title and what is being played
+title = Catur
+mode.vs_ai = Melawan komputer
+mode.pvp = Dua pemain
+
+# The players' cards
+player.you = Anda
+player.computer = Komputer
+side.white = Putih
+side.black = Hitam
+status.your_move = Giliran Anda
+status.to_move = Giliran
+status.thinking = Berpikir
+status.hinting = Mencari petunjuk
+# after "Your move · "
+status.check = skak!
+status.winner = Menang
+status.lost = Kalah
+
+# The result card: a title and a line under it
+result.checkmate = Skakmat
+result.stalemate = Pat
+result.draw = Remis
+result.white_wins = Putih menang
+result.black_wins = Hitam menang
+result.you_win = Anda menang!
+result.computer_wins = Komputer menang
+result.repetition = Posisi berulang tiga kali
+result.fifty = Aturan 50 langkah
+result.material = Bidak tidak cukup untuk skakmat
+
+# Key hints: what the remote's keys OK, BACK, PLAY and the arrows do
+key.move = Jalan
+key.cancel = Batal
+key.menu = Menu
+key.change = Ubah
+key.choose = Pilih
+key.close = Tutup
+key.start = Mulai
+# back to the board from the result card
+key.board = Ke papan
+
+# The game menu
+menu.title = Menu permainan
+menu.resume = Lanjutkan
+menu.new = Permainan baru…
+menu.undo = Batalkan langkah
+menu.hint = Petunjuk
+menu.level = Kesulitan
+menu.rotate = Putar papan
+menu.flip = Balik papan
+menu.theme = Papan
+menu.quit = Keluar
+value.auto = Otomatis
+value.off = Mati
+
+# The new-game card
+new.title = Permainan baru
+new.opponent = Lawan
+new.computer = Komputer
+new.friend = Teman
+new.colour = Warna saya
+new.random = Acak
+new.start = Mulai permainan
+new.rotate_note = Setelah setiap langkah, papan berputar ke arah pemain yang mendapat giliran
+
+# Difficulty levels: 1-3 our own engine, 4-8 Stockfish (Master and Grandmaster are the top two)
+level.1 = Pemula
+level.2 = Pelajar
+level.3 = Amatir
+level.4 = Menengah
+level.5 = Pemain klub
+level.6 = Pemain klub kuat
+level.7 = Master
+level.8 = Grandmaster
+
+# Board colours
+theme.wood = Kayu
+theme.tournament = Turnamen
+theme.ice = Es

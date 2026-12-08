@@ -1,0 +1,308 @@
+#!/bin/sh
+# lux-netwatch: notice when the projector drops off the Wi-Fi, record why, try to bring it back.
+#
+# The projector once left the network three times in a day (docs/linux/WIFI_STALL_2026-11-23.md):
+# each time only the Wi-Fi died, silently, until a reboot; twice it was sending megabytes while its
+# USB stick was read. The RTL8733BU is alone on USB bus 2 (the stick is on bus 1). The suspect is
+# that USB link wedging below the driver, which a module reload does not reset.
+# Every NETWATCH_INTERVAL seconds this appends a line of counters to /run/netwatch.hist (the last
+# 40) and pings the default gateway of wlan0. After NETWATCH_MISSES misses in a row it saves a
+# report to /var/log/netwatch/ (on the stick: that history, link, USB devices, lux-wifi-snapshot
+# with driver counters, MUSB registers, memory and the dongle's registers, then the kernel log and
+# syslog) and tries one step at a time, appending a short snapshot to the report after each step
+# that did not help:
+#   1 wpa_supplicant reassociation; 2 a restart of wpa_supplicant and DHCP (/etc/lux.d/20-net.sh);
+#     both are skipped when the snapshot's verdict says the USB pipe itself is stuck;
+#   3 a reload of the Wi-Fi module.
+# Why there is no USB root-hub unbind (docs/linux/WIFI_HANG_2026-11-28.md): unbinding
+# and rebinding 2-0:1.0 in /sys/bus/usb/drivers/hub calls musb_start(), which clears musb->is_active
+# without resetting the USB1 controller or firing a CONNECT IRQ for the soldered RTL8733BU, so every
+# enumeration URB fails with -ENODEV and bus 2 stays dead until reboot. If a bus-2 MUSB HS-DMA
+# channel is stuck before reload and remains stuck in the post-reload snapshot, the USB1 DMA engine
+# itself is wedged in silicon and only a controller reset / reboot can clear it, so netwatch stops
+# immediately with "needs reboot" instead of repeating futile reloads. Otherwise it retries step 3
+# up to NETWATCH_ROUNDS rounds with growing gaps (NETWATCH_RELOAD_GAP doubling up to
+# NETWATCH_RELOAD_GAP_MAX). A rmmod or snapshot that has not returned after 30 s also ends in
+# "needs reboot": busybox timeout cannot stop a task in D state, so they run in the background and
+# are polled. It never reboots the box.
+# It does nothing until the gateway has answered once, forgets the gateway when its address
+# changes (another network: re-armed by the new gateway's first answer), and leaves an interface
+# that is switched off on purpose alone. It also leaves a station alone that is merely not
+# connected: its access point went away (a phone hotspot switched off) or the user is choosing
+# another network in Settings. On 2026-12-07 the steps below ran through such a loss and took
+# wpa_supplicant and the module away for 4.5 minutes while the user tried to join another network.
+# "Not connected" alone does not tell the two apart (in the hangs of 2026-11-26 and 11-28 the
+# driver had dropped the link too: wpa_state=SCANNING); a station that still hears other networks
+# has a working receive path, so that is the test. Once per wlan0 instance it switches on the driver's hang
+# counters (echo 99 > /proc/net/rtl8733bu/wlan0/sreset: a print flag; no other value is written).
+# One ping per check; the rest is shell builtins (forks every few seconds show up as frame hitches).
+# Events: /var/log/netwatch/events. Off: touch /etc/lux-netwatch.disable
+IF=wlan0
+CTRL=/run/wpa_supplicant			# wpa_supplicant's control sockets (see 20-net.sh)
+P=/proc/net/rtl8733bu/$IF			# the 8733bu driver's files
+N=/sys/class/net/$IF
+INTERVAL=${NETWATCH_INTERVAL:-15}
+MISSES=${NETWATCH_MISSES:-6}			# 6 x 15 s: 90 s of silence before acting
+SETTLE=${NETWATCH_SETTLE:-30}			# time a recovery step gets before the next check
+GAP=${NETWATCH_RELOAD_GAP:-600}
+GAP_MAX=${NETWATCH_RELOAD_GAP_MAX:-3600}
+ROUNDS=${NETWATCH_ROUNDS:-3}			# rounds of step 3 (module reload) before "needs reboot"
+LOG=${NETWATCH_LOG:-/var/log/netwatch}
+SNAP=${NETWATCH_SNAPSHOT:-/usr/local/sbin/lux-wifi-snapshot}
+HIST=/run/netwatch.hist
+ITER=${NETWATCH_ITER:-0}			# tests: stop after this many checks (0 = never)
+SLEEP=${NETWATCH_SLEEP:-sleep}			# tests: a program that moves a simulated clock
+					# (busybox ash's sleep is a builtin, so PATH cannot replace it)
+NL='
+'
+
+now() { read -r UP rest < /proc/uptime; UP=${UP%%.*}; }
+
+gateway() {	# GW = the default gateway of $IF as a dotted quad, or empty
+	GW=
+	while read -r ifc dst gw rest; do
+		[ "$ifc" = "$IF" ] && [ "$dst" = 00000000 ] && [ "$gw" != 00000000 ] || continue
+		g=$((0x$gw))	# /proc/net/route prints the address as a little-endian word
+		GW=$((g & 255)).$((g >> 8 & 255)).$((g >> 16 & 255)).$((g >> 24 & 255))
+		return
+	done < /proc/net/route
+}
+
+reachable() { gateway; [ -n "$GW" ] && ping -c 1 -W 2 "$GW" >/dev/null 2>&1; }
+
+switched_off() {	# the interface exists and is administratively down
+	[ -r "$N/flags" ] || return 1
+	read -r f < "$N/flags"
+	[ $((f & 1)) -eq 0 ]
+}
+
+unassociated() {	# wpa_supplicant runs, is not connected, and its scans still find networks
+	ws=$(wpa_cli -p "$CTRL" -i "$IF" status 2>/dev/null) || return 1
+	case $ws in *wpa_state=*) ;; *) return 1 ;; esac
+	ws=${ws#*wpa_state=}; ws=${ws%%"$NL"*}
+	[ "$ws" != COMPLETED ] || return 1
+	# Entries the station no longer hears leave this list after two scans, 180 s at the latest:
+	# a receive path that has just died is seen one round of checks later.
+	case $(wpa_cli -p "$CTRL" -i "$IF" scan_results 2>/dev/null) in
+	*[0-9a-f][0-9a-f]:[0-9a-f][0-9a-f]:[0-9a-f][0-9a-f]:[0-9a-f][0-9a-f]:*) return 0 ;;
+	esac
+	return 1
+}
+
+event() {
+	read -r t rest < /proc/uptime
+	echo "$(date '+%F %T') up=${t%%.*}s $*" >> "$LOG/events"
+	if [ "$(wc -c < "$LOG/events")" -gt 65536 ]; then	# it lives on the USB stick
+		tail -n 300 "$LOG/events" > "$LOG/events.new" && mv "$LOG/events.new" "$LOG/events"
+	fi
+}
+
+rd() { [ -r "$2" ] && read -r "$1" < "$2"; }	# rd VAR FILE: VAR = the first line of FILE, if any
+
+hist() {	# one line of counters per check into $HIST, the last 40 kept; builtins only
+	ma=- urb=- tx=- rx=- reads=- sec=- st=- sr=- dt=- dr=- ix=
+	if [ -r /proc/meminfo ]; then
+		while read -r k v rest; do [ "$k" = MemAvailable: ] && { ma=$v; break; }; done < /proc/meminfo
+	fi
+	if rd ix "$N/ifindex"; then
+		rd urb "$N/device/../urbnum"		# every URB submitted to the dongle, EP0 included
+		rd tx "$N/statistics/tx_packets"
+		rd rx "$N/statistics/rx_packets"
+	fi
+	[ -r /sys/block/sda/stat ] && read -r reads x sec rest < /sys/block/sda/stat
+	if [ -r "$P/sreset" ]; then
+		while IFS=: read -r k v; do
+			case $k in
+			self_dect_tx_cnt) st=$v ;;
+			self_dect_rx_cnt) sr=$v ;;
+			tx_dma_status_cnt) dt=$v ;;
+			rx_dma_status_cnt) dr=$v ;;
+			esac
+		done < "$P/sreset"
+		if [ "$st" = - ] && [ -n "$ix" ] && [ "$ix" != "$sr_if" ]; then
+			sr_if=$ix	# 99 only sets the print flag; other values arm the driver's reset path
+			echo 99 > "$P/sreset" && event "driver hang counters on (wlan0 ifindex $ix)"
+		fi
+	fi
+	read -r t rest < /proc/uptime
+	H="${H:+$H$NL}up=${t%%.*} avail=$ma urb=$urb tx=$tx rx=$rx sda_rd=$reads sda_sect=$sec"
+	H="$H sr_tx=$st sr_rx=$sr sr_txdma=$dt sr_rxdma=$dr"
+	hn=$((hn + 1))
+	if [ "$hn" -gt 40 ]; then H=${H#*"$NL"}; hn=40; fi
+	printf '%s\n' "$H" > "$HIST"
+}
+
+guard() {	# guard WHAT HALF_SECONDS: wait for the background job $!; 2 = it has not returned
+	g=$! i=0 st=
+	while [ "$i" -lt "$2" ]; do
+		kill -0 "$g" 2>/dev/null || break
+		st=
+		read -r x x st rest 2>/dev/null < "/proc/$g/stat"
+		[ "$st" = Z ] && break
+		$SLEEP 0.5; i=$((i + 1))
+	done
+	if [ "$i" -ge "$2" ]; then
+		w=
+		read -r w 2>/dev/null < "/proc/$g/wchan"
+		event "$1 has not returned after $(($2 / 2)) s (state ${st:-?}, wchan ${w:-?})"
+		return 2
+	fi
+	wait "$g"
+}
+
+snapshot() {	# snapshot full|quick HALF_SECONDS: lux-wifi-snapshot to stdout, bounded
+	if [ -x "$SNAP" ]; then
+		"$SNAP" "$1" &
+		guard "lux-wifi-snapshot $1" "$2"
+	else
+		echo "(no $SNAP)"; echo "-- memory"; cat /proc/meminfo /proc/swaps
+	fi
+}
+
+save_log() {	# a full report; the first one of an outage becomes REPORT (after_step appends to it)
+	F=$LOG/$(date +%Y%m%d-%H%M%S)-up$UP-$1.txt
+	[ "$1" = lost ] && REPORT=$F
+	{
+		echo "== lux-netwatch: $1 at uptime $UP s; gateway $armed silent since uptime $since s"
+		echo "-- history (one line per check, oldest first; urb: URBs submitted to the dongle;"
+		echo "   sda: reads and sectors read from the stick; sr_*: the driver's hang counters)"
+		cat "$HIST"
+		echo "-- link"; ip link show "$IF"; ip addr show "$IF"; ip route
+		echo "-- wireless"; cat /proc/net/wireless /proc/net/dev
+		echo "-- processes"; ps
+		echo "-- modules"; cat /proc/modules
+		echo "-- usb"
+		for d in /sys/bus/usb/devices/*; do
+			[ -r "$d/idVendor" ] && echo "${d##*/} $(cat "$d/idVendor"):$(cat "$d/idProduct")" \
+				"dev $(cat "$d/devnum") $(cat "$d/product" 2>/dev/null)"
+		done
+		snapshot full 400
+		echo "-- kernel log"; dmesg | tail -n 300
+		echo "-- syslog"; tail -n 150 /var/log/messages
+	} > "$F" 2>&1
+	ls -t "$LOG"/*.txt 2>/dev/null | tail -n +13 | xargs -r rm -f	# keep the 12 newest
+	sync
+}
+
+after_step() {	# a short snapshot appended to the outage's report after a step that did not help
+	{
+		echo "== after step $step (round $round) at uptime $UP s"
+		snapshot quick 60
+		echo "-- kernel log (last 30 lines)"; dmesg | tail -n 30
+	} >> "$REPORT" 2>&1
+	sync
+}
+
+restart_net() {	# $1 = reload: also unload the Wi-Fi module
+	pw=$(cat /run/wpa_supplicant.pid 2>/dev/null)
+	[ -f /run/udhcpc.wlan0.pid ] && kill "$(cat /run/udhcpc.wlan0.pid)" 2>/dev/null
+	rm -f /run/udhcpc.wlan0.pid
+	[ -n "$pw" ] && kill "$pw" 2>/dev/null
+	i=0
+	while [ -n "$pw" ] && kill -0 "$pw" 2>/dev/null && [ $i -lt 10 ]; do $SLEEP 0.5; i=$((i + 1)); done
+	ip link set "$IF" down 2>/dev/null
+	if [ -n "$1" ]; then
+		rmmod 8733bu 2>/dev/null &
+		guard "rmmod 8733bu" 60
+		case $? in
+		0) ;;
+		2) return 2 ;;
+		*) event "rmmod 8733bu failed: in use (Wi-Fi Direct?) or the USB side is stuck" ;;
+		esac
+		$SLEEP 2
+	fi
+	[ -d /run/lux-net.lock ] && event "a network worker from before is still pending (/run/lux-net.lock)"
+	/etc/lux.d/20-net.sh >/dev/null 2>&1
+	return 0
+}
+
+[ -e /etc/lux-netwatch.disable ] && exit 0
+mkdir -p "$LOG" || exit 1
+armed= miss=0 down=0 step=0 next=0 since=0 gap=$GAP n=0 round=0 t3=0 stuck= dmastuck= gaveup= H= hn=0 sr_if=
+idle=
+REPORT=/dev/null
+while :; do
+	if [ "$ITER" -gt 0 ]; then n=$((n + 1)); [ "$n" -gt "$ITER" ] && exit 0; fi
+	$SLEEP "$INTERVAL"
+	hist
+	if reachable; then
+		if [ "$down" = 1 ]; then now; event "network back after $((UP - since)) s (step $step)"; fi
+		[ "$GW" = "$armed" ] || event "watching gateway $GW"
+		armed=$GW miss=0 down=0 step=0 gap=$GAP round=0 stuck= dmastuck= gaveup= idle=
+		continue
+	fi
+	[ -n "$armed" ] || continue
+	if [ -n "$GW" ] && [ "$GW" != "$armed" ]; then
+		event "gateway is now $GW: waiting for its first answer"
+		armed= miss=0 down=0 step=0 gap=$GAP round=0 stuck= dmastuck= gaveup= idle=
+		continue
+	fi
+	if switched_off; then miss=0; continue; fi
+	miss=$((miss + 1))
+	[ "$miss" -ge "$MISSES" ] || continue
+	if [ "$down" = 0 ] && unassociated; then	# asked again after the next $MISSES checks
+		[ "$idle" = 1 ] || event "not connected to an access point (wpa_state=$ws) and other" \
+			"networks are in range: nothing to repair"
+		idle=1 miss=0
+		continue
+	fi
+	now
+	if [ "$down" = 0 ]; then
+		down=1 since=$((UP - miss * INTERVAL)) next=$UP
+		event "gateway $armed silent for $((miss * INTERVAL)) s"
+		save_log lost		# the snapshot comes before any step
+		v=$(grep -m 1 '^== verdict: ' "$REPORT" 2>/dev/null)
+		case $v in *"pipe stuck"*) stuck=1; event "${v#== verdict: }: steps 1-2 skipped" ;; esac
+		case $v in *"dma"[0-7]" cntl "*) dmastuck=1 ;; esac
+		now
+	fi
+	[ "$gaveup" = 1 ] && continue
+	[ "$UP" -ge "$next" ] || continue
+	if [ "$step" -lt 3 ]; then step=$((step + 1)); fi
+	[ "$step" -le 2 ] && [ "$stuck" = 1 ] && step=3
+	if [ "$step" = 1 ] && ! wpa_cli -p "$CTRL" -i "$IF" ping 2>/dev/null | grep -q PONG; then
+		step=2
+	fi
+	rc=0
+	case $step in
+	1)	event "step 1: wpa_supplicant reassociate"
+		wpa_cli -p "$CTRL" -i "$IF" reassociate >/dev/null 2>&1
+		next=$UP ;;
+	2)	event "step 2: restart wpa_supplicant and DHCP"
+		restart_net
+		next=$UP ;;
+	*)	round=$((round + 1)) t3=$UP
+		next=$((t3 + gap))
+		gap=$((gap * 2))
+		[ "$gap" -gt "$GAP_MAX" ] && gap=$GAP_MAX
+		event "step 3: reload the Wi-Fi module (round $round of $ROUNDS)"
+		restart_net reload; rc=$? ;;
+	esac
+	if [ "$rc" = 2 ]; then
+		gaveup=1
+		now; event "needs reboot: a recovery step hangs in the kernel (no further steps)"
+		save_log needs-reboot
+		continue
+	fi
+	$SLEEP "$SETTLE"
+	reachable && continue
+	now
+	after_step
+	if [ "$step" = 3 ] && [ "$round" = 1 ]; then
+		save_log after-reload
+		if [ "$dmastuck" = 1 ]; then
+			v=$(grep -m 1 '^== verdict: ' "$F" 2>/dev/null)
+			case $v in
+			*"dma"[0-7]" cntl "*)
+				gaveup=1
+				event "needs reboot: bus-2 MUSB HS-DMA still wedged after reload (${v#== verdict: })"
+				continue ;;
+			esac
+		fi
+	fi
+	if [ "$step" = 3 ] && [ "$round" -ge "$ROUNDS" ]; then
+		gaveup=1
+		event "needs reboot: $ROUNDS rounds of module reload did not bring the network back"
+		save_log needs-reboot
+	fi
+done

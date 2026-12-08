@@ -1,0 +1,8 @@
+assets.c
+build/
+lang/*.lcf
+engine_test
+engine_test.mips
+luxchess
+luxchess-host
+luxchess-sf

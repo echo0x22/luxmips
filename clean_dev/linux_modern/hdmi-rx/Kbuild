@@ -1,0 +1,3 @@
+obj-m += hc16xx-hdmirx.o
+hc16xx-hdmirx-y := hdmirx_main.o hdmirx_core.o hdmirx_ddc.o
+ccflags-y += -I$(src)/../golden-port/include

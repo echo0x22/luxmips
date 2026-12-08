@@ -1,0 +1,22 @@
+# luxpad (controller setup): the prompts mkassets.py renders into the language packs; en.lang is the master.
+# "BACK" is the remote's key and stays as it is.
+@code = tr
+@rtl = 0
+title = Kumanda kurulumu
+done = Tamam! Tuşlar kaydedildi
+footer = Kumandada BACK: çıkış
+step.triangle = Sağdaki ÜST tuşa basın
+step.circle = Sağdaki SAĞ tuşa basın
+step.cross = Sağdaki ALT tuşa basın
+step.square = Sağdaki SOL tuşa basın
+step.l1 = Üst omuz tuşu, SOL
+step.r1 = Üst omuz tuşu, SAĞ
+step.l2 = Alt tetik, SOL (arkadaki)
+step.r2 = Alt tetik, SAĞ (arkadaki)
+step.options = Dokunmatik yüzeyin SAĞINDAKİ küçük tuş
+step.create = Dokunmatik yüzeyin SOLUNDAKİ küçük tuş
+step.ps = Logolu yuvarlak tuş
+step.touchpad = Büyük dokunmatik yüzeye bastırın
+step.left_up = Sol çubuk sonuna kadar YUKARI
+step.right_right = Sağ çubuk sonuna kadar SAĞA
+step.dpad_up = Soldaki yön tuşları: YUKARI

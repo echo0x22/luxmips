@@ -1,0 +1,19 @@
+diff --git a/classlib/src/main/java/org/teavm/classlib/java/lang/reflect/TConstructor.java b/classlib/src/main/java/org/teavm/classlib/java/lang/reflect/TConstructor.java
+index 766e442..71aeac3 100644
+--- a/classlib/src/main/java/org/teavm/classlib/java/lang/reflect/TConstructor.java
++++ b/classlib/src/main/java/org/teavm/classlib/java/lang/reflect/TConstructor.java
+@@ -62,9 +62,13 @@ public class TConstructor<T> extends TExecutable implements TMember {
+             throw new TIllegalArgumentException();
+         }
+         validateArgs(initargs);
+-        declaringClass.initialize();
+ 
++        // Allocate before the call to initialize(), not after it: methodInfo.call() is an intrinsic
++        // and not a call site for the GC shadow stack, so the new object is only registered as a
++        // root (and pinned) if a real call follows its allocation. Without one, a collection inside
++        // the constructor freed or moved the object under construction.
+         var instance = declaringClass.getClassInfo().newInstance();
++        declaringClass.initialize();
+         methodInfo.call(instance, initargs);
+         return (T) instance;
+     }

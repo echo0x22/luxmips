@@ -1,0 +1,59 @@
+# luxcdb (Luanti content from ContentDB): Français. English (en.lang) is the master; every language has the same keys.
+# Texts luxcdb writes into the files LuxMenu shows (done file, games.tsv). Installed as
+# /usr/share/luxmips/lang/luxcdb/fr.lang; luxi18n.py check luxmips/src/luxcdb/lang
+@code = fr
+
+# Errors in /run/luxcdb/done that LuxMenu shows as they are (codes space, type, exists)
+err.space_needs = Nécessite %llu Mo, %lld Mo libres
+
+# any other "space" error (the technical text goes to the log)
+err.no_space = La clé USB est pleine
+err.type_none = Aucun mod, pack de mods ou jeu valide trouvé
+
+# %s: what it is instead (type.*)
+err.type_not_txp = Pas un pack de textures (%s)
+
+# first %s: the type asked for, second: the type found (type.*)
+err.type_wrong = Attendu : %s, trouvé : %s
+
+# %s: the package name
+err.type_folder = Installation : aucun nom de dossier adapté pour %s
+
+# first %s: the type (type.*), second: the folder name
+err.exists = Un autre contenu (%s) nommé %s est installé
+
+# any other "exists" error
+err.exists_folder = Un dossier de ce nom existe déjà
+
+# content types in the messages above
+type.nothing = rien
+type.mod = mod
+type.modpack = pack de mods
+type.game = jeu
+type.texture_pack = pack de textures
+type.unknown = inconnu
+
+# Notes of the catalogue (catalog/catalog.tsv, "note" column) and of built-in games: the key is
+# "note." + the English note in lower case, every run of other characters as "_", at most 48
+# characters (cdb_note() in cdb_util.c); a note without a key stays English
+note.built_in = Intégré
+note.builds_16_levels_on_the_first_start = Construit 16 niveaux au premier lancement
+note.classic_minetest_its_mapgen_gc_comes_from_patch_ = Minetest classique ; le GC du générateur de carte vient du correctif 0007
+note.content_alcohol_tobacco = Contenu : alcool, tabac
+note.content_alcohol_tobacco_gambling_gore_horror_vio = Contenu : alcool, tabac, jeux d'argent, gore, horreur, violence
+note.contentdb_serves_release_0_4_to_5_18 = ContentDB fournit la version 0.4 pour 5.18
+note.content_horror = Contenu : horreur
+note.crashes_on_5_18 = Plante sous 5.18
+note.crashes_on_5_18_strict_vectors = Plante sous 5.18 (vecteurs stricts)
+note.crashes_on_v6 = Plante avec v6
+note.does_not_load = Ne se charge pas
+note.garbage_collector_churn = Ramasse-miettes très sollicité
+note.gore_garbage_collector_churn = Gore ; ramasse-miettes très sollicité
+note.if_the_first_start_fails_start_it_again = Si le premier lancement échoue, relancez-le
+note.images_106_mb_as_shipped = Images de 106 Mo telles que livrées
+note.images_94_mb_22_mb_even_at_256_px_crashes_on_v6 = Images de 94 Mo : +22 Mo même à 256 px ; plante avec v6
+note.learn_the_basics = Apprendre les bases
+note.lua_heap_grew_to_313_mb_in_15_s = Le tas Lua a atteint 313 Mo en 15 s
+note.needs_a_trusted_mod_ffi = Nécessite un mod de confiance (FFI)
+note.server_10_24x_minetest_game_at_idle = Serveur au repos : 10 à 24 fois Minetest Game
+note.survival_sim = Simulation de survie

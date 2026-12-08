@@ -1,0 +1,13 @@
+cmake_minimum_required(VERSION 3.16)
+project(luxmirror LANGUAGES C)
+foreach(part mdnsd llhttp playfair fairplay_v2)
+  add_subdirectory("${UXPLAY}/lib/${part}" "uxplay/${part}")
+endforeach()
+add_subdirectory("${UXPLAY}/lib" uxplay/lib)
+add_executable(luxmirror receiver.c)
+if(NOT "$ENV{LUX_RELINK_DIR}" STREQUAL "")
+  set_property(TARGET luxmirror PROPERTY RULE_LAUNCH_LINK
+    "python3 \"${CMAKE_CURRENT_SOURCE_DIR}/../relink/capture.py\" --strip-after luxairmirror --")
+endif()
+target_include_directories(luxmirror PRIVATE "${UXPLAY}/lib")
+target_link_libraries(luxmirror PRIVATE airplay m)

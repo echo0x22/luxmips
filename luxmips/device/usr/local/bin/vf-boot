@@ -1,0 +1,250 @@
+#!/bin/sh
+# vf-boot — choose the next VF320 operating system from inside Linux.
+#
+#   vf-boot status                  show loader mode, trial marker and slot pairs
+#   vf-boot linux        [--reboot] one-shot Linux trial (fails closed to HCRTOS)
+#   vf-boot linux-persist[--reboot] keep booting Linux (loader mode "auto")
+#   vf-boot commit                  same as linux-persist: Linux validated
+#   vf-boot hcrtos       [--reboot] boot the SPI HCRTOS firmware next
+#   vf-boot previous     [--reboot] boot vmlinux.uImage.prev + dtb_prev.bin next
+#   vf-boot fota FILE    [--reboot] stage an HCFOTA package (bootloader, eromfs or
+#                                   firmware); the loader verifies and flashes it
+#                                   once on the next boot, no HCRTOS involved
+#   vf-boot fota-status             result of the last staged package
+#   vf-boot fota-cancel             withdraw a staged package
+#   vf-boot loader                  copy VFBOOT:/vf320.loader (the loader writes it at every
+#                                   boot: "OmniBoot <version> · DDR3-<MHz>") to
+#                                   /etc/luxmips/loader, which the menu shows
+#   vf-boot chime [LEVEL|mute|default]
+#                                   loader boot-chime level (VFBOOT:/vf320.chime): a luxvol
+#                                   level 0..30, "mute", or "default" (remove the file); no
+#                                   argument prints it. luxvol keeps it in step automatically.
+#
+# Writes only VFBOOT:/vf320.boot (and removes a stale vf320.trial after the new
+# mode is published and read back), exactly as scripts/vf320_boot_select.sh does
+# from the laptop and the HCRTOS shell does via vf320sh.py --boot-os. The
+# bootloader contract is clean_dev/bootloader/docs/USB_ROLLBACK.md.
+#
+# chime contract (loader side: apps-bootloader cmd/showlogo.c, showlogo_chime_choose_peak,
+# loader 2026-11-17 or later): first line "mute" or a level 0..30; missing or malformed = the
+# loader's default (-8 dB from the old chime). Written only when the value changes.
+#
+# fota contract (loader side: apps-bootloader cmd/upgrade.c, vf320_stick_fota):
+# vf320-fota.bin + vf320.fota "<size> <crc32>"; the loader writes vf320.fota.run
+# before flashing and .ok/.fail after. Needs a loader that knows the contract
+# (stickfota, 2026-11-16 or later); an older one simply ignores the request.
+#
+# VF_BOOT_DIR overrides the mounted VFBOOT directory (tests);
+# VF_BOOT_REBOOT overrides the reboot command (tests).
+set -u
+
+VFBOOT=${VF_BOOT_DIR:-/mnt/vfboot}
+VFBOOT_DEVICE=/dev/sda1
+# under the stick guard (luxstick) the partition is reached through its device-mapper device
+[ ! -b /dev/lux/boot ] || VFBOOT_DEVICE=$(readlink -f /dev/lux/boot)
+
+die() { echo "vf-boot: $*" >&2; exit 1; }
+
+mount_vfboot() {
+	[ -n "${VF_BOOT_DIR:-}" ] && { [ -d "$VFBOOT" ] || die "$VFBOOT missing"; return 0; }
+	while read -r source target fstype rest; do
+		[ "$target" = "$VFBOOT" ] || continue
+		[ "$source" = "$VFBOOT_DEVICE" ] && [ "$fstype" = vfat ] && return 0
+		die "$VFBOOT is mounted from $source ($fstype), not $VFBOOT_DEVICE vfat"
+	done < /proc/mounts
+	case "$(blkid "$VFBOOT_DEVICE" 2>/dev/null)" in
+		*'LABEL="VFBOOT"'*'TYPE="vfat"'*|*'TYPE="vfat"'*'LABEL="VFBOOT"'*) ;;
+		*) die "$VFBOOT_DEVICE is not the VFBOOT vfat partition" ;;
+	esac
+	mkdir -p "$VFBOOT"
+	modprobe nls_cp437 2>/dev/null; modprobe nls_iso8859_1 2>/dev/null
+	modprobe vfat 2>/dev/null
+	mount -t vfat "$VFBOOT_DEVICE" "$VFBOOT" || die "cannot mount $VFBOOT_DEVICE"
+}
+
+pair_ok() { [ -f "$VFBOOT/$1" ] && [ -f "$VFBOOT/$2" ]; }
+
+current_mode() {
+	[ -f "$VFBOOT/vf320.boot" ] || { echo "auto(absent)"; return; }
+	m=$(head -c 16 "$VFBOOT/vf320.boot" | tr -d '\r\n')
+	case "$m" in auto|hcrtos|previous|trial) echo "$m" ;; *) echo "auto(malformed)" ;; esac
+}
+
+status() {
+	mode=$(current_mode)
+	marker=absent; [ -e "$VFBOOT/vf320.trial" ] && marker=present
+	cur=missing; pair_ok vmlinux.uImage dtb.bin && cur=ok
+	prev=missing; pair_ok vmlinux.uImage.prev dtb_prev.bin && prev=ok
+	if [ "$marker" = present ] || [ "$mode" = hcrtos ]; then next=hcrtos
+	elif [ "$mode" = previous ]; then next=$([ "$prev" = ok ] && echo linux-previous || echo hcrtos)
+	elif [ "$cur" = ok ]; then next=linux
+	elif [ "$prev" = ok ] && [ "$mode" != trial ]; then next=linux-previous
+	else next=hcrtos; fi
+	echo "vfboot=$VFBOOT mode=$mode trial_marker=$marker current_pair=$cur previous_pair=$prev next_boot=$next"
+}
+
+publish() { # keyword
+	tmp="$VFBOOT/.vf320.boot.tmp"
+	printf '%s\n' "$1" > "$tmp" || die "cannot write $tmp"
+	sync
+	mv -f "$tmp" "$VFBOOT/vf320.boot" || die "cannot publish vf320.boot"
+	sync
+	[ "$(cat "$VFBOOT/vf320.boot")" = "$1" ] || die "vf320.boot readback mismatch"
+	# Only now drop a stale fail-closed marker: a failed publish keeps HCRTOS safe.
+	if [ -e "$VFBOOT/vf320.trial" ]; then
+		rm -f "$VFBOOT/vf320.trial" || die "cannot remove vf320.trial"
+		sync
+	fi
+}
+
+# zlib CRC32 of stdin as 8 hex digits: it is the first word of the gzip trailer.
+crc32_stdin() { gzip -1 -c | tail -c 8 | hexdump -n 4 -e '1/4 "%08x"'; }
+
+loader_sync() {
+	dst=${VF_BOOT_LOADER_FILE:-/etc/luxmips/loader}
+	if [ ! -f "$VFBOOT/vf320.loader" ]; then
+		echo "loader=unknown (no vf320.loader; loader older than 2611171200)"
+		return 0
+	fi
+	line=$(head -n 1 "$VFBOOT/vf320.loader" | tr -d '\r' | head -c 120)
+	[ -n "$line" ] || { echo "loader=unknown (empty vf320.loader)"; return 0; }
+	if [ "$(cat "$dst" 2>/dev/null)" != "$line" ]; then
+		mkdir -p "$(dirname "$dst")" || die "cannot create $(dirname "$dst")"
+		printf '%s\n' "$line" > "$dst.tmp" && mv -f "$dst.tmp" "$dst" || die "cannot write $dst"
+	fi
+	echo "loader=$line"
+}
+
+chime_status() {
+	if [ -f "$VFBOOT/vf320.chime" ]; then
+		echo "chime=$(head -c 16 "$VFBOOT/vf320.chime" | tr -d '\r\n')"
+	else
+		echo "chime=default"
+	fi
+}
+
+chime_publish() { # word
+	[ -f "$VFBOOT/vf320.chime" ] && [ "$(cat "$VFBOOT/vf320.chime")" = "$1" ] && return 0
+	tmp="$VFBOOT/.vf320.chime.tmp"
+	printf '%s\n' "$1" > "$tmp" || die "cannot write $tmp"
+	sync
+	mv -f "$tmp" "$VFBOOT/vf320.chime" || die "cannot publish vf320.chime"
+	sync
+	[ "$(cat "$VFBOOT/vf320.chime")" = "$1" ] || die "vf320.chime readback mismatch"
+}
+
+fota_status() {
+	state=none
+	[ -e "$VFBOOT/vf320.fota" ] && state=staged
+	[ -e "$VFBOOT/vf320.fota.run" ] && state=interrupted
+	[ -e "$VFBOOT/vf320.fota.fail" ] && state=FAILED
+	[ -e "$VFBOOT/vf320.fota.ok" ] && state=ok
+	what=$(cat "$VFBOOT/vf320.fota.ok" "$VFBOOT/vf320.fota.fail" "$VFBOOT/vf320.fota.run" \
+		"$VFBOOT/vf320.fota" 2>/dev/null | head -1)
+	echo "fota=$state${what:+ package=\"$what\"}"
+}
+
+fota_stage() { # file
+	src=$1
+	[ -f "$src" ] || die "no such file: $src"
+	size=$(stat -c %s "$src") || die "cannot stat $src"
+	[ "$size" -ge 4096 ] && [ "$size" -le 16777216 ] || die "implausible package size $size"
+	# HCFOTA header CRC: CRC32 of the whole file with its first four bytes zeroed.
+	stored=$(hexdump -n 4 -e '1/4 "%08x"' "$src")
+	calc=$( { printf '\0\0\0\0'; tail -c +5 "$src"; } | crc32_stdin)
+	[ "$stored" = "$calc" ] || die "not a valid HCFOTA package (header crc $stored, computed $calc)"
+	crc=$(crc32_stdin < "$src")
+	avail=$(df -k "$VFBOOT" | awk 'NR==2 {print $4}')
+	old=0; [ -f "$VFBOOT/vf320-fota.bin" ] && old=$(( $(stat -c %s "$VFBOOT/vf320-fota.bin") / 1024 ))
+	[ $(( avail + old )) -gt $(( size / 1024 + 1024 )) ] || die "not enough room on VFBOOT"
+	# Withdraw anything older first, so the loader can never pair a new request
+	# with an old package or meet a stale .run marker.
+	rm -f "$VFBOOT/vf320.fota" "$VFBOOT/.vf320.fota.tmp" || die "cannot withdraw the old request"
+	sync
+	rm -f "$VFBOOT/vf320.fota.run" "$VFBOOT/vf320.fota.ok" "$VFBOOT/vf320.fota.fail" \
+		"$VFBOOT/vf320-fota.bin" || die "cannot clear old fota files"
+	cp "$src" "$VFBOOT/vf320-fota.bin" || die "cannot copy the package to VFBOOT"
+	sync
+	echo 3 > /proc/sys/vm/drop_caches 2>/dev/null	# read back from the stick, not the page cache
+	back=$(crc32_stdin < "$VFBOOT/vf320-fota.bin")
+	[ "$back" = "$crc" ] && [ "$(stat -c %s "$VFBOOT/vf320-fota.bin")" = "$size" ] ||
+		{ rm -f "$VFBOOT/vf320-fota.bin"; die "package readback mismatch ($back != $crc)"; }
+	printf '%s %s\n' "$size" "$crc" > "$VFBOOT/.vf320.fota.tmp" || die "cannot write the request"
+	sync
+	mv -f "$VFBOOT/.vf320.fota.tmp" "$VFBOOT/vf320.fota" || die "cannot publish the request"
+	sync
+	[ "$(cat "$VFBOOT/vf320.fota")" = "$size $crc" ] || die "request readback mismatch"
+	echo "vf-boot: staged $src ($size bytes, crc32 $crc, version $(hexdump -s 8 -n 4 -e '1/4 "%u"' "$src"));" \
+		"the loader flashes it on the next boot if that version is newer than the installed one"
+}
+
+cmd=${1:-status}
+if [ "$cmd" = loader ]; then
+	[ $# -eq 1 ] || die "usage: vf-boot loader"
+	mount_vfboot
+	loader_sync
+	exit 0
+fi
+if [ "$cmd" = chime ]; then
+	[ $# -le 2 ] || die "usage: vf-boot chime [LEVEL|mute|default]"
+	mount_vfboot
+	case "${2:-}" in
+		"") ;;
+		default)
+			rm -f "$VFBOOT/vf320.chime" "$VFBOOT/.vf320.chime.tmp" || die "cannot remove vf320.chime"
+			sync ;;
+		mute) chime_publish mute ;;
+		*[!0-9]*) die "chime level must be 0..30, mute or default" ;;
+		*)
+			level=$(echo "$2" | sed 's/^0*//'); [ -n "$level" ] || level=0
+			[ ${#level} -le 2 ] && [ "$level" -le 30 ] || die "chime level must be 0..30"
+			chime_publish "$level" ;;
+	esac
+	chime_status
+	exit 0
+fi
+if [ "$cmd" = fota ]; then
+	[ $# -ge 2 ] && [ $# -le 3 ] || die "usage: vf-boot fota FILE [--reboot]"
+	[ "${3:-}" = "" ] || [ "${3:-}" = --reboot ] || die "unknown option ${3:-}"
+	mount_vfboot
+	fota_stage "$2"
+	if [ "${3:-}" = --reboot ]; then
+		echo "vf-boot: rebooting; do not cut power until Linux is back"
+		sync
+		eval "${VF_BOOT_REBOOT:-reboot}"
+	fi
+	exit 0
+fi
+reboot=0
+[ "${2:-}" = --reboot ] && reboot=1
+[ $# -le 2 ] || die "usage: vf-boot status|linux|linux-persist|commit|hcrtos|previous [--reboot]"
+[ "${2:-}" = "" ] || [ "$reboot" = 1 ] || die "unknown option ${2:-}"
+
+case "$cmd" in
+	status) mount_vfboot; status; fota_status; chime_status; exit 0 ;;
+	fota-status) mount_vfboot; fota_status; exit 0 ;;
+	fota-cancel)
+		mount_vfboot
+		rm -f "$VFBOOT/vf320.fota" "$VFBOOT/.vf320.fota.tmp" || die "cannot withdraw the request"
+		sync
+		rm -f "$VFBOOT/vf320-fota.bin"; sync
+		fota_status; exit 0 ;;
+	linux) word=trial ;;
+	linux-persist|commit) word=auto ;;
+	hcrtos) word=hcrtos ;;
+	previous) word=previous ;;
+	*) die "unknown mode '$cmd' (status|linux|linux-persist|commit|hcrtos|previous)" ;;
+esac
+
+mount_vfboot
+case "$word" in
+	trial|auto) pair_ok vmlinux.uImage dtb.bin || die "current kernel/DTB pair incomplete" ;;
+	previous) pair_ok vmlinux.uImage.prev dtb_prev.bin || die "previous kernel/DTB pair incomplete" ;;
+esac
+publish "$word"
+status
+if [ "$reboot" = 1 ]; then
+	echo "vf-boot: rebooting"
+	sync
+	eval "${VF_BOOT_REBOOT:-reboot}"
+fi

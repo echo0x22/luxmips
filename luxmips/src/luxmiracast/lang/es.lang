@@ -1,0 +1,23 @@
+# luxmiracast: Español (es); English (en.lang) is the source, the keys and printf conversions match it.
+@code = es
+@name = Español
+@rtl = 0
+
+mc.ready.who = Listo en Wi-Fi. Pulsa OK para aceptar una conexión.
+mc.ready.lan = PC y Android: Win+K, Pantalla inalámbrica / LuxLink o GNOME Network Displays.
+mc.p2p_state = Wi-Fi Direct %s
+mc.net_state = Red %s
+mc.on = sí
+mc.off = no
+mc.ask.title = Un dispositivo
+mc.ask.p2p = Quiere mostrar su pantalla aquí (Wi-Fi Direct)
+mc.ask.lan = Quiere mostrar su pantalla aquí (red)
+mc.ask.pin = Escribe este PIN en el dispositivo.
+mc.ask.ok = Pulsa OK para permitir a este emisor.
+mc.ask.deny = BACK rechaza la solicitud.
+mc.msg.back = BACK vuelve a Transmitir.
+mc.connecting.title = Conectando…
+mc.ended.title = Transmisión terminada
+mc.ended.who = Listo para una nueva conexión.
+mc.stopping.title = Deteniendo…
+mc.playing = BACK detiene

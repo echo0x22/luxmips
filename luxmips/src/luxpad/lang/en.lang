@@ -1,0 +1,22 @@
+# luxpad (controller setup): the prompts mkassets.py renders into the language packs; en.lang is the master.
+# "BACK" is the remote's key and stays as it is.
+@code = en
+@rtl = 0
+title = Controller setup
+done = Done! The buttons are saved
+footer = BACK on the remote: exit
+step.triangle = Press the TOP face button
+step.circle = Press the RIGHT face button
+step.cross = Press the BOTTOM face button
+step.square = Press the LEFT face button
+step.l1 = Left shoulder bumper (L1)
+step.r1 = Right shoulder bumper (R1)
+step.l2 = Left trigger (L2)
+step.r2 = Right trigger (R2)
+step.options = Small button RIGHT of the touchpad
+step.create = Small button LEFT of the touchpad
+step.ps = The round button with the logo
+step.touchpad = Press down on the big touchpad
+step.left_up = Left stick all the way UP
+step.right_right = Right stick all the way RIGHT
+step.dpad_up = D-pad on the left: UP

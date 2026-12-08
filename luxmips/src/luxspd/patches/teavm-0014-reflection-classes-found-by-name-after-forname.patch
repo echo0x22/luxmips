@@ -1,0 +1,40 @@
+diff --git a/core/src/main/java/org/teavm/reflection/ReflectionDependencyListener.java b/core/src/main/java/org/teavm/reflection/ReflectionDependencyListener.java
+index cdb401a..65f4c89 100644
+--- a/core/src/main/java/org/teavm/reflection/ReflectionDependencyListener.java
++++ b/core/src/main/java/org/teavm/reflection/ReflectionDependencyListener.java
+@@ -139,6 +139,8 @@ public class ReflectionDependencyListener extends AbstractDependencyListener {
+     private Set<MethodReference> virtualMethods = new HashSet<>();
+     private Set<MethodReference> virtualCallSites = new HashSet<>();
+     private Set<String> classesFoundByName = new HashSet<>();
++    // luxspd: every Class.forName result; each class found by name later is propagated to them too
++    private List<DependencyNode> forNameResults = new ArrayList<>();
+     private Set<MethodReference> calledMethods = new HashSet<>();
+     private Set<FieldReference> readFields = new HashSet<>();
+     private Set<FieldReference> writtenFields = new HashSet<>();
+@@ -215,6 +217,12 @@ public class ReflectionDependencyListener extends AbstractDependencyListener {
+                 if (reflectionSuppliers.stream().anyMatch(s -> s.isClassFoundByName(reflectionContext, className))) {
+                     if (classesFoundByName.add(className)) {
+                         agent.linkClass(className);
++                        // luxspd: a class reached after Class.forName was reached must flow out of it
++                        // as well, or its Class object never reaches getDeclaredConstructors() and the
++                        // class gets no reflection data: newInstance() of a class found by name failed
++                        for (var result : List.copyOf(forNameResults)) {
++                            result.propagate(agent.getType(ValueType.object(className)));
++                        }
+                     }
+                 }
+             }
+@@ -401,8 +409,11 @@ public class ReflectionDependencyListener extends AbstractDependencyListener {
+             });
+         } else if (method.getReference().equals(forName) || method.getReference().equals(forNameShort)) {
+             method.getResult().propagate(agent.getType(ValueType.object("java.lang.Class")));
+-            for (var className : classesFoundByName) {
+-                method.getResult().getClassValueNode().propagate(agent.getType(ValueType.object(className)));
++            // luxspd: the classes found by name so far, and (forNameResults) every one found later
++            var result = method.getResult().getClassValueNode();
++            forNameResults.add(result);
++            for (var className : List.copyOf(classesFoundByName)) {
++                result.propagate(agent.getType(ValueType.object(className)));
+             }
+         } else if (method.getReference().equals(fieldGetType)
+                 || method.getReference().equals(METHOD_GET_RETURN_TYPE)) {

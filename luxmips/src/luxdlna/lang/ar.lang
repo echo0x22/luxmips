@@ -1,0 +1,13 @@
+# luxdlna: العربية (ar); English (en.lang) is the source, the keys and printf conversions match it.
+@code = ar
+@name = العربية
+@rtl = 1
+
+dlna.caps = فيديو من المشغّلات
+dlna.ask.title = تشغيل هذا الفيديو؟
+dlna.ask.line1 = اضغط OK للسماح لهذا المرسل.
+dlna.failed = تعذر تشغيل البث.
+dlna.ready = جاهز على Wi-Fi
+dlna.ready.line1 = اختر %s في تطبيق DLNA.
+dlna.line2 = صوت AAC / Opus بمستوى صوت النظام. BACK للإغلاق.
+dlna.label = فيديو من المشغّلات

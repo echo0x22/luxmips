@@ -1,0 +1,13 @@
+# luxdlna: Français (fr); English (en.lang) is the source, the keys and printf conversions match it.
+@code = fr
+@name = Français
+@rtl = 0
+
+dlna.caps = Vidéo depuis un lecteur
+dlna.ask.title = Lire cette vidéo ?
+dlna.ask.line1 = Appuyez sur OK pour autoriser cet expéditeur.
+dlna.failed = Le flux n'a pas pu être lu.
+dlna.ready = Prêt sur le Wi-Fi
+dlna.ready.line1 = Choisissez %s dans une appli DLNA.
+dlna.line2 = AAC / Opus au volume du système. BACK ferme.
+dlna.label = Vidéo depuis un lecteur

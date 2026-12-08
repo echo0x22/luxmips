@@ -1,0 +1,23 @@
+# luxmiracast: Türkçe (tr); English (en.lang) is the source, the keys and printf conversions match it.
+@code = tr
+@name = Türkçe
+@rtl = 0
+
+mc.ready.who = Wi-Fi'de hazır. Bağlantıyı kabul etmek için OK'e basın.
+mc.ready.lan = PC ve Android: Win+K, Kablosuz ekran / LuxLink veya GNOME Network Displays.
+mc.p2p_state = Wi-Fi Direct %s
+mc.net_state = Ağ %s
+mc.on = açık
+mc.off = kapalı
+mc.ask.title = Bir cihaz
+mc.ask.p2p = Ekranını burada göstermek istiyor (Wi-Fi Direct)
+mc.ask.lan = Ekranını burada göstermek istiyor (ağ)
+mc.ask.pin = Bu PIN'i cihaza girin.
+mc.ask.ok = Bu göndericiye izin vermek için OK'e basın.
+mc.ask.deny = BACK isteği reddeder.
+mc.msg.back = BACK Yansıt'a döner.
+mc.connecting.title = Bağlanıyor…
+mc.ended.title = Yansıtma bitti
+mc.ended.who = Yeni bir bağlantıya hazır.
+mc.stopping.title = Durduruluyor…
+mc.playing = BACK durdurur

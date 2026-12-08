@@ -1,0 +1,14 @@
+# LuxMIPS /etc/profile
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+export PS1='\[\033[1;33m\]\u@luxmips\[\033[0m\]:\w\$ '
+export PAGER=less EDITOR=vi
+umask 022
+
+alias ll='ls -la'
+alias fetch='luxfetch'
+
+# LuxTerm: mirror interactive SSH logins on the wall (off: touch /etc/luxterm.disable)
+[ -r /usr/share/luxterm/login.sh ] && . /usr/share/luxterm/login.sh
+
+# show the badge on interactive logins (cheap: pure /proc reads)
+case "$-" in *i*) [ -x /usr/local/bin/luxfetch ] && luxfetch ;; esac

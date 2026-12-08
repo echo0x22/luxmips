@@ -1,0 +1,10 @@
+# luxairplay: 繁體中文 (zh-TW); English (en.lang) is the source, the keys and printf conversions match it.
+@code = zh-TW
+@name = 繁體中文
+@rtl = 0
+
+air.caps = 手機與聲音
+air.who.playing = 正在接收音訊
+air.who.waiting = 同一 Wi-Fi 下的 iPhone 或 iPad
+air.line1 = 在控制中心開啟音訊輸出選單，然後選擇 LuxMIPS Audio。
+air.line2 = 出現提示時輸入此密碼。按 BACK 返回。

@@ -1,0 +1,52 @@
+# luxsurf (the web browser): Svenska. English (en.lang) is the master; every language has the same keys.
+# Installed as /usr/share/luxmips/lang/luxsurf/sv.lang; luxi18n.py check luxmips/src/luxsurf/lang
+@code = sv
+
+# Start page (res/start.tmpl.html, made by tools/mkstart.py)
+page.title = Ny flik
+
+# %s: the toolbar button's label (toolbar.block)
+page.adblock = annonsblockering: knappen %s längst upp
+page.search = Sök med DuckDuckGo eller skriv en adress
+
+# the search button (LuxMenu kb.find)
+page.search_go = Sök
+page.sites = Webbplatser
+# under the brand: what the browser cannot do, said before anyone tries
+page.basic = En mycket enkel webbläsare utan JavaScript. Artiklar, Wikipedia och enkla sidor fungerar; YouTube, Reddit, sociala medier och webbappar gör det inte.
+
+# the Wikipedia edition of this language (host name, not a translation)
+page.wikipedia = sv.wikipedia.org
+
+# the remote hint line: OK, BACK and PLAY are the remote's key names and stay as they are
+hint.arrows_key = Pilar
+hint.arrows = välj
+hint.ok = öppna
+hint.back = tillbaka, håll för att avsluta
+hint.play = tangentbord
+
+# On-screen keyboard (frontend/lux_nav.c)
+osk.hint_field = Skriv i fältet...  (BACK / PLAY stänger)
+osk.hint_address = Adress eller sökning...  (BACK / PLAY stänger)
+
+# key labels (the keys are 88-316 px wide at 15 px: keep them short)
+osk.shift = Skift
+osk.space = Blanksteg
+
+# deletes the character before the cursor
+osk.del = Radera
+
+# opens what was typed in the address bar
+osk.go = Gå
+
+# Enter in a page field (submits a form)
+osk.enter = Retur
+
+# Toolbar buttons. NOT USED YET: the labels are in NetSurf's gui.c (patches/netsurf-0001-luxsurf.patch);
+# they are here so that the patch only needs lux_text("toolbar.home") etc. (see frontend/lux_nav.h).
+toolbar.home = Start
+toolbar.block = Blockera
+toolbar.block_off = Blockera: av
+
+# %u: requests blocked on this page
+toolbar.block_count = Blockera: %u

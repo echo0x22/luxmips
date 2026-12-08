@@ -1,0 +1,16 @@
+/* Reference fragment, NOT included by any shipped device tree.
+ * reg: SDK IRC0 = 0xb8818100 (KSEG1).
+ * IRQ 19 is inferred from RTOS IRC_INTR=27 minus its CPU-vector bias of 8;
+ * validate interrupt routing before enabling. The board's original pin14/mux1
+ * also requires a Linux pinctrl provider, absent from the current minimal DT.
+ */
+/ {
+	irc: ir-receiver@18818100 {
+		compatible = "hichip,hc16xx-irc";
+		reg = <0x18818100 0x100>;
+		interrupt-parent = <&intc>;
+		interrupts = <19>;
+		linux,rc-map-name = "rc-vf320";
+		status = "disabled";
+	};
+};

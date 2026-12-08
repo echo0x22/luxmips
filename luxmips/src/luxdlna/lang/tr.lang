@@ -1,0 +1,13 @@
+# luxdlna: Türkçe (tr); English (en.lang) is the source, the keys and printf conversions match it.
+@code = tr
+@name = Türkçe
+@rtl = 0
+
+dlna.caps = Oynatıcılardan video
+dlna.ask.title = Bu video oynatılsın mı?
+dlna.ask.line1 = Bu göndericiye izin vermek için OK'e basın.
+dlna.failed = Akış oynatılamadı.
+dlna.ready = Wi-Fi'de hazır
+dlna.ready.line1 = Bir DLNA uygulamasında %s seçin.
+dlna.line2 = AAC / Opus sistem ses seviyesinde. BACK kapatır.
+dlna.label = Oynatıcılardan video

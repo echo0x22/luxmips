@@ -1,0 +1,87 @@
+# luxchess texts: Français (fr), translated from en.lang (the source; same keys)
+# Format: key = value (UTF-8); "#" starts a comment; "\n" is a line break. Installed in
+# /usr/share/luxmips/lang/luxchess/ and read through luxmips/src/luxi18n.h (domain "luxchess").
+# Check after an edit: python3 luxmips/tools/luxi18n.py check luxmips/src/luxchess/lang
+@code = fr
+@rtl = 0
+
+# The panel: title and what is being played
+title = Échecs
+mode.vs_ai = Contre l’ordinateur
+mode.pvp = Deux joueurs
+
+# The players' cards
+player.you = Vous
+player.computer = Ordinateur
+side.white = Blancs
+side.black = Noirs
+status.your_move = À vous de jouer
+status.to_move = Au trait
+status.thinking = Réfléchit
+status.hinting = Recherche d’un indice
+# after "Your move · "
+status.check = échec !
+status.winner = Victoire
+status.lost = Défaite
+
+# The result card: a title and a line under it
+result.checkmate = Échec et mat
+result.stalemate = Pat
+result.draw = Nulle
+result.white_wins = Les Blancs gagnent
+result.black_wins = Les Noirs gagnent
+result.you_win = Vous avez gagné !
+result.computer_wins = L’ordinateur gagne
+result.repetition = Triple répétition
+result.fifty = Règle des 50 coups
+result.material = Matériel insuffisant pour mater
+
+# Key hints: what the remote's keys OK, BACK, PLAY and the arrows do
+key.move = Jouer
+key.cancel = Annuler
+key.menu = Menu
+key.change = Changer
+key.choose = Choisir
+key.close = Fermer
+key.start = Démarrer
+# back to the board from the result card
+key.board = Échiquier
+
+# The game menu
+menu.title = Menu de la partie
+menu.resume = Reprendre
+menu.new = Nouvelle partie…
+menu.undo = Reprendre un coup
+menu.hint = Indice
+menu.level = Difficulté
+menu.rotate = Rotation de l’échiquier
+menu.flip = Retourner l’échiquier
+menu.theme = Échiquier
+menu.quit = Quitter
+value.auto = Auto
+value.off = Non
+
+# The new-game card
+new.title = Nouvelle partie
+new.opponent = Adversaire
+new.computer = Ordinateur
+new.friend = Ami
+new.colour = Ma couleur
+new.random = Au hasard
+new.start = Commencer la partie
+new.rotate_note = Après chaque coup, l’échiquier se tourne vers le joueur au trait
+
+# Difficulty levels: 1-3 our own engine, 4-8 Stockfish (Master and Grandmaster are the top two)
+level.1 = Débutant
+level.2 = Apprenti
+level.3 = Amateur
+level.4 = Intermédiaire
+level.5 = Joueur de club
+level.6 = Joueur confirmé
+level.7 = Maître
+level.8 = Grand maître
+
+# Board colours
+theme.wood = Bois
+theme.tournament = Tournoi
+theme.ice = Glace

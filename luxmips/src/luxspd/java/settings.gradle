@@ -1,0 +1,8 @@
+// luxspd: Shattered Pixel Dungeon (third-party source in scratchpad/third_party/dl-spd, not in
+// the repo) built with TeaVM's C backend for the projector, plus a laptop reference build.
+//   spd    SPD's own engine + game (SPD-classes, core, services) as one library, unmodified
+//   probe  laptop: SPD on the normal libGDX LWJGL3 backend + a measuring/driving harness
+//   lux    the LuxMIPS libGDX backend (Java side) and the TeaVM C generation
+pluginManagement { repositories { mavenCentral(); gradlePluginPortal() } }
+rootProject.name = 'luxspd'
+include 'spd', 'probe', 'lux'

@@ -1,0 +1,13 @@
+# luxdlna: Bahasa Melayu (ms); English (en.lang) is the source, the keys and printf conversions match it.
+@code = ms
+@name = Bahasa Melayu
+@rtl = 0
+
+dlna.caps = Video daripada pemain
+dlna.ask.title = Main video ini?
+dlna.ask.line1 = Tekan OK untuk membenarkan penghantar ini.
+dlna.failed = Strim tidak dapat dimainkan.
+dlna.ready = Sedia di Wi-Fi
+dlna.ready.line1 = Pilih %s dalam aplikasi DLNA.
+dlna.line2 = AAC / Opus pada kelantangan sistem. BACK menutup.
+dlna.label = Video daripada pemain

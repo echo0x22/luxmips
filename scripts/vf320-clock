@@ -1,0 +1,175 @@
+#!/usr/bin/env python3
+"""Inspect the VF320 MIPS timer and optionally try one UTC recovery over checked SSH."""
+import argparse
+from dataclasses import dataclass
+import math
+import re
+import shlex
+import subprocess
+import sys
+import time
+import uuid
+
+HOST = "luxmips.local"
+HZ = 100  # CONFIG_HZ of the VF320 kernel
+PERIOD = 1.2
+MAX_RTT = 1.5
+CLOCKSOURCE = "/sys/devices/system/clocksource/clocksource0/current_clocksource"
+BOOT = "/proc/sys/kernel/random/boot_id"
+JIFFIES = """awk '$1 == "jiffies:" {print $2; exit}' /proc/timer_list"""
+READ = (f"hostname && uname -s && uname -r && uname -m && cat {CLOCKSOURCE} {BOOT} && "
+        f"{JIFFIES} && cat /proc/uptime && date -u +%s")
+
+
+@dataclass(frozen=True)
+class Sample:
+    name: str
+    release: str
+    boot: str
+    ticks: int
+    uptime: float
+    utc: int
+    begin: float
+    end: float
+    wall: float
+
+    @property
+    def mid(self):
+        return (self.begin + self.end) / 2
+
+
+def parse(raw, begin, end, wall):
+    fields = raw.decode("ascii").strip().splitlines()
+    if len(fields) != 9:
+        raise ValueError("incomplete VF320 clock sample")
+    name, system, release, arch, source, boot, ticks, uptime, utc = fields
+    if not (name == "luxmips" and system == "Linux" and
+            re.fullmatch(r"[\w.+-]+-vf320(?:[-.][\w.+-]+)?", release) and
+            arch in ("mips", "mipsel") and source == "MIPS" and str(uuid.UUID(boot)) == boot):
+        raise ValueError("unexpected hostname, kernel, architecture, clocksource or boot ID")
+    if not re.fullmatch(r"\d+", ticks) or not re.fullmatch(r"\d+", utc):
+        raise ValueError("invalid jiffies or UTC")
+    up = float(uptime.split()[0])
+    if not math.isfinite(up) or up < 0 or int(ticks) > 0xffffffff:
+        raise ValueError("invalid uptime or 32-bit jiffies")
+    return Sample(name, release, boot, int(ticks), up, int(utc), begin, end, wall)
+
+
+def sample(ssh):
+    begin, start_wall = time.monotonic(), time.time()
+    raw = ssh(READ)
+    end, end_wall = time.monotonic(), time.time()
+    if end - begin > MAX_RTT or abs((end_wall - start_wall) - (end - begin)) > .25:
+        raise RuntimeError("late SSH reply or host clock step; observation interrupted")
+    s = parse(raw, begin, end, (start_wall + end_wall) / 2)
+    print(f"{s.name} boot={s.boot} kernel={s.release} source=MIPS jiffies={s.ticks} "
+          f"uptime={s.uptime:.2f} UTC={s.utc} host_offset={s.utc-s.wall:+.2f}s "
+          f"rtt={end-begin:.2f}s", flush=True)
+    return s
+
+
+def adjacent(a, b):
+    if (a.boot, a.name, a.release) != (b.boot, b.name, b.release):
+        raise RuntimeError("VF320 identity or boot changed during observation")
+    dt = b.mid - a.mid
+    if b.begin < a.end or b.begin - a.end > 3.0 or abs(b.wall - a.wall - dt) > .25:
+        raise RuntimeError("gap in host observation or host UTC step")
+
+
+def normal_rate(a, b):
+    dt = b.mid - a.mid
+    # The board instant is somewhere inside each SSH round trip.
+    tolerance = .10 + dt * .12 + (a.end - a.begin + b.end - b.begin) / 2
+    dj = ((b.ticks - a.ticks) % (1 << 32)) / HZ
+    return (dj > 0 and b.utc > a.utc and abs(dj - dt) <= tolerance and
+            abs(b.uptime - a.uptime - dt) <= tolerance and
+            abs(b.utc - a.utc - dt) <= tolerance + 1)
+
+
+def stall(samples):
+    # Subtract the read intervals themselves from the minimum observed span.
+    return (samples[-1].begin - samples[0].end >= 3 and
+            all(s.ticks == samples[0].ticks for s in samples) and
+            (abs(samples[-1].utc - samples[-1].wall) >= 10 or
+             any(a.uptime - b.uptime > .05 for a, b in zip(samples, samples[1:]))))
+
+
+def check_host_utc():
+    result = subprocess.run(["timedatectl", "show", "-p", "NTPSynchronized", "--value"],
+                            capture_output=True, text=True, timeout=1.5, check=True)
+    if result.stdout.strip() != "yes":
+        raise RuntimeError("host UTC synchronization is unconfirmed")
+
+
+def set_once(ssh, s, epoch):
+    # Check the same boot, kernel, clocksource and unmoved tick again in the
+    # remote shell that performs the single write. A declined guard exits 1.
+    guards = ['[ "$(hostname)" = luxmips ]', '[ "$(uname -s)" = Linux ]',
+              f'[ "$(uname -r)" = {shlex.quote(s.release)} ]',
+              'case "$(uname -m)" in mips|mipsel) true;; *) false;; esac',
+              f'[ "$(cat {CLOCKSOURCE})" = MIPS ]', f'[ "$(cat {BOOT})" = {s.boot} ]',
+              f'[ "$({JIFFIES})" = {s.ticks} ]', 'u=$(date -u +%s)',
+              f'[ "$u" -ge {s.utc-2} ]', f'[ "$u" -le {s.utc+2} ]']
+    ssh(" && ".join(guards + [f"date -u -s @{epoch}"]))
+
+
+def run(ssh, recover):
+    def next_sample(prev):
+        time.sleep(PERIOD)
+        now = sample(ssh)
+        adjacent(prev, now)
+        return now
+
+    readings = [sample(ssh)]
+    for _ in range(3):
+        readings.append(next_sample(readings[-1]))
+    if not stall(readings):
+        if normal_rate(readings[0], readings[-1]):
+            print("VF320 jiffies, uptime and UTC are advancing.")
+            return 0
+        print("Inconclusive timer samples. No clock change.")
+        return 1
+    if not recover:
+        print("Stopped VF320 jiffies confirmed. Use --recover to try one UTC set.")
+        return 2
+
+    check_host_utc()
+    last = next_sample(readings[-1])
+    if not stall(readings + [last]):
+        print("The repeat sample no longer confirms the stall. No clock change.")
+        return 1
+    if time.monotonic() - last.end > .5 or abs(time.time() - last.wall - (time.monotonic() - last.mid)) > .25:
+        raise RuntimeError("final sample is stale or host UTC changed")
+    print("Submitting one guarded UTC set; the verification runs for up to 30 seconds.", flush=True)
+    set_once(ssh, last, int(time.time()))
+    first = prev = sample(ssh)
+    adjacent(last, first)
+    deadline = first.end + 30
+    while prev.end < deadline:
+        curr = next_sample(prev)
+        if not normal_rate(prev, curr) or abs(curr.utc - curr.wall) > 3:
+            first = curr
+        elif curr.begin - first.end >= 8.6 and normal_rate(first, curr):
+            print(f"Verified normal jiffies, uptime and UTC for {curr.begin-first.end:.1f}s on {curr.name}.")
+            return 0
+        prev = curr
+    print("UTC set completed; sustained timer recovery was not verified.")
+    return 1
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--recover", action="store_true", help="set UTC once if the VF320 timer has stalled")
+    p.add_argument("--identity", help="OpenSSH private key file for luxmips.local")
+    args = p.parse_args()
+    from vf320sh import ssh_checked_command
+    try:
+        return run(lambda cmd: ssh_checked_command(HOST, cmd, identity=args.identity, timeout=2).stdout,
+                   args.recover)
+    except (OSError, RuntimeError, ValueError, IndexError, subprocess.SubprocessError) as exc:
+        print(f"Clock observation interrupted: {exc}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

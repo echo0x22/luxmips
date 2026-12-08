@@ -1,0 +1,20 @@
+#!/bin/sh
+# luxcastd-mjpeg (older, unauthenticated; the new luxcastd speaks LXC2): wait for luxcast senders. Video: MJPEG on port 7322 (default sender mode),
+# gzip'd raw/delta RGB565 on port 7320.
+# Sound (optional): raw 48 kHz stereo S16 on port 7321, played quietly by default.
+# Sound follows the system volume (luxvol, remote VOL keys); LUXCAST_VOLUME=0..100 forces the
+# ALSA control for this daemon only.
+VOL=${LUXCAST_VOLUME:+-v $LUXCAST_VOLUME}
+# MJPEG frames live in the framebuffer's memory while the video plane shows them: keep the
+# console from drawing into it (blinking cursor, kernel messages on tty1).
+echo 0 > /sys/class/graphics/fbcon/cursor_blink 2>/dev/null
+dmesg -n 1 2>/dev/null
+( while true; do nc -l -p 7321 | /usr/local/bin/vf-play $VOL - ; done ) >/tmp/luxcast-audio.log 2>&1 &
+restore() {	# the still splash comes back between casts
+	[ -r /usr/share/luxmips/splash.bgra.gz ] && gzip -dc /usr/share/luxmips/splash.bgra.gz | /usr/local/bin/luxfb image - >/dev/null 2>&1
+}
+( while true; do nc -l -p 7322 | /usr/local/bin/luxcast-rx 2>>/tmp/luxcast.log; restore; done ) &
+while true; do
+	nc -l -p 7320 | gzip -dc | /usr/local/bin/luxcast-rx 2>>/tmp/luxcast.log
+	restore
+done

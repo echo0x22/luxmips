@@ -1,0 +1,30 @@
+#!/bin/sh
+### BEGIN INIT INFO
+# Provides:          luxmips
+# Required-Start:    $local_fs
+# Required-Stop:
+# Default-Start:     2 3 4 5
+# Default-Stop:
+# Short-Description: LuxMIPS boot-time performance profile
+# Description:       Applies the vf-mode ultra profile (vm sysctls, USB block
+#                    queue tuning, control-path process priorities) at boot.
+### END INIT INFO
+
+case "$1" in
+	start|restart|force-reload)
+		[ -x /usr/local/bin/vf-mode ] && /usr/local/bin/vf-mode ultra
+		# activate fstab swap (raw /dev/sda2 + /swapfile) — instant, replaces
+		# the old 45s-delayed vf320-usbswap worker (disabled via no-usb-swap)
+		swapon -a 2>/dev/null || true
+		;;
+	stop)
+		;;
+	status)
+		/usr/local/bin/vf-mode status
+		;;
+	*)
+		echo "Usage: $0 {start|stop|status}"
+		exit 2
+		;;
+esac
+exit 0

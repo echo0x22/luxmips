@@ -1,0 +1,24 @@
+// Laptop reference: SPD on libGDX's LWJGL3 backend, driven and measured by Probe (no window
+// manager needed: run under Xvfb). ./gradlew :probe:run -Pargs="..."
+apply plugin: 'application'
+application.mainClass = 'com.luxmips.spd.probe.Probe'
+sourceSets.main.java.srcDirs += ["$spdRoot/desktop/src/main/java"]
+sourceSets.main.resources.srcDirs = ["$spdRoot/core/src/main/assets", "$spdRoot/desktop/src/main/assets"]
+dependencies {
+    implementation project(':spd')
+    implementation "com.badlogicgames.gdx:gdx-backend-lwjgl3:$gdxVersion"
+    implementation "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-desktop"
+    implementation "com.badlogicgames.gdx:gdx-freetype-platform:$gdxVersion:natives-desktop"
+    implementation "com.badlogicgames.gdx-controllers:gdx-controllers-desktop:$gdxControllersVersion"
+    implementation "org.lwjgl:lwjgl-tinyfd:3.3.3"
+    implementation "org.lwjgl:lwjgl-tinyfd:3.3.3:natives-linux"
+}
+tasks.named('run') {
+    systemProperty 'Specification-Title', 'Shattered Pixel Dungeon'
+    systemProperty 'Implementation-Title', 'com.shatteredpixel.shatteredpixeldungeon'
+    systemProperty 'Specification-Version', appVersionName
+    systemProperty 'Implementation-Version', appVersionCode
+    if (project.hasProperty('args')) args project.property('args').split(' ')
+    if (project.hasProperty('jvm')) jvmArgs project.property('jvm').split(' ')
+    workingDir = file("$buildDir/run"); doFirst { workingDir.mkdirs() }
+}

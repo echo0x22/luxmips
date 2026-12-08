@@ -1,0 +1,134 @@
+#!/bin/bash
+# lux — host-side orchestrator for LuxMIPS work on the VF320.
+#
+# Finds the device by hostname and uses the local SSH identity,
+# deploys the luxmips/device tree, runs benchmarks detached (SSH may drop
+# under load — the run must survive), fetches logs into the project tree,
+# and backs up boot artifacts.
+#
+# Usage:
+#   lux ip                      resolve the current IPv4 address
+#   lux ssh [cmd...]            shell / one-shot command
+#   lux deploy                  push luxmips/device/* onto the device rootfs
+#   lux bench [suite]           run luxbench detached, poll, fetch logs
+#   lux hwdump [block...]       run lux-hwdump, save under analysis/luxmips/hw/
+#   lux backup                  backup sda1 boot artifacts + kernel cfg to repo
+#   lux fetch <remote> <local>  scp helper
+#   lux install <local> <remote> [mode]
+#                               replace one file on the device: upload beside it, compare
+#                               sha256, keep the old one as <remote>.before-$LUX_TAG (default
+#                               tag: today's date), rename into place
+set -euo pipefail
+
+REPO="$(cd "$(dirname "$0")/../.." && pwd)"
+KEY="${VF320_IDENTITY:-${VF320_CONFIG_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/vf320}/identity}"
+SSH_OPTS=(-i "$KEY" -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new
+          -o ConnectTimeout=10 -o LogLevel=ERROR)
+IP="${LUX_IP:-luxmips.local}"
+
+vssh() { ssh "${SSH_OPTS[@]}" "root@$IP" "$@"; }
+vscp() { scp "${SSH_OPTS[@]}" "$@"; }
+
+cmd="${1:-help}"; shift || true
+case "$cmd" in
+ip)	getent ahostsv4 "$IP" | awk 'NR == 1 { ip=$1 } END { if (!ip) exit 1; print ip }' ;;
+
+ssh)	vssh "$@" ;;
+
+deploy)
+	echo "deploying luxmips/device -> root@$IP:/"
+	# as root: the stream carries "./", "./etc", "./usr"..., and tar on the device restores the
+	# owner, so without this / and /etc ended up owned by the laptop user's numeric id
+	tar -C "$REPO/luxmips/device" --owner=0 --group=0 --numeric-owner -cf - . | vssh 'tar -C / -xf - && chmod +x /usr/local/bin/luxbench /usr/local/bin/vf-mode /usr/local/bin/lux-hwdump 2>/dev/null; command -v luxbench && command -v membw || echo "WARN: binaries missing (build luxmips/src first)"'
+	;;
+
+bench)
+	suite="${1:-all}"
+	ts=$(date -u +%Y%m%d-%H%M%S)
+	rdir="/var/log/luxbench/$ts"
+	echo "running luxbench $suite detached on $IP -> $rdir"
+	vssh "nohup luxbench $suite $rdir >/dev/null 2>&1 & echo started"
+	echo -n "waiting for DONE"
+	for i in $(seq 1 120); do
+		sleep 5
+		if vssh "test -f $rdir/DONE" 2>/dev/null; then echo " ok"; break; fi
+		echo -n "."
+		[ "$i" = 120 ] && { echo " TIMEOUT (device may still be running it)"; exit 1; }
+	done
+	ldir="$REPO/analysis/luxmips/bench/$ts"
+	mkdir -p "$ldir"
+	vscp -r "root@$IP:$rdir/*" "$ldir/"
+	echo "logs -> $ldir"
+	column -t "$ldir/summary.tsv" 2>/dev/null || cat "$ldir/summary.tsv"
+	;;
+
+hwdump)
+	ts=$(date -u +%Y%m%d-%H%M%S)
+	mkdir -p "$REPO/analysis/luxmips/hw"
+	vssh "lux-hwdump $*" > "$REPO/analysis/luxmips/hw/hwdump-$ts.txt"
+	echo "saved analysis/luxmips/hw/hwdump-$ts.txt"
+	grep -c ':' "$REPO/analysis/luxmips/hw/hwdump-$ts.txt" || true
+	;;
+
+backup)
+	ts=$(date -u +%Y-%m-%d)
+	bdir="$REPO/backups/luxmips-artifacts/$ts"
+	mkdir -p "$bdir"
+	echo "backing up boot artifacts from sda1 (mounted ro on device)"
+	# vf-boot (51-loader.sh, the menu) leaves VFBOOT mounted read-write at /mnt/vfboot: use that
+	# mount as it is, and unmount afterwards only what was mounted here.
+	vssh 'modprobe nls_cp437 2>/dev/null; modprobe nls_iso8859_1 2>/dev/null
+		modprobe fat 2>/dev/null; modprobe vfat 2>/dev/null
+		set -e
+		mkdir -p /mnt/vfboot
+		rm -f /run/lux-backup.mounted
+		if ! grep -q "^/dev/sda1 /mnt/vfboot vfat " /proc/mounts; then
+			mount -t vfat -o ro /dev/sda1 /mnt/vfboot
+			: > /run/lux-backup.mounted
+		fi
+		cd /mnt/vfboot
+		md5sum vmlinux.uImage dtb*.bin avp.uImage* 1>&2 2>/dev/null || true
+		tar -cf - vmlinux.uImage dtb*.bin 2>/dev/null
+		' > "$bdir/vfboot-artifacts.tar" 2> "$bdir/vfboot-md5.txt" || true
+	vssh 'ls -la /mnt/vfboot/; [ ! -e /run/lux-backup.mounted ] || { rm -f /run/lux-backup.mounted; umount /mnt/vfboot; }' > "$bdir/vfboot-listing.txt" 2>&1 || true
+	vssh 'cat /proc/config.gz' > "$bdir/kernel-config.gz" 2>/dev/null || true
+	vssh 'uname -a; cat /proc/cmdline' > "$bdir/kernel-id.txt" 2>/dev/null || true
+	tar -tf "$bdir/vfboot-artifacts.tar" >/dev/null 2>&1 \
+		&& echo "artifact tar OK: $(du -h "$bdir/vfboot-artifacts.tar" | cut -f1)" \
+		|| echo "WARN: artifact tar incomplete — check $bdir"
+	ls -la "$bdir"
+	;;
+
+fetch)	vscp -r "root@$IP:$1" "$2" ;;
+
+install)
+	# The rename is atomic and a running program keeps its old file until it exits, so a daemon
+	# can be replaced while it runs and restarted afterwards. The old file is kept by hard link
+	# (no copy of a 14 MB game), once per tag: a second install under the same tag does not
+	# overwrite the backup with an intermediate build.
+	[ $# -ge 2 ] || { echo "usage: lux install <local> <remote> [mode]" >&2; exit 2; }
+	src="$1"; dst="$2"; mode="${3:-755}"; tag="${LUX_TAG:-$(date +%Y%m%d)}"
+	[ -f "$src" ] || { echo "lux install: no such file: $src" >&2; exit 1; }
+	case "$dst$tag" in *[!A-Za-z0-9_./+-]*) echo "lux install: unsupported character in path or tag" >&2; exit 2 ;; esac
+	sum=$(sha256sum "$src" | cut -d' ' -f1)
+	cur=$(vssh "sha256sum $dst 2>/dev/null | cut -d' ' -f1" || true)
+	if [ "$cur" = "$sum" ]; then echo "same      $dst"; exit 0; fi
+	got=
+	for try in 1 2 3; do
+		if vssh "cat > $dst.new.part" < "$src"; then
+			got=$(vssh "sha256sum $dst.new.part | cut -d' ' -f1" || true)
+			[ "$got" = "$sum" ] && break
+		fi
+		echo "  upload of $(basename "$src") failed (try $try), retrying" >&2; sleep 3
+	done
+	[ "$got" = "$sum" ] || { vssh "rm -f $dst.new.part" || true; echo "lux install: $dst: upload failed, device unchanged" >&2; exit 1; }
+	vssh "chmod $mode $dst.new.part &&
+		{ [ ! -e $dst ] || [ -e $dst.before-$tag ] || ln $dst $dst.before-$tag 2>/dev/null || cp -p $dst $dst.before-$tag; } &&
+		mv $dst.new.part $dst && sync"
+	if [ -n "$cur" ]; then old="$dst.before-$tag"; else old=none; fi
+	echo "installed $dst  ${sum:0:12}  (old: $old)"
+	;;
+
+*)
+	sed -n '3,18p' "$0"; exit 2 ;;
+esac

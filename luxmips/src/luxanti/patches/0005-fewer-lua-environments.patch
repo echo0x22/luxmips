@@ -1,0 +1,130 @@
+luxanti: no SSCSM environment unless enabled; async workers and the mapgen Lua environment only when used
+
+diff --git a/src/client/client.cpp b/src/client/client.cpp
+index 1feaf3d..4d16c03 100644
+--- a/src/client/client.cpp
++++ b/src/client/client.cpp
+@@ -176,9 +176,14 @@ Client::Client(
+ 	m_cache_save_interval = g_settings->getU16("server_map_save_interval");
+ 	m_mesh_grid = { g_settings->getU16("client_mesh_chunk") };
+ 
++#ifdef LUXANTI
++	// LuxMIPS: no SSCSM environment unless enabled (a Lua state, a thread and a round trip
++	// to it on every client step, all for a preview feature)
++	if (g_settings->get("enable_sscsm") != "nowhere")
++#endif
+ 	m_sscsm_controller = SSCSMController::create();
+ 
+-	{
++	if (m_sscsm_controller) {
+ 		auto event1 = std::make_unique<SSCSMEventUpdateVFSFiles>();
+ 
+ 		ModVFS tmp_mod_vfs;
+@@ -559,7 +564,8 @@ void Client::step(float dtime)
+ 	{
+ 		auto event = std::make_unique<SSCSMEventOnStep>();
+ 		event->dtime = dtime;
+-		m_sscsm_controller->runEvent(this, std::move(event));
++		if (m_sscsm_controller)
++			m_sscsm_controller->runEvent(this, std::move(event));
+ 	}
+ 
+ 	// Step environment (also handles player controls)
+@@ -1959,7 +1965,8 @@ void Client::afterContentReceived()
+ 
+ 	// Runs after fillNodeVisuals(), which is where ContentFeatures::visuals and thus
+ 	// minimap_color, and palette - the two values we care for in SSCSM, get populated
+-	m_sscsm_controller->runEvent(this, std::make_unique<SSCSMEventAfterContentReceived>());
++	if (m_sscsm_controller)
++		m_sscsm_controller->runEvent(this, std::make_unique<SSCSMEventAfterContentReceived>());
+ 
+ 	// cf. updateStaticLighting()
+ 	set_light_curve(g_settings->getFloat("display_gamma"));
+@@ -1981,7 +1988,7 @@ void Client::loadSSCSM()
+ {
+ 	std::string enable_sscsm = g_settings->get("enable_sscsm");
+ 	bool sscsm_enabled = enable_sscsm == "singleplayer"; //FIXME: enum
+-	if (!sscsm_enabled)
++	if (!sscsm_enabled || !m_sscsm_controller)
+ 		return;
+ 
+ 	auto event1 = std::make_unique<SSCSMEventUpdateVFSFiles>();
+diff --git a/src/emerge.cpp b/src/emerge.cpp
+index c88d160..19b79df 100644
+--- a/src/emerge.cpp
++++ b/src/emerge.cpp
+@@ -645,6 +645,12 @@ MapBlock *EmergeThread::finishGen(v3s16 pos, BlockMakeData *bmdata,
+ 
+ bool EmergeThread::initScripting()
+ {
++#ifdef LUXANTI
++	// LuxMIPS: no mapgen Lua environment (builtin + all registered items again, and a Lua
++	// call per generated chunk) when no mod registered a mapgen script
++	if (m_server->m_mapgen_init_files.empty())
++		return true;
++#endif
+ 	m_script = std::make_unique<EmergeScripting>(this);
+ 
+ 	try {
+@@ -747,7 +753,8 @@ void *EmergeThread::run()
+ 					"EmergeThread: Lua on_generated", SPT_AVG);
+ 
+ 				try {
+-					m_script->on_generated(&bmdata, m_mapgen->blockseed);
++					if (m_script)
++						m_script->on_generated(&bmdata, m_mapgen->blockseed);
+ 				} catch (const LuaError &e) {
+ 					m_server->setAsyncFatalError(e);
+ 					error = true;
+diff --git a/src/script/cpp_api/s_async.cpp b/src/script/cpp_api/s_async.cpp
+index b40a703..2f6d506 100644
+--- a/src/script/cpp_api/s_async.cpp
++++ b/src/script/cpp_api/s_async.cpp
+@@ -81,7 +81,13 @@ void AsyncEngine::initialize(unsigned int numEngines)
+ 		infostream << "AsyncEngine: using at most " << autoscaleMaxWorkers
+ 			<< " threads with automatic scaling" << std::endl;
+ 
++#ifndef LUXANTI
+ 		addWorkerThread();
++#else
++		// LuxMIPS: no worker (a whole Lua state) until a job has waited AUTOSCALE_DELAY_MS
++		if (autoscaleMaxWorkers < 1)
++			autoscaleMaxWorkers = 1;
++#endif
+ 	} else {
+ 		for (unsigned int i = 0; i < numEngines; i++)
+ 			addWorkerThread();
+diff --git a/src/script/scripting_server.cpp b/src/script/scripting_server.cpp
+index 4397746..fcccd83 100644
+--- a/src/script/scripting_server.cpp
++++ b/src/script/scripting_server.cpp
+@@ -184,6 +184,13 @@ void ServerScripting::InitializeAsync(lua_State *L, int top)
+ 
+ 	// globals data
+ 	auto *data = ModApiBase::getServer(L)->m_lua_globals_data.get();
++#ifdef LUXANTI
++	if (!data) {		// not kept (server.cpp): async jobs see no core.registered_*
++		lua_newtable(L);
++		lua_setfield(L, top, "transferred_globals");
++		return;
++	}
++#endif
+ 	assert(data);
+ 	script_unpack(L, data);
+ 	lua_setfield(L, top, "transferred_globals");
+diff --git a/src/server.cpp b/src/server.cpp
+index a0b186f..b7fca95 100644
+--- a/src/server.cpp
++++ b/src/server.cpp
+@@ -529,6 +529,11 @@ void Server::init()
+ 	m_gamespec.checkAndLog();
+ 	m_modmgr->loadMods(*m_script);
+ 
++#ifdef LUXANTI
++	// LuxMIPS: the packed copy of core.registered_* (2.5 MB with Minetest Game) only feeds
++	// the mapgen Lua environment and async workers; keep it only when a mod uses the former
++	if (!m_mapgen_init_files.empty())
++#endif
+ 	m_script->saveGlobals();
+ 
+ 	// Read Textures and calculate sha1 sums

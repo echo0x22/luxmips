@@ -1,0 +1,22 @@
+# luxpad (controller setup): the prompts mkassets.py renders into the language packs; en.lang is the master.
+# "BACK" is the remote's key and stays as it is.
+@code = th
+@rtl = 0
+title = ตั้งค่าจอย
+done = เสร็จแล้ว! บันทึกปุ่มแล้ว
+footer = BACK บนรีโมต: ออก
+step.triangle = กดปุ่มด้านบนทางขวา
+step.circle = กดปุ่มด้านขวาทางขวา
+step.cross = กดปุ่มด้านล่างทางขวา
+step.square = กดปุ่มด้านซ้ายทางขวา
+step.l1 = ปุ่มไหล่บน ซ้าย
+step.r1 = ปุ่มไหล่บน ขวา
+step.l2 = ไกล่าง ซ้าย (ตัวด้านหลัง)
+step.r2 = ไกล่าง ขวา (ตัวด้านหลัง)
+step.options = ปุ่มเล็กทางขวาของทัชแพด
+step.create = ปุ่มเล็กทางซ้ายของทัชแพด
+step.ps = ปุ่มกลมที่มีโลโก้
+step.touchpad = กดทัชแพดใหญ่ลงไป
+step.left_up = ดันก้านซ้ายขึ้นจนสุด
+step.right_right = ดันก้านขวาไปทางขวาจนสุด
+step.dpad_up = ปุ่มทิศทางทางซ้าย: ขึ้น

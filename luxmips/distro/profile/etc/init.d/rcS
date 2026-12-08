@@ -1,0 +1,87 @@
+#!/bin/sh
+# LuxMIPS boot — one script, then ordered drop-ins from /etc/lux.d/.
+# PID1 is busybox init; the initramfs may have move-mounted proc/sys/dev
+# into us already, so every mount here tolerates "already mounted".
+
+/bin/busybox --install -s /bin 2>/dev/null
+
+mountpoint -q /proc || mount -t proc     proc  /proc
+mountpoint -q /sys  || mount -t sysfs    sysfs /sys
+mountpoint -q /dev  || mount -t devtmpfs dev   /dev
+mkdir -p /dev/pts /run /var/log /var/lib /tmp
+mount -t devpts devpts /dev/pts 2>/dev/null
+mount -t tmpfs -o mode=0755,size=4M run /run 2>/dev/null
+chmod 1777 /tmp
+# boot timeline: seconds since the kernel started, per step (/run/lux-boot.log)
+up() { read -r u _ < /proc/uptime; echo "$u"; }
+echo "$(up) rcS" > /run/lux-boot.log
+
+# Without modules.dep.bb, BusyBox modprobe-small first tries the named .ko
+# before its dependencies. Prepare its index before coldplug and the early menu.
+M=/lib/modules/$(uname -r)
+if [ -d "$M" ]; then
+	# Check names and sizes without reading all modules or relying on the boot clock.
+	sig=$(find "$M" -name '*.ko*' -exec stat -c '%n %s' {} + | sort | md5sum)
+	if [ ! -s "$M/modules.dep.bb" ] || [ "$sig" != "$(cat "$M/.luxdepmod" 2>/dev/null)" ]; then
+		if depmod -a && [ -s "$M/modules.dep.bb" ]; then
+			echo "$sig" > "$M/.luxdepmod"
+		else
+			echo "LuxMIPS: could not refresh $M/modules.dep.bb" >&2
+		fi
+	fi
+fi
+echo "$(up) depmod" >> /run/lux-boot.log
+
+# hotplug + coldplug device nodes. A kernel built without CONFIG_UEVENT_HELPER (rc1134) has no
+# /proc/sys/kernel/hotplug: mdev then listens for the events itself. Without it the hotplug rules of
+# /etc/mdev.conf (USB drives, phones) ran only in the boot scans of lux.d/51-usb-mount.sh.
+[ ! -e /proc/sys/kernel/modprobe ] || echo /bin/modprobe > /proc/sys/kernel/modprobe
+if [ -e /proc/sys/kernel/hotplug ]; then
+	echo /sbin/mdev > /proc/sys/kernel/hotplug
+	mdev -s 2>/dev/null
+else
+	# the listener scans /sys itself before it goes to the background (0.8 s: not done twice)
+	mdev -d 2>/dev/null || mdev -s 2>/dev/null
+fi
+echo "$(up) mdev" >> /run/lux-boot.log
+# The menu first: its boot intro plays before everything heavy below starts (57-luxmenu.sh --early
+# loads the framebuffer module itself; the lux.d pass later finds the menu running and moves on).
+[ -x /etc/lux.d/57-luxmenu.sh ] && /etc/lux.d/57-luxmenu.sh --early >/dev/null 2>&1
+echo "$(up) luxmenu (early)" >> /run/lux-boot.log
+
+hostname -F /etc/hostname
+ip link set lo up 2>/dev/null
+# Dispatch Wi-Fi (8733bu + wpa_supplicant + udhcpc) and SCPU firmware in parallel while the
+# 60 Hz SCHED_FIFO boot intro animation plays, so Wi-Fi is up when the intro morphs into Home.
+[ -x /etc/lux.d/20-net.sh ] && /etc/lux.d/20-net.sh >/dev/null 2>&1
+[ -x /etc/lux.d/15-vfrt.sh ] && (nice -n 10 /etc/lux.d/15-vfrt.sh >/dev/null 2>&1 &)
+echo "$(up) early-bg (net+vfrt)" >> /run/lux-boot.log
+
+# The remaining lux.d work (module loads, swap, setfont...) waits until the menu
+# has morphed into Home and says so. Under that load the
+# intro missed 15 of ~180 frames (measured on one boot). Never longer than 6 s, and not at all without
+# a menu (luxmenud deletes /run/luxmenu.intro when it starts: still there after 1.5 s = no menu).
+i=0
+while [ ! -e /run/luxmenu.intro-done ] && [ $i -lt 30 ]; do
+	[ $i -ge 8 ] && [ -e /run/luxmenu.intro ] && break
+	[ -e /run/luxmenu.intro ] || pidof luxmenud >/dev/null || break
+	sleep 0.2; i=$((i + 1))
+done
+echo "$(up) intro gate" >> /run/lux-boot.log
+
+syslogd -s 256
+klogd
+
+echo
+cat /etc/motd
+echo "  LuxMIPS: running /etc/lux.d/*.sh"
+
+echo "$(up) lux.d" >> /run/lux-boot.log
+for f in /etc/lux.d/[0-9]*.sh; do
+	[ -x "$f" ] || continue
+	echo "  lux.d: $f"
+	"$f" 2>&1 | while read -r l; do echo "    $l"; done
+	echo "$(up) ${f##*/}" >> /run/lux-boot.log
+done
+
+echo "  LuxMIPS: boot complete."

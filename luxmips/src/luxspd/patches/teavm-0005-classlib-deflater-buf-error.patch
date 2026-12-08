@@ -1,0 +1,15 @@
+diff --git a/classlib/src/main/java/org/teavm/classlib/java/util/zip/TDeflater.java b/classlib/src/main/java/org/teavm/classlib/java/util/zip/TDeflater.java
+index e96dbcb..4285e35 100644
+--- a/classlib/src/main/java/org/teavm/classlib/java/util/zip/TDeflater.java
++++ b/classlib/src/main/java/org/teavm/classlib/java/util/zip/TDeflater.java
+@@ -92,6 +92,10 @@ public class TDeflater implements TAutoCloseable {
+             case JZlib.Z_STREAM_END:
+                 finished = true;
+                 break;
++            case JZlib.Z_BUF_ERROR:
++                // luxspd: no progress was possible (e.g. a second SYNC_FLUSH in a row): zlib's
++                // normal answer, not an error (the JDK returns 0 bytes here)
++                break;
+             default:
+                 throw new RuntimeException("Error: " + err);
+         }

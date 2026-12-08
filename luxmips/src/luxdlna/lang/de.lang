@@ -1,0 +1,13 @@
+# luxdlna: Deutsch (de); English (en.lang) is the source, the keys and printf conversions match it.
+@code = de
+@name = Deutsch
+@rtl = 0
+
+dlna.caps = Video aus Playern
+dlna.ask.title = Video abspielen?
+dlna.ask.line1 = OK drücken, um diesen Sender zuzulassen.
+dlna.failed = Der Stream konnte nicht abgespielt werden.
+dlna.ready = Bereit im WLAN
+dlna.ready.line1 = In einer DLNA-App %s wählen.
+dlna.line2 = AAC / Opus mit Systemlautstärke. BACK schließt.
+dlna.label = Video aus Playern

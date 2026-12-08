@@ -1,0 +1,10 @@
+# luxairplay: Dansk (da); English (en.lang) is the source, the keys and printf conversions match it.
+@code = da
+@name = Dansk
+@rtl = 0
+
+air.caps = Telefon og lyd
+air.who.playing = Modtager lyd
+air.who.waiting = iPhone eller iPad på samme Wi-Fi
+air.line1 = Åbn menuen for lydudgang i Kontrolcenter, og vælg LuxMIPS Audio.
+air.line2 = Skriv denne adgangskode, når du bliver spurgt. BACK går tilbage.

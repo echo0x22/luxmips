@@ -1,0 +1,17 @@
+# luxdlna: the DLNA video renderer
+# Format: key = value (UTF-8; # comments; \n is a line break). English is the source; every
+# language LuxMenu offers has a file with the same keys (luxmips/tools/luxi18n.py check).
+@code = en
+@name = English
+@rtl = 0
+
+dlna.caps = Video from Players
+dlna.ask.title = Play this video?
+dlna.ask.line1 = Press OK to allow playback.
+dlna.failed = The stream could not be played.
+dlna.ready = Ready on Wi-Fi
+# %s: the renderer's name as DLNA apps list it ("LuxMIPS video")
+dlna.ready.line1 = Pick "%s" in any network media player (DLNA / UPnP).
+dlna.line2 = AAC / Opus at system volume. BACK closes.
+# in the info line over the picture
+dlna.label = Video from Players

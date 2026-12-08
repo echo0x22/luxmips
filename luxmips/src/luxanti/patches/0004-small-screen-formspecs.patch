@@ -1,0 +1,36 @@
+luxanti: small screen: fixed-size formspecs (pause menu) locked to min(800x600, screen) so they fit 288x216; 128x128 glyph pages for fonts up to 9 px
+
+diff --git a/src/gui/guiFormSpecMenu.cpp b/src/gui/guiFormSpecMenu.cpp
+index 2553746..d0fcb20 100644
+--- a/src/gui/guiFormSpecMenu.cpp
++++ b/src/gui/guiFormSpecMenu.cpp
+@@ -342,7 +342,13 @@ void GUIFormSpecMenu::parseSize(parserData* data, const std::string &element)
+ 		lockSize(false);
+ 		if (!g_settings->getBool("touch_gui") && parts.size() == 3) {
+ 			if (parts[2] == "true") {
++#ifdef LUXANTI
++				// fixed-size forms assume a screen of at least 800x600 (LuxMIPS: 288x216)
++				v2u32 scr = RenderingEngine::get_video_driver()->getScreenSize();
++				lockSize(true, v2u32(MYMIN(800, scr.X), MYMIN(600, scr.Y)));
++#else
+ 				lockSize(true,v2u32(800,600));
++#endif
+ 			}
+ 		}
+ 		data->explicit_size = true;
+diff --git a/src/irrlicht_changes/CGUITTFont.cpp b/src/irrlicht_changes/CGUITTFont.cpp
+index 9121828..9f9f38a 100644
+--- a/src/irrlicht_changes/CGUITTFont.cpp
++++ b/src/irrlicht_changes/CGUITTFont.cpp
+@@ -509,6 +509,11 @@ CGUITTGlyphPage* CGUITTFont::createGlyphPage(const u8 pixel_mode)
+ 	// We want to try to put at least 180 glyphs on a single texture.
+ 	// magic number = floor(texture_size / sqrt(180))
+ 	core::dimension2du page_texture_size;
++#ifdef LUXANTI
++	// LuxMIPS: 8 px fonts on a 288x216 screen; 256x256 pages (1024 slots) cost 256 KiB each
++	if (size <= 9) page_texture_size = core::dimension2du(128, 128);
++	else
++#endif
+ 	if (size <= 19) page_texture_size = core::dimension2du(256, 256);
+ 	else if (size <= 38) page_texture_size = core::dimension2du(512, 512);
+ 	else if (size <= 76) page_texture_size = core::dimension2du(1024, 1024);

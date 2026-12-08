@@ -1,0 +1,28 @@
+diff --git a/core/src/main/java/org/teavm/runtime/GC.java b/core/src/main/java/org/teavm/runtime/GC.java
+index 106cd76..265925d 100644
+--- a/core/src/main/java/org/teavm/runtime/GC.java
++++ b/core/src/main/java/org/teavm/runtime/GC.java
+@@ -563,7 +563,11 @@ public final class GC {
+         RuntimeBuffer prevBuffer = null;
+         while (buffer != null) {
+             var next = buffer.nextRef;
+-            if ((buffer.classReference & RuntimeObject.GC_MARKED) == 0) {
++            // luxspd: isMarked, not the GC_MARKED bit alone: in a young collection old objects
++            // are not marked but alive. They were unlinked here (their memory leaked, see below)
++            // while still in use, and their stale nextRef crashed a later defragmentation.
++            if (!isMarked(buffer)) {
++                buffer.nextRef = null;
+                 freeBufferContent(buffer);
+             } else {
+                 if (prevBuffer == null) {
+@@ -590,8 +594,9 @@ public final class GC {
+                 var fieldOffset = cls.enumValues.toInt();
+                 var fieldAddress = buffer.toAddress().add(fieldOffset).add(Address.sizeOf());
+                 var dataAddress = fieldAddress.getAddress();
+-                if (dataAddress == null) {
++                if (dataAddress != null) {      // luxspd: was "== null": no direct buffer was ever freed
+                     free(dataAddress);
++                    fieldAddress.putAddress(null);
+                 }
+                 return;
+             }

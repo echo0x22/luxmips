@@ -1,0 +1,22 @@
+# luxpad (controller setup): the prompts mkassets.py renders into the language packs; en.lang is the master.
+# "BACK" is the remote's key and stays as it is.
+@code = nl
+@rtl = 0
+title = Controller instellen
+done = Klaar! De knoppen zijn bewaard
+footer = BACK op de afstandsbediening: stoppen
+step.triangle = Druk op de BOVENSTE knop rechts
+step.circle = Druk op de RECHTER knop rechts
+step.cross = Druk op de ONDERSTE knop rechts
+step.square = Druk op de LINKER knop rechts
+step.l1 = Bovenste schouderknop, LINKS
+step.r1 = Bovenste schouderknop, RECHTS
+step.l2 = Onderste trigger, LINKS (de achterste)
+step.r2 = Onderste trigger, RECHTS (de achterste)
+step.options = Kleine knop RECHTS van het touchpad
+step.create = Kleine knop LINKS van het touchpad
+step.ps = De ronde knop met het logo
+step.touchpad = Druk het grote touchpad in
+step.left_up = Linker stick helemaal OMHOOG
+step.right_right = Rechter stick helemaal naar RECHTS
+step.dpad_up = Kruistoets links: OMHOOG

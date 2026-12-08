@@ -1,0 +1,213 @@
+From: LuxMIPS <luxmips@local>
+Subject: [PATCH 1/2] usb: musb: apply HiChip HC16xx RX DMA policy and PIO fallback
+
+Live register captures of both the 2026-11-26 (drm1) and 2026-11-28
+(rc1129) Wi-Fi hangs show bus-2 (USB1, 0x18850000) MUSB HS-DMA channel 0
+wedged permanently on short (< 512 B) bulk-IN packets programmed with
+INCR16 bursts (dma0 cntl=0x0629, count=0x01C4 / 0x01C2, and 0x0195
+immediately after module reload; rxcount=0x0000 / 0x07FE underflow).
+
+HiChip's own production MUSB driver (hcusbhsdma.h/c, libusbdrv.a, and
+vendor Linux patches 0008, 0010, 0013, 0017) works around this silicon
+quirk by:
+- refusing RX DMA below 512 bytes (and non-4-byte-multiple lengths) and
+  falling back cleanly to PIO in musb_host_rx() (setting dma = NULL);
+- checking DMA compatibility (via dma->is_compatible) in
+  musb_rx_dma_in_inventra_cppi41() BEFORE setting DMAENAB/AUTOCLEAR in
+  MUSB_RXCSR so short/unaligned RX packets (including USB hub 1-byte
+  interrupt-IN and usb-storage 13-byte CSW) never glitch RXCSR or the
+  RX FIFO; also preserving MUSB_RXCSR_H_WZC_BITS on the fallback path;
+- using INCR8 bursts on RX and UNSPEC on TX instead of INCR16;
+- forcing musb->bulk_split = false;
+- aligning DMA temp buffers to 8 bytes with 24 bytes of header padding.
+
+Also expose musb_hdrc.rx_min_dma_len (default 512, writable at runtime
+via /sys/module/musb_hdrc/parameters/rx_min_dma_len; setting 65536 forces
+all Mode-0 RX to PIO for A/B testing without a rebuild) and log HS-DMA
+BUSERROR instead of silently latching BUS_ABORT.
+
+---
+ drivers/usb/musb/musb_core.c |  2 +-
+ drivers/usb/musb/musb_host.c | 27 ++++++++++++++++++++++++---
+ drivers/usb/musb/musbhsdma.c | 52 +++++++++++++++++++++++++++++++++++++++++++++++++--
+ 3 files changed, 75 insertions(+), 6 deletions(-)
+
+diff --git a/drivers/usb/musb/musb_core.c b/drivers/usb/musb/musb_core.c
+index 9b63b56..08c43c0 100644
+--- a/drivers/usb/musb/musb_core.c
++++ b/drivers/usb/musb/musb_core.c
+@@ -1611,7 +1611,7 @@ static int musb_core_init(u16 musb_type, struct musb *musb)
+ 	}
+ 	if (reg & MUSB_CONFIGDATA_MPTXE) {
+ 		strcat(aInfo, ", bulk split");
+-		musb->bulk_split = true;
++		musb->bulk_split = false;
+ 	}
+ 	if (reg & MUSB_CONFIGDATA_HBRXE) {
+ 		strcat(aInfo, ", HB-ISO Rx");
+diff --git a/drivers/usb/musb/musb_host.c b/drivers/usb/musb/musb_host.c
+index 229fb47..6c27d7c 100644
+--- a/drivers/usb/musb/musb_host.c
++++ b/drivers/usb/musb/musb_host.c
+@@ -1675,6 +1675,18 @@ static int musb_rx_dma_in_inventra_cppi41(struct dma_controller *dma,
+ 	}
+ #endif
+ 
++	/*
++	 * Check DMA compatibility before enabling DMAENAB/AUTOCLEAR in RXCSR
++	 * so declined short/unaligned packets never glitch RXCSR or the FIFO.
++	 */
++	if (dma->is_compatible &&
++	    !dma->is_compatible(channel, qh->maxpacket,
++				(void *)(uintptr_t)buf, length)) {
++		dma->channel_release(channel);
++		hw_ep->rx_channel = NULL;
++		return false;
++	}
++
+ 	/* See comments above on disadvantages of using mode 1 */
+ 	val = musb_readw(epio, MUSB_RXCSR);
+ 	val &= ~MUSB_RXCSR_H_REQPKT;
+@@ -1707,7 +1719,7 @@ static int musb_rx_dma_in_inventra_cppi41(struct dma_controller *dma,
+ 		val &= ~(MUSB_RXCSR_DMAENAB
+ 			 | MUSB_RXCSR_H_AUTOREQ
+ 			 | MUSB_RXCSR_AUTOCLEAR);
+-		musb_writew(epio, MUSB_RXCSR, val);
++		musb_writew(epio, MUSB_RXCSR, MUSB_RXCSR_H_WZC_BITS | val);
+ 	}
+ 
+ 	return done;
+@@ -1948,7 +1960,11 @@ void musb_host_rx(struct musb *musb, u8 epnum)
+ 							   xfer_len, iso_err))
+ 				goto finish;
+ 			else
+-				dev_err(musb->controller, "error: rx_dma failed\n");
++				/*
++				 * DMA controller declined this packet (e.g. short or
++				 * unaligned RX on HC16xx): drain via PIO below.
++				 */
++				dma = NULL;
+ 		}
+ 
+ 		if (!dma) {
+@@ -2568,11 +2584,17 @@ static int musb_bus_resume(struct usb_hcd *hcd)
+ 
+ #ifndef CONFIG_MUSB_PIO_ONLY
+ 
+-#define MUSB_USB_DMA_ALIGN 4
++#define MUSB_USB_DMA_ALIGN 8
+ 
+ struct musb_temp_buffer {
+ 	void *kmalloc_ptr;
+ 	void *old_xfer_buffer;
++	u32 pad0;
++	u32 pad1;
++	u32 pad2;
++	u32 pad3;
++	u32 pad4;
++	u32 pad5;
+ 	u8 data[];
+ };
+ 
+diff --git a/drivers/usb/musb/musbhsdma.c b/drivers/usb/musb/musbhsdma.c
+index 8c6c643..dd2db7e 100644
+--- a/drivers/usb/musb/musbhsdma.c
++++ b/drivers/usb/musb/musbhsdma.c
+@@ -7,11 +7,18 @@
+  */
+ #include <linux/device.h>
+ #include <linux/interrupt.h>
++#include <linux/moduleparam.h>
+ #include <linux/platform_device.h>
+ #include <linux/slab.h>
+ #include "musb_core.h"
+ #include "musb_dma.h"
+ 
++/* Minimum RX length (bytes) eligible for HS-DMA; shorter or non-word-multiple
++ * RX packets use PIO (HC16xx HS-DMA wedges on short/unaligned RX bursts). */
++static unsigned int rx_min_dma_len = 512;
++module_param(rx_min_dma_len, uint, 0644);
++MODULE_PARM_DESC(rx_min_dma_len, "Minimum RX byte count for HS-DMA (default 512; 65536 = RX PIO)");
++
+ #define MUSB_HSDMA_CHANNEL_OFFSET(_bchannel, _offset)		\
+ 		(MUSB_HSDMA_BASE + (_bchannel << 4) + _offset)
+ 
+@@ -158,8 +165,17 @@ static void configure_channel(struct dma_channel *channel,
+ 		csr |= 1 << MUSB_HSDMA_MODE1_SHIFT;
+ 		BUG_ON(len < packet_sz);
+ 	}
+-	csr |= MUSB_HSDMA_BURSTMODE_INCR16
+-				<< MUSB_HSDMA_BURSTMODE_SHIFT;
++	/*
++	 * HiChip HC16xx HS-DMA burst policy (vendor hcusbhsdma.c):
++	 * INCR8 for RX, UNSPEC for TX. Upstream INCR16 causes TX babble
++	 * and short-packet RX DMA stalls on this SoC.
++	 */
++	if (musb_channel->transmit)
++		csr |= MUSB_HSDMA_BURSTMODE_UNSPEC
++					<< MUSB_HSDMA_BURSTMODE_SHIFT;
++	else
++		csr |= MUSB_HSDMA_BURSTMODE_INCR8
++					<< MUSB_HSDMA_BURSTMODE_SHIFT;
+ 
+ 	csr |= (musb_channel->epnum << MUSB_HSDMA_ENDPOINT_SHIFT)
+ 		| (1 << MUSB_HSDMA_ENABLE_SHIFT)
+@@ -191,6 +207,14 @@ static int dma_channel_program(struct dma_channel *channel,
+ 		musb_channel->transmit ? "Tx" : "Rx",
+ 		packet_sz, &dma_addr, len, mode);
+ 
++	/*
++	 * HC16xx HS-DMA stalls on short (< 512 B) or non-word-multiple RX
++	 * packets, underflowing RXCOUNT and wedging the DMA FSM until a
++	 * controller reset. Refuse them so musb_host_rx() falls back to PIO.
++	 */
++	if (!musb_channel->transmit && (len < rx_min_dma_len || (len & 3)))
++		return false;
++
+ 	BUG_ON(channel->status == MUSB_DMA_STATUS_UNKNOWN ||
+ 		channel->status == MUSB_DMA_STATUS_BUSY);
+ 
+@@ -263,6 +287,22 @@ static int dma_channel_abort(struct dma_channel *channel)
+ 	return 0;
+ }
+ 
++static int dma_channel_is_compatible(struct dma_channel *channel,
++				     u16 maxpacket, void *buf, u32 length)
++{
++	struct musb_dma_channel *musb_channel = channel->private_data;
++	struct musb *musb = musb_channel->controller->private_data;
++
++	if ((musb->hwvers >= MUSB_HWVERS_1800) && ((uintptr_t)buf & 3))
++		return false;
++
++	if (!musb_channel->transmit &&
++	    (length < rx_min_dma_len || (length & 3)))
++		return false;
++
++	return true;
++}
++
+ irqreturn_t dma_controller_irq(int irq, void *private_data)
+ {
+ 	struct musb_dma_controller *controller = private_data;
+@@ -318,6 +358,12 @@ irqreturn_t dma_controller_irq(int irq, void *private_data)
+ 							MUSB_HSDMA_CONTROL));
+ 
+ 			if (csr & (1 << MUSB_HSDMA_BUSERROR_SHIFT)) {
++				dev_err_ratelimited(musb->controller,
++					"HS-DMA ch%u ep%u %s bus error (csr=%04x addr=%08x cnt=%08x)\n",
++					bchannel, musb_channel->epnum,
++					musb_channel->transmit ? "Tx" : "Rx",
++					csr, musb_read_hsdma_addr(mbase, bchannel),
++					musb_read_hsdma_count(mbase, bchannel));
+ 				musb_channel->channel.status =
+ 					MUSB_DMA_STATUS_BUS_ABORT;
+ 			} else {
+@@ -407,6 +453,7 @@ dma_controller_alloc(struct musb *musb, void __iomem *base)
+ 	controller->controller.channel_release = dma_channel_release;
+ 	controller->controller.channel_program = dma_channel_program;
+ 	controller->controller.channel_abort = dma_channel_abort;
++	controller->controller.is_compatible = dma_channel_is_compatible;
+ 	return controller;
+ }
+ 

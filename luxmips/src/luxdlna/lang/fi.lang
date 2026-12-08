@@ -1,0 +1,13 @@
+# luxdlna: Suomi (fi); English (en.lang) is the source, the keys and printf conversions match it.
+@code = fi
+@name = Suomi
+@rtl = 0
+
+dlna.caps = Video soittimista
+dlna.ask.title = Toistetaanko video?
+dlna.ask.line1 = Salli tämä lähettäjä painamalla OK.
+dlna.failed = Striimiä ei voitu toistaa.
+dlna.ready = Valmiina Wi-Fissä
+dlna.ready.line1 = Valitse %s DLNA-sovelluksessa.
+dlna.line2 = AAC / Opus järjestelmän äänenvoimakkuudella. BACK sulkee.
+dlna.label = Video soittimista

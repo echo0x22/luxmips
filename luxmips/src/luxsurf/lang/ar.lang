@@ -1,0 +1,53 @@
+# luxsurf (the web browser): العربية. English (en.lang) is the master; every language has the same keys.
+# Installed as /usr/share/luxmips/lang/luxsurf/ar.lang; luxi18n.py check luxmips/src/luxsurf/lang
+@code = ar
+@rtl = 1
+
+# Start page (res/start.tmpl.html, made by tools/mkstart.py)
+page.title = علامة تبويب جديدة
+
+# %s: the toolbar button's label (toolbar.block)
+page.adblock = حظر الإعلانات: زر %s في الأعلى
+page.search = ابحث في DuckDuckGo أو اكتب عنوان الموقع
+
+# the search button (LuxMenu kb.find)
+page.search_go = بحث
+page.sites = مواقع
+# under the brand: what the browser cannot do, said before anyone tries
+page.basic = متصفح بسيط جدًا بلا JavaScript. تفتح المقالات وويكيبيديا والمواقع البسيطة؛ أما YouTube وReddit والشبكات الاجتماعية وتطبيقات الويب فلا.
+
+# the Wikipedia edition of this language (host name, not a translation)
+page.wikipedia = ar.wikipedia.org
+
+# the remote hint line: OK, BACK and PLAY are the remote's key names and stay as they are
+hint.arrows_key = الأسهم
+hint.arrows = تحديد
+hint.ok = فتح
+hint.back = رجوع، الضغط المطول للخروج
+hint.play = لوحة المفاتيح
+
+# On-screen keyboard (frontend/lux_nav.c)
+osk.hint_field = اكتب في الحقل...  (BACK/PLAY للإغلاق)
+osk.hint_address = عنوان أو بحث...  (BACK/PLAY للإغلاق)
+
+# key labels (the keys are 88-316 px wide at 15 px: keep them short)
+osk.shift = Shift
+osk.space = مسافة
+
+# deletes the character before the cursor
+osk.del = حذف
+
+# opens what was typed in the address bar
+osk.go = انتقال
+
+# Enter in a page field (submits a form)
+osk.enter = إدخال
+
+# Toolbar buttons. NOT USED YET: the labels are in NetSurf's gui.c (patches/netsurf-0001-luxsurf.patch);
+# they are here so that the patch only needs lux_text("toolbar.home") etc. (see frontend/lux_nav.h).
+toolbar.home = الرئيسية
+toolbar.block = حظر
+toolbar.block_off = الحظر: معطل
+
+# %u: requests blocked on this page
+toolbar.block_count = الحظر: %u

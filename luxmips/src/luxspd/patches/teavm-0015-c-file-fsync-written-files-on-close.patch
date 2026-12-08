@@ -1,0 +1,18 @@
+diff --git a/core/src/main/resources/org/teavm/backend/c/file.c b/core/src/main/resources/org/teavm/backend/c/file.c
+index c4a0358..5f5b63a 100644
+--- a/core/src/main/resources/org/teavm/backend/c/file.c
++++ b/core/src/main/resources/org/teavm/backend/c/file.c
+@@ -290,6 +290,13 @@ int64_t teavm_file_open(char16_t* name, int32_t nameSize, int32_t mode) {
+ 
+ int32_t teavm_file_close(int64_t file) {
+     FILE* handle = (FILE*) file;
++    // luxspd: a file opened for writing is on the disk before close() returns. Programs that replace
++    // a file by writing a temporary one and renaming it over the old one (SPD's saves) need that, or
++    // after a power cut the new name can point at data that never reached the disk.
++    int flags = fcntl(fileno(handle), F_GETFL);
++    if (flags != -1 && (flags & O_ACCMODE) != O_RDONLY && fflush(handle) == 0) {
++        fsync(fileno(handle));
++    }
+     return fclose(handle) == 0;
+ }
+ 

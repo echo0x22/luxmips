@@ -1,0 +1,14 @@
+--- a/classlib/src/main/java/org/teavm/classlib/java/lang/TObject.java
++++ b/classlib/src/main/java/org/teavm/classlib/java/lang/TObject.java
+@@ -599,6 +599,11 @@
+                 return;
+             }
+             performed = true;
++            // luxspd: an interrupted thread leaves the wait set. Its listener stayed in
++            // notifyListeners, not expired, so the next notify() went to it (a no-op: performed)
++            // and a real waiter behind it slept until its timeout (SPD: 4.5 s at every level change,
++            // the actor thread notifies GameScene.waitForActorThread right after its interrupt)
++            expired = true;
+             if (timerId >= 0) {
+                 if (PlatformDetector.isLowLevel() || PlatformDetector.isWebAssemblyGC()) {
+                     EventQueue.kill(timerId);

@@ -1,0 +1,3 @@
+#!/bin/sh
+# neofetch wrapper — donor bash + upstream neofetch script + our config
+exec /bin/bash /usr/local/lib/neofetch.bash --config /etc/neofetch/config.conf "$@"

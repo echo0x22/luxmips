@@ -1,0 +1,9 @@
+# VF320 clock recovery over Wi-Fi
+
+Run `scripts/vf320-clock` on the project laptop for a read-only report. It uses checked SSH through `vf320sh.py` to `luxmips.local`. Each row identifies the boot, kernel, clocksource, kernel jiffies, uptime, board UTC, difference from laptop UTC and SSH round-trip time. Use `--identity PATH` for a nondefault SSH key.
+
+If the report confirms stopped jiffies, run `scripts/vf320-clock --recover`. It repeats the diagnosis. A write requires unchanged jiffies for at least three seconds plus either a UTC error of at least ten seconds or uptime running backwards. The laptop must report synchronized UTC through `timedatectl`. The same remote shell rechecks the hostname, VF320 kernel, MIPS clocksource, boot ID, UTC and jiffies immediately before one BusyBox `date -u -s @EPOCH`. A timeout or a changed boot interrupts the observation. The command uses host monotonic time for its waits.
+
+After the set, verification allows time for ticks to resume. It requires at least 8.6 continuous seconds of normal 100 Hz jiffies, advancing measured uptime and UTC within three seconds of laptop UTC. A return code of 0 means the initial clocks were advancing or recovery passed. Code 2 means the read-only report confirmed a stall. Code 1 means incomplete evidence, a failed command, or unverified recovery. The tool runs only on request.
+
+The 20 November recording showed stationary jiffies for about five seconds after the UTC set, followed by advancing jiffies and recovery of Home. That recording contains under three seconds of steady ticks after restart. The tool's longer acceptance check is exercised with simulated time in the host suite. [Stall](../../scratchpad/hdmi-20261120/clock-stall.log) · [Post-set observations](../../scratchpad/hdmi-20261120/clock-recovery.log) · [Tests](../../scripts/tests/test_vf320_clock.py)

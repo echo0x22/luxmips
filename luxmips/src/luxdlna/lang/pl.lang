@@ -1,0 +1,13 @@
+# luxdlna: Polski (pl); English (en.lang) is the source, the keys and printf conversions match it.
+@code = pl
+@name = Polski
+@rtl = 0
+
+dlna.caps = Wideo z odtwarzaczy
+dlna.ask.title = Odtworzyć ten film?
+dlna.ask.line1 = Naciśnij OK, aby zezwolić temu nadawcy.
+dlna.failed = Nie udało się odtworzyć strumienia.
+dlna.ready = Gotowy w sieci Wi-Fi
+dlna.ready.line1 = Wybierz %s w aplikacji DLNA.
+dlna.line2 = AAC / Opus z głośnością systemu. BACK zamyka.
+dlna.label = Wideo z odtwarzaczy

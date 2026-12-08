@@ -1,0 +1,87 @@
+# luxchess texts: Ελληνικά (el), translated from en.lang (the source; same keys)
+# Format: key = value (UTF-8); "#" starts a comment; "\n" is a line break. Installed in
+# /usr/share/luxmips/lang/luxchess/ and read through luxmips/src/luxi18n.h (domain "luxchess").
+# Check after an edit: python3 luxmips/tools/luxi18n.py check luxmips/src/luxchess/lang
+@code = el
+@rtl = 0
+
+# The panel: title and what is being played
+title = Σκάκι
+mode.vs_ai = Εναντίον υπολογιστή
+mode.pvp = Δύο παίκτες
+
+# The players' cards
+player.you = Εσύ
+player.computer = Υπολογιστής
+side.white = Λευκά
+side.black = Μαύρα
+status.your_move = Σειρά σου
+status.to_move = Παίζουν
+status.thinking = Σκέφτεται
+status.hinting = Αναζήτηση υπόδειξης
+# after "Your move · "
+status.check = σαχ!
+status.winner = Νίκη
+status.lost = Ήττα
+
+# The result card: a title and a line under it
+result.checkmate = Ματ
+result.stalemate = Πατ
+result.draw = Ισοπαλία
+result.white_wins = Νικούν τα λευκά
+result.black_wins = Νικούν τα μαύρα
+result.you_win = Κέρδισες!
+result.computer_wins = Νίκησε ο υπολογιστής
+result.repetition = Τριπλή επανάληψη θέσης
+result.fifty = Κανόνας των 50 κινήσεων
+result.material = Ανεπαρκές υλικό για ματ
+
+# Key hints: what the remote's keys OK, BACK, PLAY and the arrows do
+key.move = Κίνηση
+key.cancel = Ακύρωση
+key.menu = Μενού
+key.change = Αλλαγή
+key.choose = Επιλογή
+key.close = Κλείσιμο
+key.start = Έναρξη
+# back to the board from the result card
+key.board = Στη σκακιέρα
+
+# The game menu
+menu.title = Μενού παρτίδας
+menu.resume = Συνέχεια
+menu.new = Νέα παρτίδα…
+menu.undo = Αναίρεση κίνησης
+menu.hint = Υπόδειξη
+menu.level = Δυσκολία
+menu.rotate = Περιστροφή
+menu.flip = Αναστροφή σκακιέρας
+menu.theme = Σκακιέρα
+menu.quit = Έξοδος
+value.auto = Αυτόματα
+value.off = Όχι
+
+# The new-game card
+new.title = Νέα παρτίδα
+new.opponent = Αντίπαλος
+new.computer = Υπολογιστής
+new.friend = Φίλος
+new.colour = Το χρώμα μου
+new.random = Τυχαία
+new.start = Έναρξη παρτίδας
+new.rotate_note = Μετά από κάθε κίνηση η σκακιέρα γυρίζει προς τον παίκτη που έχει σειρά
+
+# Difficulty levels: 1-3 our own engine, 4-8 Stockfish (Master and Grandmaster are the top two)
+level.1 = Αρχάριος
+level.2 = Μαθητής
+level.3 = Ερασιτέχνης
+level.4 = Μέτριος
+level.5 = Παίκτης ομίλου
+level.6 = Δυνατός παίκτης
+level.7 = Μετρ
+level.8 = Γκραν μετρ
+
+# Board colours
+theme.wood = Ξύλο
+theme.tournament = Τουρνουά
+theme.ice = Πάγος

@@ -1,0 +1,102 @@
+luxanti: software renderer and sound: shader name to material type on the NULL driver path, day/night ratio per frame, clouds optional, la_sound.cpp sound manager, save-and-exit without freeing
+
+diff --git a/src/client/game.cpp b/src/client/game.cpp
+index f901556..d9df6c0 100644
+--- a/src/client/game.cpp
++++ b/src/client/game.cpp
+@@ -56,6 +56,13 @@
+ 	#include "client/sound/sound_openal.h"
+ #endif
+ 
++#ifdef LUXANTI
++void luxanti_status(const char *text);
++[[noreturn]] void luxanti_exit_now(int code);
++void luxanti_set_daynight_ratio(u32 ratio);
++std::unique_ptr<ISoundManager> luxanti_create_sound_manager(const std::string &share);
++#endif
++
+ typedef s32 SamplerLayer_t;
+ 
+ 
+@@ -637,6 +644,16 @@ void Game::shutdown()
+ 	chat_backend->addMessage(L"", L"# Disconnected.");
+ 	chat_backend->addMessage(L"", L"");
+ 
++#ifdef LUXANTI
++	// LuxMIPS: save the world (the server's destructor saves players, environment and map)
++	// and end the process without freeing anything else: with little RAM much of it is in
++	// swap, and paging it back in only to free it made leaving take minutes.
++	luxanti_status("SAVING");
++	delete server;
++	server = nullptr;
++	luxanti_exit_now(0);
++#endif
++
+ 	if (client) {
+ 		client->Stop();
+ 		while (!client->isShutdown()) {
+@@ -726,6 +743,11 @@ bool Game::initSound()
+ 	}
+ #endif
+ 
++#ifdef LUXANTI
++	// LuxMIPS: integer mixer into vf-play, pre-decoded sounds (luxanti la_sound.cpp)
++	if (!sound_manager)
++		sound_manager = luxanti_create_sound_manager(porting::path_share);
++#endif
+ 	if (!sound_manager) {
+ 		infostream << "Using dummy audio." << std::endl;
+ 		sound_manager = std::make_unique<DummySoundManager>();
+@@ -3581,7 +3603,14 @@ void Game::updateFrame(ProfilerGraph *graph, RunStats *stats, f32 dtime,
+ 
+ void Game::updateClouds(float dtime)
+ {
++#ifdef LUXANTI
++	// LuxMIPS: clouds off unless asked for (their mesh is rebuilt in floats as the camera
++	// moves, and they are blended over the sky in software)
++	static const bool want_clouds = g_settings->getBool("luxanti_clouds");
++	if (this->sky->getCloudsVisible() && want_clouds) {
++#else
+ 	if (this->sky->getCloudsVisible()) {
++#endif
+ 		this->clouds->setVisible(true);
+ 		this->clouds->step(dtime);
+ 		// this->camera->getPosition is not enough for third-person camera.
+@@ -3686,6 +3715,10 @@ void Game::drawScene(ProfilerGraph *graph, RunStats *stats)
+ 		Drawing
+ 	*/
+ 	TimeTaker tt_draw("Draw scene", nullptr, PRECISION_MICRO);
++#ifdef LUXANTI
++	// the software renderer applies the sunlight colour itself (the shaders' "dayLight")
++	luxanti_set_daynight_ratio(this->client->getEnv().getDayNightRatio());
++#endif
+ 	this->driver->beginScene(true, true, sky_color);
+ 
+ 	const LocalPlayer *player = this->client->getEnv().getLocalPlayer();
+diff --git a/src/client/shader.cpp b/src/client/shader.cpp
+index 76b5c45..52b3feb 100644
+--- a/src/client/shader.cpp
++++ b/src/client/shader.cpp
+@@ -22,6 +22,10 @@
+ 
+ #include <mt_opengl.h>
+ 
++#ifdef LUXANTI
++video::E_MATERIAL_TYPE luxanti_shader_material(const std::string &name, video::E_MATERIAL_TYPE base);
++#endif
++
+ /*
+ 	A cache from shader name to shader path
+ */
+@@ -663,6 +667,11 @@ void ShaderSource::generateShader(ShaderInfo &shaderinfo)
+ 	// The null driver doesn't support shaders (duh), but we can pretend it does.
+ 	if (driver->getDriverType() == video::EDT_NULL) {
+ 		shaderinfo.material = shaderinfo.base_material;
++#ifdef LUXANTI
++		// LuxMIPS software renderer: a material type that tells it which lighting model
++		// (node light decoding, object shading, plain) this shader would have applied
++		shaderinfo.material = luxanti_shader_material(name, shaderinfo.base_material);
++#endif
+ 		return;
+ 	}
+ 

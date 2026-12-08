@@ -1,0 +1,22 @@
+# luxpad (controller setup): the prompts mkassets.py renders into the language packs; en.lang is the master.
+# "BACK" is the remote's key and stays as it is.
+@code = vi
+@rtl = 0
+title = Thiết lập tay cầm
+done = Xong! Đã lưu các nút
+footer = BACK trên điều khiển: thoát
+step.triangle = Nhấn nút TRÊN ở bên phải
+step.circle = Nhấn nút PHẢI ở bên phải
+step.cross = Nhấn nút DƯỚI ở bên phải
+step.square = Nhấn nút TRÁI ở bên phải
+step.l1 = Nút vai trên, TRÁI
+step.r1 = Nút vai trên, PHẢI
+step.l2 = Cò dưới, TRÁI (cái phía sau)
+step.r2 = Cò dưới, PHẢI (cái phía sau)
+step.options = Nút nhỏ bên PHẢI bàn di chuột
+step.create = Nút nhỏ bên TRÁI bàn di chuột
+step.ps = Nút tròn có logo
+step.touchpad = Nhấn xuống bàn di chuột lớn
+step.left_up = Cần trái đẩy hết LÊN
+step.right_right = Cần phải đẩy hết sang PHẢI
+step.dpad_up = Phím hướng bên trái: LÊN

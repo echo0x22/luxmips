@@ -1,0 +1,57 @@
+drivers/video/fbdev/hc16xx-fb/hcuapi/amprpc.h	hcuapi/amprpc.h	abi-transcription	kernel-direct	AVP RPC message layouts and Linux/RTOS prototypes	5830db4d341f2b673fe66a0bbbf189f83ceae3460b3e8d66bc2f232e956e4ab7
+drivers/video/fbdev/hc16xx-fb/hcuapi/auddec.h	hcuapi/auddec.h	abi-transcription	sdk-only	audio decoder control and status	29a3a0580cf09fcc0a2619681239c16fee4dc89be1804a48f82476db9994abe1
+drivers/video/fbdev/hc16xx-fb/hcuapi/audsink.h	hcuapi/audsink.h	abi-transcription	sdk-only	audio sink routing	95056ffe4bf8bb935f083654a8a73db84f08031ab3b0a7b2e5ce7dd8414b9401
+drivers/video/fbdev/hc16xx-fb/hcuapi/avevent.h	hcuapi/avevent.h	abi-transcription	sdk-only	AV event queue	41c00e6294261da7806926d4f1ec815358679d1342abf950236b8dd88ed1801f
+drivers/video/fbdev/hc16xx-fb/hcuapi/avsync.h	hcuapi/avsync.h	abi-transcription	sdk-only	AV synchronization	3032c8e229c3d385cf1a4d3f268fae7069e7cf213cf8b94661cb533ce851d8cd
+drivers/video/fbdev/hc16xx-fb/hcuapi/backlight.h	hcuapi/backlight.h	abi-transcription	sdk-only	vendor backlight ioctl family	0f84e161f0a47b16bfd0725698bb3717e1167938f4f5897fe27b14a25cba586d
+drivers/video/fbdev/hc16xx-fb/hcuapi/chipid.h	hcuapi/chipid.h	abi-transcription	sdk-only	chip model numbers	997d5a3934c049c201ac03b39359dff32dedba4c8c8342e86f86485df3aa9131
+drivers/video/fbdev/hc16xx-fb/hcuapi/codec_id.h	hcuapi/codec_id.h	licensed-original-LGPL-2.1-or-later	sdk-only	compressed stream codec IDs	de93fb652f0a6310bcabdfda03a542d19596a8488b640fb24b24f4f3efdad557
+drivers/video/fbdev/hc16xx-fb/hcuapi/common.h	hcuapi/common.h	abi-transcription	sdk-only	AV packet wire header and buffering	9b9ad4fcdf45f1d35c35b4040c52f457a097eb6cb4786e11d0406934112e7b78
+drivers/video/fbdev/hc16xx-fb/hcuapi/dis.h	hcuapi/dis.h	abi-transcription	kernel-direct	display controls, events and video enhancement	3afe18da85c18abbbfd77f5e9752192b2936fd1d735a4efedb5621c700c5737a
+drivers/video/fbdev/hc16xx-fb/hcuapi/dsc.h	hcuapi/dsc.h	abi-transcription	sdk-only	descrambler and hash engine request types	55f6564ffe437435497c5642a9ec0f5846c7e860486e120e25aeb8121e0983fc
+drivers/video/fbdev/hc16xx-fb/hcuapi/dumpstack.h	hcuapi/dumpstack.h	abi-transcription	sdk-only	stack dump ioctl	0eabaeb5a824f9e225f0001629c7c428e86db8471803c60b4364aa0bc7b99d3e
+drivers/video/fbdev/hc16xx-fb/hcuapi/dvpdevice.h	hcuapi/dvpdevice.h	abi-transcription	sdk-only	digital video port mode	f3a38d833b715884ca33d419c00a54382c6381e17fa834258b9911064d710de2
+drivers/video/fbdev/hc16xx-fb/hcuapi/efuse.h	hcuapi/efuse.h	abi-transcription	sdk-only	eFuse request structures	ccbda93a336bd9f80750aea99867ed11b7786f2828d079b4fca49d8a908b6ab5
+drivers/video/fbdev/hc16xx-fb/hcuapi/fb.h	hcuapi/fb.h	abi-transcription	kernel-direct;userspace	framebuffer scaling, color, palette, enhancement, cache and position	69934ec1f47b4622ecd533d86ab591e5f11bd0b810ad7ebe34874a5ddf112063
+drivers/video/fbdev/hc16xx-fb/hcuapi/ge.h	hcuapi/ge.h	abi-transcription	sdk-only	graphics command queue ABI	fab1a3279c1f7113718fcae5a428f37b1b702a82efbf7a4638c5babc62d99d3f
+drivers/video/fbdev/hc16xx-fb/hcuapi/glock.h	hcuapi/glock.h	abi-transcription	sdk-only	vendor lock operations	193a976999066ce098ccc12dfb36e0084f12dd63c76f6f528001cd71e1334c52
+drivers/video/fbdev/hc16xx-fb/hcuapi/gpio.h	hcuapi/gpio.h	abi-transcription	sdk-only	RTOS GPIO control and callbacks	3cdd75890dec12a00db042bb944399d581e9da804a0a164dea7ae14513db0418
+drivers/video/fbdev/hc16xx-fb/hcuapi/hdmi_cec.h	hcuapi/hdmi_cec.h	abi-transcription	sdk-only	CEC message ABI	441081cb43085d6f5bf8049225527b879ef7f5dde36a19ec9f8d5f590484973d
+drivers/video/fbdev/hc16xx-fb/hcuapi/hdmi_rx.h	hcuapi/hdmi_rx.h	abi-transcription	sdk-only	vendor HDMI receiver controls	309cab95c51e04ad04aa25136706a956084f66e8984525c3fdfc279f11a8be24
+drivers/video/fbdev/hc16xx-fb/hcuapi/hdmi_tx.h	hcuapi/hdmi_tx.h	abi-transcription	sdk-only	vendor HDMI transmitter controls	a77e2fcabead7cf761640377e8aa80e978e90786ef4870ab734fddd289785a36
+drivers/video/fbdev/hc16xx-fb/hcuapi/i2c-master.h	hcuapi/i2c-master.h	abi-transcription	sdk-only	forward to the SDK NuttX I2C master API	e97c42647f8613c1765cba27de1b989b32bbf3729ded61742e64e86494d271fd
+drivers/video/fbdev/hc16xx-fb/hcuapi/i2c-slave.h	hcuapi/i2c-slave.h	abi-transcription	sdk-only	NuttX I2C slave API and HDMI slave lifecycle prototypes	ebb9bd056ab64ccd7bd429655721117d38ce168f84c491a8c6231e299447beee
+drivers/video/fbdev/hc16xx-fb/hcuapi/iocbase.h	hcuapi/iocbase.h	abi-transcription	kernel-transitive;userspace	ioctl family numbers including input and message queue	6da283fa61ac7c8e08dffd671af788aad0ffb172128f186f540aa39422a6dc48
+drivers/video/fbdev/hc16xx-fb/hcuapi/jpeg_enc.h	hcuapi/jpeg_enc.h	abi-transcription	sdk-only	JPEG encoder parameters	f6c6e444fac838d02d2ed88a521cb19d40cfc4f3907f97a005e9926307f55df0
+drivers/video/fbdev/hc16xx-fb/hcuapi/kshm.h	hcuapi/kshm.h	abi-transcription	sdk-only	shared memory ring API	2eb0397384b3288e1074c0881548f903ccfc872d446a0fa9df490167dc47e188
+drivers/video/fbdev/hc16xx-fb/hcuapi/lcd.h	hcuapi/lcd.h	abi-transcription	sdk-only	LCD panel command ABI	9439f599b425ce4dc0301be04f6b169a1b5d137af24d8ed686eab4ab172ea200
+drivers/video/fbdev/hc16xx-fb/hcuapi/lvds.h	hcuapi/lvds.h	abi-transcription	sdk-only	LVDS lane and pin controls	5388d92eafe9ee81f21300cb1588ebbc4bc7f592de0d0cdab06e62c6ef76f8c5
+drivers/video/fbdev/hc16xx-fb/hcuapi/mipi.h	hcuapi/mipi.h	abi-transcription	sdk-only	MIPI DSI panel controls	63b54112441a88989983cfa81916c1c1b6364b7af4c2cfef7d056bf9a3e9739c
+drivers/video/fbdev/hc16xx-fb/hcuapi/mmz.h	hcuapi/mmz.h	abi-transcription	kernel-direct	memory zone request layout and allocation prototypes	4ab69ed60d32525a178f31f0816e1f339c382a5cbb5fce2a58b4065496745742
+drivers/video/fbdev/hc16xx-fb/hcuapi/ms9601.h	hcuapi/ms9601.h	abi-transcription	sdk-only	MS9601 HDMI switch controls	13df6b5f16286c3865c979045d8d221bdde0d01c87658ccfb81ede90ac2a62cd
+drivers/video/fbdev/hc16xx-fb/hcuapi/notifier.h	hcuapi/notifier.h	abi-transcription	kernel-transitive	callback types and notifier prototypes	1ca1b548cc33048b4eb8c8da0eafa8dad68d78e66f838556c27212df2cb63d3f
+drivers/video/fbdev/hc16xx-fb/hcuapi/persistentmem-user.h	hcuapi/persistentmem-user.h	abi-transcription	sdk-only	application persistent storage node number	5096cbd150d13d7fe42728e7af7f39813b30278e8399d6fbed851d9cda6bef64
+drivers/video/fbdev/hc16xx-fb/hcuapi/persistentmem.h	hcuapi/persistentmem.h	abi-transcription	sdk-only	persistent storage requests and node IDs	9d0e8388f4306c422d3ce834c09496ff4cb84fcf7b18b9a666d305361b18bad8
+drivers/video/fbdev/hc16xx-fb/hcuapi/pinmux/hc15xx_pinmux.h	hcuapi/pinmux/hc15xx_pinmux.h	abi-transcription	sdk-only	HC15xx pin functions	342973bad4c1488a7904124619539965610e874e6144d4b2870c1a3f584afa4f
+drivers/video/fbdev/hc16xx-fb/hcuapi/pinmux/hc16xx_pinmux.h	hcuapi/pinmux/hc16xx_pinmux.h	abi-transcription	sdk-only	HC16xx pin functions	1fb37e60b1f7f91be3ec97b72a0f2c689dc943089995e88b852113a36ede935f
+drivers/video/fbdev/hc16xx-fb/hcuapi/pinmux.h	hcuapi/pinmux.h	abi-transcription	sdk-only	RTOS pinmux selection and API	0ebde583fff5bc6f4e225b18424ec104bb61b2c6c83dc6d1e595143a6ebba185
+drivers/video/fbdev/hc16xx-fb/hcuapi/pinpad.h	hcuapi/pinpad.h	abi-transcription	sdk-only	pin/pad numbers	5e8beabc27676cae10cbdb6241659540b6cef7264a9a3f5117f7654e11beea15
+drivers/video/fbdev/hc16xx-fb/hcuapi/pixfmt.h	hcuapi/pixfmt.h	abi-transcription	kernel-transitive	pixel format IDs including both VAAPI enum configurations	141609a60d0c291b4873378efc5fb0427a814d7b8144f44b444624c0b69487c6
+drivers/video/fbdev/hc16xx-fb/hcuapi/pq.h	hcuapi/pq.h	abi-transcription	sdk-only	picture quality controls	b64f64b8a7481393af19895fdc001b70e0714dea4b8f885ca74456f55b3485c1
+drivers/video/fbdev/hc16xx-fb/hcuapi/pwm.h	hcuapi/pwm.h	abi-transcription	sdk-only	forward to the SDK NuttX PWM API with C linkage in C++	b504d8edf0c8f2b69e1f4a1b717bd2662a38a82d2f020aa4a67c22ecfa38e098
+drivers/video/fbdev/hc16xx-fb/hcuapi/ramdisk.h	hcuapi/ramdisk.h	abi-transcription	sdk-only	ramdisk control	1c3cd75c532a1c01c2e8742b1f103489323f73320105978fcc3696a3e0fae991
+drivers/video/fbdev/hc16xx-fb/hcuapi/sci.h	hcuapi/sci.h	abi-transcription	sdk-only	serial card interface parameters	99b7aef9105c68cc7d35cd3fb8ba78e82f395d1768c9974b7f41d15c2ec07b85
+drivers/video/fbdev/hc16xx-fb/hcuapi/snd.h	hcuapi/snd.h	abi-transcription	sdk-only	vendor PCM formats, device parameters and ioctls	659b718d84dd589636eefdc428ac8ff10f40cdeb1e61d8d2fcffe372c42b2b0a
+drivers/video/fbdev/hc16xx-fb/hcuapi/spidev.h	hcuapi/spidev.h	abi-transcription	sdk-only	vendor SPI transfer layout and message family	a07f1c7fe3f94ba5899cbf9a8f0541b8881e4f9e8d34ad230b9418778a1e867b
+drivers/video/fbdev/hc16xx-fb/hcuapi/standby.h	hcuapi/standby.h	abi-transcription	sdk-only	power state, wake sources and boot slots	9360bc4dc03fb46d471661fdfb7a74601f4106cf3329821b02efd53323f29cec
+drivers/video/fbdev/hc16xx-fb/hcuapi/sys-blocking-notify.h	hcuapi/sys-blocking-notify.h	abi-transcription	sdk-only	RTOS storage and USB notifications	3ee4659c44bd5aeb5e4598fb5a4537d4b9d58bfa1f010bda12e19e8bfb015094
+drivers/video/fbdev/hc16xx-fb/hcuapi/sysdata.h	hcuapi/sysdata.h	abi-transcription	sdk-only	persistent system settings and RTOS accessors	b4438b1691e54eb7d261edab0e670f4b99f35e26cfa82f5eeb19d3d31c1fb9d9
+drivers/video/fbdev/hc16xx-fb/hcuapi/tvdec.h	hcuapi/tvdec.h	abi-transcription	sdk-only	analog video decoder controls	0834446b802a35c3339bb9057d76731476a93620cd4dc937d0e3ecb9d941ad4f
+drivers/video/fbdev/hc16xx-fb/hcuapi/tvtype.h	hcuapi/tvtype.h	abi-transcription	kernel-transitive	television timings and standard IDs	01e250f0720b4205ae6770913040caa1a6348b815ee3cad898e040cce50e77f8
+drivers/video/fbdev/hc16xx-fb/hcuapi/usbhid.h	hcuapi/usbhid.h	abi-transcription	sdk-only	USB gadget HID requests	505cd989c3a2aedb0ecce06184d193d464d6912b96cd611ce11d8409376ae61f
+drivers/video/fbdev/hc16xx-fb/hcuapi/viddec.h	hcuapi/viddec.h	abi-transcription	sdk-only	video decoder control and status	2d75e3bb4abf226c9fe2cd4f0b59cc9fcb9f39d5f766c37f4f9fcc4ee6509802
+drivers/video/fbdev/hc16xx-fb/hcuapi/vidmp.h	hcuapi/vidmp.h	abi-transcription	kernel-transitive	video, image, frame and transcode structures	35ba2dd4f1cdc4d7a52d7f3513a4fd2d25a59bd594b18c1ca9fe4c5c6eec7952
+drivers/video/fbdev/hc16xx-fb/hcuapi/vidsink.h	hcuapi/vidsink.h	abi-transcription	sdk-only	video sink parameters	d3cfe1094b1f8599d6218ff4b4e5e1df0a2fcff70b81bc9233b7f00dc8aa1744
+drivers/video/fbdev/hc16xx-fb/hcuapi/vindvp.h	hcuapi/vindvp.h	abi-transcription	sdk-only	digital video capture controls	727bf5e61b45948afbeabaa0331f0a5baa9f99f8c36e0ca7da469aaddaef8d35
+drivers/video/fbdev/hc16xx-fb/hcuapi/virtuart.h	hcuapi/virtuart.h	abi-transcription	sdk-only	virtual UART ioctls	64c2159c160787dd10b9b06cee723889a3b89c381c02ab4da4da83e536f996c4
+drivers/video/fbdev/hc16xx-fb/hcuapi/watchdog.h	hcuapi/watchdog.h	abi-transcription	sdk-only	vendor watchdog controls	4f8af9d31363734f0c450f9d9fdb06104421c51db7964241708e5763be3d49b7

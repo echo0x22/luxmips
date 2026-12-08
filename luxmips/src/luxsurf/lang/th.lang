@@ -1,0 +1,52 @@
+# luxsurf (the web browser): ไทย. English (en.lang) is the master; every language has the same keys.
+# Installed as /usr/share/luxmips/lang/luxsurf/th.lang; luxi18n.py check luxmips/src/luxsurf/lang
+@code = th
+
+# Start page (res/start.tmpl.html, made by tools/mkstart.py)
+page.title = แท็บใหม่
+
+# %s: the toolbar button's label (toolbar.block)
+page.adblock = บล็อกโฆษณา: ปุ่ม %s ด้านบน
+page.search = ค้นหาด้วย DuckDuckGo หรือพิมพ์ที่อยู่เว็บ
+
+# the search button (LuxMenu kb.find)
+page.search_go = ค้นหา
+page.sites = เว็บไซต์
+# under the brand: what the browser cannot do, said before anyone tries
+page.basic = เบราว์เซอร์พื้นฐานมาก ไม่มี JavaScript เปิดบทความ วิกิพีเดีย และเว็บง่าย ๆ ได้ แต่ YouTube, Reddit, โซเชียล และเว็บแอปเปิดไม่ได้
+
+# the Wikipedia edition of this language (host name, not a translation)
+page.wikipedia = th.wikipedia.org
+
+# the remote hint line: OK, BACK and PLAY are the remote's key names and stay as they are
+hint.arrows_key = ลูกศร
+hint.arrows = เลือก
+hint.ok = เปิด
+hint.back = ย้อนกลับ กดค้างเพื่อออก
+hint.play = แป้นพิมพ์
+
+# On-screen keyboard (frontend/lux_nav.c)
+osk.hint_field = พิมพ์ลงในช่อง...  (BACK / PLAY เพื่อปิด)
+osk.hint_address = ที่อยู่เว็บหรือค้นหา...  (BACK / PLAY เพื่อปิด)
+
+# key labels (the keys are 88-316 px wide at 15 px: keep them short)
+osk.shift = Shift
+osk.space = เว้นวรรค
+
+# deletes the character before the cursor
+osk.del = ลบ
+
+# opens what was typed in the address bar
+osk.go = ไป
+
+# Enter in a page field (submits a form)
+osk.enter = Enter
+
+# Toolbar buttons. NOT USED YET: the labels are in NetSurf's gui.c (patches/netsurf-0001-luxsurf.patch);
+# they are here so that the patch only needs lux_text("toolbar.home") etc. (see frontend/lux_nav.h).
+toolbar.home = หน้าแรก
+toolbar.block = บล็อก
+toolbar.block_off = บล็อก: ปิด
+
+# %u: requests blocked on this page
+toolbar.block_count = บล็อก: %u

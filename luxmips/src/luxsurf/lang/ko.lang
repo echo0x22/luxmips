@@ -1,0 +1,52 @@
+# luxsurf (the web browser): 한국어. English (en.lang) is the master; every language has the same keys.
+# Installed as /usr/share/luxmips/lang/luxsurf/ko.lang; luxi18n.py check luxmips/src/luxsurf/lang
+@code = ko
+
+# Start page (res/start.tmpl.html, made by tools/mkstart.py)
+page.title = 새 탭
+
+# %s: the toolbar button's label (toolbar.block)
+page.adblock = 광고 차단: 위쪽의 %s 버튼
+page.search = DuckDuckGo 검색 또는 주소 입력
+
+# the search button (LuxMenu kb.find)
+page.search_go = 찾기
+page.sites = 사이트
+# under the brand: what the browser cannot do, said before anyone tries
+page.basic = JavaScript가 없는 아주 간단한 브라우저입니다. 기사, 위키백과, 간단한 사이트는 열리지만 YouTube, Reddit, SNS, 웹 앱은 열리지 않습니다.
+
+# the Wikipedia edition of this language (host name, not a translation)
+page.wikipedia = ko.wikipedia.org
+
+# the remote hint line: OK, BACK and PLAY are the remote's key names and stay as they are
+hint.arrows_key = 방향키
+hint.arrows = 선택
+hint.ok = 열기
+hint.back = 뒤로, 길게 누르면 종료
+hint.play = 키보드
+
+# On-screen keyboard (frontend/lux_nav.c)
+osk.hint_field = 입력란에 입력...  (BACK / PLAY: 닫기)
+osk.hint_address = 주소 또는 검색...  (BACK / PLAY: 닫기)
+
+# key labels (the keys are 88-316 px wide at 15 px: keep them short)
+osk.shift = Shift
+osk.space = 스페이스
+
+# deletes the character before the cursor
+osk.del = 삭제
+
+# opens what was typed in the address bar
+osk.go = 이동
+
+# Enter in a page field (submits a form)
+osk.enter = 확인
+
+# Toolbar buttons. NOT USED YET: the labels are in NetSurf's gui.c (patches/netsurf-0001-luxsurf.patch);
+# they are here so that the patch only needs lux_text("toolbar.home") etc. (see frontend/lux_nav.h).
+toolbar.home = 홈
+toolbar.block = 차단
+toolbar.block_off = 차단: 끔
+
+# %u: requests blocked on this page
+toolbar.block_count = 차단: %u

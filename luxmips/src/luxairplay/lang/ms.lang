@@ -1,0 +1,10 @@
+# luxairplay: Bahasa Melayu (ms); English (en.lang) is the source, the keys and printf conversions match it.
+@code = ms
+@name = Bahasa Melayu
+@rtl = 0
+
+air.caps = Telefon & bunyi
+air.who.playing = Menerima audio
+air.who.waiting = iPhone atau iPad pada Wi-Fi yang sama
+air.line1 = Dalam Pusat Kawalan, buka menu output audio dan pilih LuxMIPS Audio.
+air.line2 = Taip kata laluan ini apabila diminta. BACK untuk kembali.

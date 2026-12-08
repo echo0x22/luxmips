@@ -1,0 +1,10 @@
+# luxairplay: Tiếng Việt (vi); English (en.lang) is the source, the keys and printf conversions match it.
+@code = vi
+@name = Tiếng Việt
+@rtl = 0
+
+air.caps = Điện thoại & âm thanh
+air.who.playing = Đang nhận âm thanh
+air.who.waiting = iPhone hoặc iPad trên cùng mạng Wi-Fi
+air.line1 = Trong Trung tâm điều khiển, mở menu đầu ra âm thanh và chọn LuxMIPS Audio.
+air.line2 = Nhập mật khẩu này khi được hỏi. BACK để quay lại.

@@ -1,0 +1,162 @@
+--- a/Makefile.am
++++ b/Makefile.am
+@@ -95,6 +95,10 @@
+ shairport_sync_SOURCES += mdns_avahi.c
+ endif
+ 
++if USE_AVAHI_CORE
++shairport_sync_SOURCES += mdns_avahi_core.c announcement.c
++endif
++
+ if USE_TINYSVCMDNS
+ shairport_sync_SOURCES += mdns_tinysvcmdns.c tinysvcmdns.c
+ endif
+--- a/configure.ac
++++ b/configure.ac
+@@ -240,6 +240,14 @@
+ fi
+ AM_CONDITIONAL([USE_AVAHI], [test "x$with_avahi" = "xyes"])
+ 
++AC_ARG_WITH(avahi-core, [AS_HELP_STRING([--with-avahi-core],[embed the LuxMIPS IPv4 DNS-SD responder])])
++if test "x$with_avahi_core" = "xyes"; then
++  AC_DEFINE([CONFIG_AVAHI_CORE], 1, [Embedded avahi-core responder])
++  AC_CHECK_LIB([avahi-common], [avahi_threaded_poll_new], , AC_MSG_ERROR([libavahi-common required]))
++  AC_CHECK_LIB([avahi-core], [avahi_server_new], , AC_MSG_ERROR([libavahi-core required]))
++fi
++AM_CONDITIONAL([USE_AVAHI_CORE], [test "x$with_avahi_core" = "xyes"])
++
+ # Look for tinysvcmdns flag
+ AC_ARG_WITH(tinysvcmdns, [AS_HELP_STRING([--with-tinysvcmdns],[choose tinysvcmdns-based mDNS support])])
+ if test "x$with_tinysvcmdns" = "xyes" ; then
+--- a/mdns.c
++++ b/mdns.c
+@@ -41,6 +41,9 @@
+ #ifdef CONFIG_TINYSVCMDNS
+ extern mdns_backend mdns_tinysvcmdns;
+ #endif
++#ifdef CONFIG_AVAHI_CORE
++extern mdns_backend mdns_avahi_core;
++#endif
+ 
+ #ifdef CONFIG_EXTERNAL_MDNS
+ extern mdns_backend mdns_external_avahi;
+@@ -56,6 +59,9 @@
+ #endif
+ #ifdef CONFIG_TINYSVCMDNS
+     &mdns_tinysvcmdns,
++#endif
++#ifdef CONFIG_AVAHI_CORE
++    &mdns_avahi_core,
+ #endif
+ #ifdef CONFIG_EXTERNAL_MDNS
+     &mdns_external_avahi,
+--- a/common.c
++++ b/common.c
+@@ -1984,6 +1984,9 @@
+ #endif
+ #ifdef CONFIG_TINYSVCMDNS
+     strcat(version_string, "-tinysvcmdns");
++#endif
++#ifdef CONFIG_AVAHI_CORE
++    strcat(version_string, "-avahi-core");
+ #endif
+ #ifdef CONFIG_AVAHI
+     strcat(version_string, "-Avahi");
+@@ -2327,6 +2330,11 @@
+ #ifdef AF_PACKET
+         if ((ifa->ifa_addr) && (ifa->ifa_addr->sa_family == AF_PACKET)) {
+           struct sockaddr_ll *s = (struct sockaddr_ll *)ifa->ifa_addr;
++#ifdef CONFIG_AVAHI_CORE
++          if (strcmp(ifa->ifa_name, "wlan0") || s->sll_halen != 6 ||
++              !memcmp(s->sll_addr, (uint8_t[6]){0}, 6))
++            continue;
++#endif
+           if (((ifa->ifa_flags & IFF_UP) != 0) && ((ifa->ifa_flags & IFF_RUNNING) != 0) &&
+               ((ifa->ifa_flags & IFF_LOOPBACK) == 0) && (ifa->ifa_addr != 0)) {
+             found = 1;
+--- a/shairport.c
++++ b/shairport.c
+@@ -1065,6 +1065,7 @@
+         config.interface = strdup(str);
+         config.interface_index = if_nametoindex(config.interface);
+ 
++#ifndef CONFIG_AVAHI_CORE
+         if (config.interface_index == 0) {
+           inform(
+               "The mdns service interface \"%s\" was not found, so the setting has been ignored.",
+@@ -1072,6 +1073,7 @@
+           free(config.interface);
+           config.interface = NULL;
+         }
++#endif
+       }
+ 
+       /* Get the regtype -- the service type and protocol, separated by a dot. Default is
+@@ -2484,6 +2486,11 @@
+     free(version_string);
+   } else {
+     debug(1, "Can't print version string!\n");
++  }
++
++  if (config.password) {
++    _inform(filename, linenumber, "Password-protected session; configuration omitted.");
++    return;
+   }
+ 
+   if (argc != 0) {
+@@ -2751,7 +2758,9 @@
+   config.service_type = APST_auto; // this may be changed by the settings...
+ 
+   // get a device id -- the first non-local MAC address
++#ifndef CONFIG_AVAHI_CORE
+   get_device_id((uint8_t *)&config.hw_addr, 6);
++#endif
+ 
+   // get the endianness
+   union {
+@@ -3459,7 +3468,7 @@
+         config.allow_session_interruption == 0 ? "no" : "yes");
+   debug(option_print_level, "busy timeout time is %d.", config.timeout);
+   debug(option_print_level, "drift tolerance is %f seconds.", config.tolerance);
+-  debug(option_print_level, "password is \"%s\".", strnull(config.password));
++  debug(option_print_level, "password protection is %s.", config.password ? "enabled" : "disabled");
+   debug(option_print_level, "default airplay volume is: %.6f.", config.default_airplay_volume);
+   debug(option_print_level, "ignore_volume_control is %d.", config.ignore_volume_control);
+   if (config.volume_max_db_set)
+@@ -3641,6 +3650,11 @@
+ #ifdef CONFIG_AIRPLAY_2
+   if (config.service_type != APST_airplay2) {
+ #endif
++#ifdef CONFIG_AVAHI_CORE
++    /* The Wi-Fi driver can appear after the foreground app starts. Never
++     * publish a different RAOP identity derived from a bridge or an empty ID. */
++    while (get_device_id(config.hw_addr, 6) != 0) {}
++#endif
+     uint8_t ap_md5[16];
+     // debug(1, "size of hw_addr is %u.", sizeof(config.hw_addr));
+ #ifdef CONFIG_OPENSSL
+--- a/rtsp.c
++++ b/rtsp.c
+@@ -4446,7 +4446,11 @@
+       // one of the address families will fail on some systems that
+       // report its availability. do not complain.
+ 
++      if (!ret)
++        ret = listen(lfd, 255);
+       if (ret) {
++        int saved_errno = errno;
++        close(lfd);
+         char *family;
+ #ifdef AF_INET6
+         if (p->ai_family == AF_INET6) {
+@@ -4455,9 +4459,8 @@
+ #endif
+           family = "IPv4";
+         debug(1, "unable to listen on %s port %d. The error is: \"%s\".", family, config.port,
+-              strerror(errno));
++              strerror(saved_errno));
+       } else {
+-        listen(lfd, 255);
+         nsock++;
+         sockfd = realloc(sockfd, (nsock + 1) * sizeof(int));
+         sockfd[nsock] = lfd;

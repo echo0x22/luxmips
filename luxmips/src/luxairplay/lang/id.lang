@@ -1,0 +1,10 @@
+# luxairplay: Bahasa Indonesia (id); English (en.lang) is the source, the keys and printf conversions match it.
+@code = id
+@name = Bahasa Indonesia
+@rtl = 0
+
+air.caps = HP & suara
+air.who.playing = Menerima audio
+air.who.waiting = iPhone atau iPad di Wi-Fi yang sama
+air.line1 = Di Pusat Kontrol, buka menu output audio lalu pilih LuxMIPS Audio.
+air.line2 = Ketik kata sandi ini saat diminta. BACK untuk kembali.

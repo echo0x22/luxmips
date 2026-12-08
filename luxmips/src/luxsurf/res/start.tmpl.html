@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="$lang">
+<head>
+<meta charset="utf-8">
+<title>$title</title>
+<style>
+/* LuxSurf start page. Colours are the projector menu's Prism palette (docs/linux/ui/LUXMENU_DESIGN.md):
+   ink #FFF0DA, lux #FFD696, amber #F5A63C, dim #BEAC94, mute #948572, line #463D33.
+   NetSurf here: no scripts, no rounded corners, and its flex layout misplaces heights, so the
+   page uses blocks and inline-blocks only (font-size 0 on rows removes the gaps between them). */
+body { margin: 0; background: #0e0c0a; color: #fff0da; font-family: sans-serif; }
+.wrap { width: 1040px; margin: 0 auto; padding: 44px 0 0 0; }
+.brand { font-size: 24px; font-weight: bold; color: #ffd696; }
+.brand span { color: #948572; font-weight: normal; font-size: 17px; padding-left: 14px; }
+.find { padding: 30px 0 0 0; }
+.find p { font-size: 17px; color: #beac94; margin: 0; padding: 0 0 10px 0; }
+.bar { font-size: 0; white-space: nowrap; }
+input.q { display: inline-block; vertical-align: top; width: 840px; height: 56px; padding: 0 18px;
+          font-size: 24px; color: #fff0da; background: #1a1612; border: 2px solid #5a4d3e; }
+input.go { display: inline-block; vertical-align: top; width: 186px; height: 60px; margin: 0 0 0 12px;
+           padding: 16px 0 0 0; font-size: 22px; font-weight: bold; color: #140f0a; background: #f5a63c;
+           border: 0; }
+.sites { padding: 36px 0 0 0; }
+.sites p { font-size: 15px; color: #948572; margin: 0; padding: 0 0 12px 0; }
+.grid { font-size: 0; }
+a.tile { display: inline-block; vertical-align: top; width: 156px; height: 122px;
+         margin: 0 22px 22px 0; padding: 16px 16px 0 16px; background: #16130f;
+         border: 1px solid #2c261f; text-decoration: none; }
+a.tile.last { margin-right: 0; }
+a.tile .ic { display: block; width: 52px; height: 52px; line-height: 52px; text-align: center;
+             font-size: 26px; font-weight: bold; }
+a.tile .nm { display: block; padding-top: 14px; font-size: 19px; color: #fff0da; }
+a.tile .dm { display: block; padding-top: 3px; font-size: 14px; color: #948572; }
+.red    { background: #3a1a16; color: #ff7a6e; }
+.amber  { background: #3a2c12; color: #ffbe5c; }
+.green  { background: #15301f; color: #78e4a0; }
+.blue   { background: #132538; color: #60aaff; }
+.violet { background: #251b39; color: #ac7cff; }
+.cyan   { background: #112f2c; color: #68d6ce; }
+.hint { padding: 8px 0 0 0; font-size: 15px; color: #7d705f; }
+.basic { padding: 14px 0 0 0; font-size: 17px; color: #f5a63c; }
+.hint b { color: #beac94; font-weight: normal; }
+$rtl_css</style>
+</head>
+<body>
+<div class="wrap">
+$brand
+<div class="basic">$basic</div>
+
+<form class="find" action="https://html.duckduckgo.com/html/" method="get">
+<p>$search</p>
+$bar
+</form>
+
+<div class="sites">
+<p>$sites</p>
+<div class="grid">
+<a class="tile" href="$wiki_url"><span class="ic blue">W</span><span class="nm">Wikipedia</span><span class="dm">$wiki_host</span></a><a class="tile" href="https://lite.duckduckgo.com/lite/"><span class="ic green">D</span><span class="nm">DuckDuckGo</span><span class="dm">lite.duckduckgo.com</span></a><a class="tile" href="https://news.ycombinator.com/"><span class="ic amber">Y</span><span class="nm">Hacker News</span><span class="dm">ycombinator.com</span></a><a class="tile" href="https://lite.cnn.com/"><span class="ic red">C</span><span class="nm">CNN Lite</span><span class="dm">lite.cnn.com</span></a><a class="tile last" href="https://github.com/"><span class="ic violet">G</span><span class="nm">GitHub</span><span class="dm">github.com</span></a>
+</div>
+</div>
+
+<div class="hint">$hint</div>
+</div>
+</body>
+</html>

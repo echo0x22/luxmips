@@ -1,0 +1,53 @@
+--- a/lib/vtls/mbedtls.c
++++ b/lib/vtls/mbedtls.c
+@@ -91,8 +91,16 @@
+   BIT(initialized); /* mbedtls_ssl_context is initialized */
+   BIT(sent_shutdown);
+   BIT(send_blocked);
++  BIT(shared_ca); /* luxsurf: verify against lux_ca, not cacert */
+ };
+ 
++/* luxsurf: the CA file is parsed once per process and shared by all connections. Stock curl
++ * parses it again for every new TLS connection: ~52 million instructions and ~256 KiB of heap
++ * for Mozilla's bundle on the VF320's 74Kc (single-threaded use: NetSurf's fetcher). */
++static mbedtls_x509_crt lux_ca;
++static char lux_ca_file[512];
++static int lux_ca_ok;
++
+ /** A context for random number generation (RNG).
+  */
+ #if MBEDTLS_VERSION_NUMBER < 0x04000000
+@@ -537,7 +545,22 @@
+ 
+   if(ssl_cafile && verifypeer) {
+ #ifdef MBEDTLS_FS_IO
+-    ret = mbedtls_x509_crt_parse_file(&backend->cacert, ssl_cafile);
++    if(lux_ca_ok && !strcmp(lux_ca_file, ssl_cafile))
++      ret = 0;
++    else {
++      if(lux_ca_ok)
++        mbedtls_x509_crt_free(&lux_ca);
++      lux_ca_ok = 0;
++      mbedtls_x509_crt_init(&lux_ca);
++      ret = mbedtls_x509_crt_parse_file(&lux_ca, ssl_cafile);
++      if(ret >= 0 && strlen(ssl_cafile) < sizeof(lux_ca_file)) {
++        strcpy(lux_ca_file, ssl_cafile);
++        lux_ca_ok = 1;
++      }
++      else if(ret >= 0)
++        ret = mbedtls_x509_crt_parse_file(&backend->cacert, ssl_cafile);
++    }
++    backend->shared_ca = lux_ca_ok ? TRUE : FALSE;
+ 
+     if(ret < 0) {
+       mbedtls_strerror(ret, errorbuf, sizeof(errorbuf));
+@@ -979,7 +1002,8 @@
+                            sc_session);
+   }
+ 
+-  mbedtls_ssl_conf_ca_chain(&backend->config, &backend->cacert,
++  mbedtls_ssl_conf_ca_chain(&backend->config,
++                            backend->shared_ca ? &lux_ca : &backend->cacert,
+ #ifdef MBEDTLS_X509_CRL_PARSE_C
+                             &backend->crl
+ #else

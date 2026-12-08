@@ -1,0 +1,43 @@
+--- a/libavcodec/allcodecs.c
++++ b/libavcodec/allcodecs.c
+@@ -1075,5 +1075,8 @@
+ 
+ const AVCodec *avcodec_find_decoder_by_name(const char *name)
+ {
++    /* AAC-ELD streams use the existing AAC decoder and AudioSpecificConfig. */
++    if (name && !strcmp(name, "aac-eld"))
++        name = "aac";
+     return find_codec_by_name(name, ff_codec_is_decoder);
+ }
+--- a/libavutil/version.c
++++ b/libavutil/version.c
+@@ -30,7 +30,7 @@
+ 
+ const char *av_version_info(void)
+ {
+-    return FFMPEG_VERSION;
++    return FFMPEG_VERSION "+user-relink.1";
+ }
+ 
+ unsigned avutil_version(void)
+--- a/libavutil/log.c
++++ b/libavutil/log.c
+@@ -38,6 +38,7 @@
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include <string.h>
++#include "avutil.h"
+ #include "bprint.h"
+ #include "common.h"
+ #include "internal.h"
+@@ -476,7 +477,10 @@
+ 
+ void av_log_set_level(int level)
+ {
++    const char *report = getenv("FFMPEG_REPORT_BUILD");
+     atomic_store_explicit(&av_log_level, level, memory_order_relaxed);
++    if (report && !strcmp(report, "1"))
++        fprintf(stderr, "FFmpeg %s log level %d\n", av_version_info(), level);
+ }
+ 
+ void av_log_set_flags(int arg)

@@ -1,0 +1,59 @@
+# luxcdb (Luanti content from ContentDB): 日本語. English (en.lang) is the master; every language has the same keys.
+# Texts luxcdb writes into the files LuxMenu shows (done file, games.tsv). Installed as
+# /usr/share/luxmips/lang/luxcdb/ja.lang; luxi18n.py check luxmips/src/luxcdb/lang
+@code = ja
+
+# Errors in /run/luxcdb/done that LuxMenu shows as they are (codes space, type, exists)
+err.space_needs = %llu MB 必要、空き %lld MB
+
+# any other "space" error (the technical text goes to the log)
+err.no_space = USBメモリがいっぱいです
+err.type_none = 有効な MOD、MOD パック、ゲームが見つかりません
+
+# %s: what it is instead (type.*)
+err.type_not_txp = テクスチャパックではありません（%s）
+
+# first %s: the type asked for, second: the type found (type.*)
+err.type_wrong = 期待: %s、検出: %s
+
+# %s: the package name
+err.type_folder = インストール: %s に適したフォルダー名が見つかりません
+
+# first %s: the type (type.*), second: the folder name
+err.exists = 別の %s「%s」がインストール済みです
+
+# any other "exists" error
+err.exists_folder = 同じ名前のフォルダーがすでにあります
+
+# content types in the messages above
+type.nothing = なし
+type.mod = MOD
+type.modpack = MODパック
+type.game = ゲーム
+type.texture_pack = テクスチャパック
+type.unknown = 不明
+
+# Notes of the catalogue (catalog/catalog.tsv, "note" column) and of built-in games: the key is
+# "note." + the English note in lower case, every run of other characters as "_", at most 48
+# characters (cdb_note() in cdb_util.c); a note without a key stays English
+note.built_in = 内蔵
+note.builds_16_levels_on_the_first_start = 初回起動時に16レベルを生成
+note.classic_minetest_its_mapgen_gc_comes_from_patch_ = クラシックな Minetest。マップ生成の GC はパッチ 0007 由来
+note.content_alcohol_tobacco = 内容: 飲酒・喫煙
+note.content_alcohol_tobacco_gambling_gore_horror_vio = 内容: 飲酒・喫煙、ギャンブル、流血、ホラー、暴力
+note.contentdb_serves_release_0_4_to_5_18 = ContentDB は 5.18 向けにリリース 0.4 を配信
+note.content_horror = 内容: ホラー
+note.crashes_on_5_18 = 5.18 でクラッシュ
+note.crashes_on_5_18_strict_vectors = 5.18 でクラッシュ（厳格なベクトル）
+note.crashes_on_v6 = v6 でクラッシュ
+note.does_not_load = 読み込めません
+note.garbage_collector_churn = ガベージコレクションが多発
+note.gore_garbage_collector_churn = 流血表現。ガベージコレクションが多発
+note.if_the_first_start_fails_start_it_again = 初回起動に失敗したら、もう一度起動してください
+note.images_106_mb_as_shipped = 画像は配布状態で 106 MB
+note.images_94_mb_22_mb_even_at_256_px_crashes_on_v6 = 画像 94 MB：256 px でも +22 MB。v6 でクラッシュ
+note.learn_the_basics = 基本を学ぶ
+note.lua_heap_grew_to_313_mb_in_15_s = Lua ヒープが 15 秒で 313 MB に増加
+note.needs_a_trusted_mod_ffi = 信頼済み MOD が必要（FFI）
+note.server_10_24x_minetest_game_at_idle = 待機時のサーバー負荷が Minetest Game の 10～24 倍
+note.survival_sim = サバイバルシム

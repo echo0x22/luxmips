@@ -1,0 +1,87 @@
+# luxchess texts: Suomi (fi), translated from en.lang (the source; same keys)
+# Format: key = value (UTF-8); "#" starts a comment; "\n" is a line break. Installed in
+# /usr/share/luxmips/lang/luxchess/ and read through luxmips/src/luxi18n.h (domain "luxchess").
+# Check after an edit: python3 luxmips/tools/luxi18n.py check luxmips/src/luxchess/lang
+@code = fi
+@rtl = 0
+
+# The panel: title and what is being played
+title = Shakki
+mode.vs_ai = Tietokonetta vastaan
+mode.pvp = Kaksi pelaajaa
+
+# The players' cards
+player.you = Sinä
+player.computer = Tietokone
+side.white = Valkea
+side.black = Musta
+status.your_move = Sinun siirtosi
+status.to_move = Siirtovuorossa
+status.thinking = Miettii
+status.hinting = Etsin vihjettä
+# after "Your move · "
+status.check = shakki!
+status.winner = Voitto
+status.lost = Tappio
+
+# The result card: a title and a line under it
+result.checkmate = Shakkimatti
+result.stalemate = Patti
+result.draw = Tasapeli
+result.white_wins = Valkea voittaa
+result.black_wins = Musta voittaa
+result.you_win = Voitit!
+result.computer_wins = Tietokone voittaa
+result.repetition = Kolminkertainen toisto
+result.fifty = 50 siirron sääntö
+result.material = Materiaali ei riitä mattiin
+
+# Key hints: what the remote's keys OK, BACK, PLAY and the arrows do
+key.move = Siirrä
+key.cancel = Peruuta
+key.menu = Valikko
+key.change = Vaihda
+key.choose = Valitse
+key.close = Sulje
+key.start = Aloita
+# back to the board from the result card
+key.board = Laudalle
+
+# The game menu
+menu.title = Pelivalikko
+menu.resume = Jatka
+menu.new = Uusi peli…
+menu.undo = Peru siirto
+menu.hint = Vihje
+menu.level = Taso
+menu.rotate = Laudan kääntö
+menu.flip = Käännä lauta
+menu.theme = Lauta
+menu.quit = Lopeta
+value.auto = Auto
+value.off = Pois
+
+# The new-game card
+new.title = Uusi peli
+new.opponent = Vastustaja
+new.computer = Tietokone
+new.friend = Kaveri
+new.colour = Oma väri
+new.random = Satunnainen
+new.start = Aloita peli
+new.rotate_note = Jokaisen siirron jälkeen lauta kääntyy siirtovuorossa olevan pelaajan puolelle
+
+# Difficulty levels: 1-3 our own engine, 4-8 Stockfish (Master and Grandmaster are the top two)
+level.1 = Aloittelija
+level.2 = Opettelija
+level.3 = Harrastaja
+level.4 = Edistynyt
+level.5 = Kerhopelaaja
+level.6 = Vahva kerhopelaaja
+level.7 = Mestari
+level.8 = Suurmestari
+
+# Board colours
+theme.wood = Puu
+theme.tournament = Turnaus
+theme.ice = Jää

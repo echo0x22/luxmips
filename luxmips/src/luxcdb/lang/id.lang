@@ -1,0 +1,59 @@
+# luxcdb (Luanti content from ContentDB): Bahasa Indonesia. English (en.lang) is the master; every language has the same keys.
+# Texts luxcdb writes into the files LuxMenu shows (done file, games.tsv). Installed as
+# /usr/share/luxmips/lang/luxcdb/id.lang; luxi18n.py check luxmips/src/luxcdb/lang
+@code = id
+
+# Errors in /run/luxcdb/done that LuxMenu shows as they are (codes space, type, exists)
+err.space_needs = Perlu %llu MB, kosong %lld MB
+
+# any other "space" error (the technical text goes to the log)
+err.no_space = Flashdisk USB penuh
+err.type_none = Tidak ada mod, paket mod, atau game yang valid
+
+# %s: what it is instead (type.*)
+err.type_not_txp = Bukan paket tekstur (%s)
+
+# first %s: the type asked for, second: the type found (type.*)
+err.type_wrong = Diharapkan: %s, ditemukan: %s
+
+# %s: the package name
+err.type_folder = Instal: tidak ada nama folder yang cocok untuk %s
+
+# first %s: the type (type.*), second: the folder name
+err.exists = Konten lain (%s) bernama %s sudah terpasang
+
+# any other "exists" error
+err.exists_folder = Folder dengan nama itu sudah ada
+
+# content types in the messages above
+type.nothing = tidak ada
+type.mod = mod
+type.modpack = paket mod
+type.game = game
+type.texture_pack = paket tekstur
+type.unknown = tidak dikenal
+
+# Notes of the catalogue (catalog/catalog.tsv, "note" column) and of built-in games: the key is
+# "note." + the English note in lower case, every run of other characters as "_", at most 48
+# characters (cdb_note() in cdb_util.c); a note without a key stays English
+note.built_in = Bawaan
+note.builds_16_levels_on_the_first_start = Membangun 16 level saat pertama dijalankan
+note.classic_minetest_its_mapgen_gc_comes_from_patch_ = Minetest klasik; GC pembuat peta berasal dari patch 0007
+note.content_alcohol_tobacco = Konten: alkohol, rokok
+note.content_alcohol_tobacco_gambling_gore_horror_vio = Konten: alkohol, rokok, judi, darah, horor, kekerasan
+note.contentdb_serves_release_0_4_to_5_18 = ContentDB menyajikan rilis 0.4 untuk 5.18
+note.content_horror = Konten: horor
+note.crashes_on_5_18 = Crash di 5.18
+note.crashes_on_5_18_strict_vectors = Crash di 5.18 (vektor ketat)
+note.crashes_on_v6 = Crash dengan v6
+note.does_not_load = Tidak dapat dimuat
+note.garbage_collector_churn = Beban pengumpul sampah tinggi
+note.gore_garbage_collector_churn = Darah; beban pengumpul sampah tinggi
+note.if_the_first_start_fails_start_it_again = Jika gagal saat pertama dijalankan, jalankan lagi
+note.images_106_mb_as_shipped = Gambar 106 MB seperti aslinya
+note.images_94_mb_22_mb_even_at_256_px_crashes_on_v6 = Gambar 94 MB: +22 MB bahkan di 256 px; crash dengan v6
+note.learn_the_basics = Pelajari dasar-dasarnya
+note.lua_heap_grew_to_313_mb_in_15_s = Heap Lua tumbuh ke 313 MB dalam 15 dtk
+note.needs_a_trusted_mod_ffi = Perlu mod tepercaya (FFI)
+note.server_10_24x_minetest_game_at_idle = Server saat diam 10-24x Minetest Game
+note.survival_sim = Simulasi bertahan hidup

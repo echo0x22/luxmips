@@ -1,0 +1,69 @@
+# board_info.yml — VF320 / HCSEMI D3100
+# Recreated 2026-06-20 from project summary + verified against extracted partitions.
+
+board:
+  name: "VF320 海奇同屏"
+  board_string: "VF320 D3100+5G TypeC"
+
+soc:
+  vendor: "HiChip / HCSEMI"
+  family: "D3100"
+  part: "HC16D3100V10"
+  arch: "MIPS32 (HC16xx)"
+  os: "HCRTOS (FreeRTOS kernel + NuttX-derived drivers/VFS)"
+  sdk_version: "hcrtos-2024.02.y.2"
+
+flash:
+  type: "SPI NOR"
+  part: "Puya PY25Q128HA (5B1PP6F)"
+  size_bits: 134217728   # 128 Mbit
+  size_bytes: 16777216   # 16 MiB
+
+dram:
+  vendor: "Winbond"
+  part: "W631GGGKB / W631GG6KB"
+  size_bytes: 134217728  # 128 MiB
+
+# SPI flash layout (start..end inclusive). Verified by carving the 16 MiB image.
+partitions:
+  - { name: boot,          start: 0x000000, end: 0x095FFF, size: 0x096000 }
+  - { name: individual,    start: 0x096000, end: 0x0A5FFF, size: 0x010000 }  # hrxkey.bin (encrypted)
+  - { name: eromfs,        start: 0x0A6000, end: 0x7DFFFF, size: 0x73A000 }  # -rom1fs- resources/media/logos
+  - { name: firmware,      start: 0x7E0000, end: 0xFDFFFF, size: 0x800000 }  # projector uImage (LZMA)
+  - { name: persistentmem, start: 0xFE0000, end: 0xFFFFFF, size: 0x020000 }  # config strings
+
+firmware_image:
+  container: "u-boot legacy uImage"
+  offset: 0x7E0000
+  name: "projector"
+  arch: "MIPS"
+  comp: "LZMA"
+  load: 0x80001000
+  entry: 0x80001000
+  payload_size: 7056175       # 0x6bab2f
+  data_crc32: 0x8a26f08c
+  decompressed_size: 31587800 # 0x1e1fdd8
+
+web_identity:   # from /setting_get and persistentmem
+  product: "HC16D3100V10"
+  version: "2506161647"
+  device_name: "Projector_XXXX"
+  device_password: "<stored locally>"
+  mac: "94:BA:06:xx:xx:xx"
+  upgrade_api: "http://update.vasunrise.com/hichiptech_ota_upgrade.php?version=2179087948"
+
+network:
+  ip: "192.168.??.??"
+  services:
+    - { port: 80,    proto: tcp, banner: "hccastsmartdisplay/1.0.0" }
+    - { port: 5000,  proto: tcp, banner: "RAOP / AirPlay" }
+    - { port: 49595, proto: tcp, banner: "HCCast / UPnP-like HTTP" }
+    - { port: 1900,  proto: udp, banner: "SSDP" }
+    - { port: 5353,  proto: udp, banner: "mDNS" }
+  http_endpoints:
+    - /setting_get      # GET  JSON settings
+    - /wifi_get         # GET  JSON wifi scan
+    - /setting_submit   # POST settings ("invalid settings" on bad keys)
+    - /misc_submit      # POST
+    - /upgrade_submit   # POST
+    - /upload_submit    # POST raw binary body -> OTA container validation

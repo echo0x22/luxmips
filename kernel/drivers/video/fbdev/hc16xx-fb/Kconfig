@@ -1,0 +1,11 @@
+config FB_HC16XX
+	tristate "HiChip HC16xx/D3100 framebuffer (GMA display engine)"
+	depends on FB
+	select FB_CFB_FILLRECT
+	select FB_CFB_COPYAREA
+	select FB_CFB_IMAGEBLIT
+	select FB_IOMEM_FOPS
+	help
+	  Framebuffer driver for the HiChip HC16xx / D3100 display engine
+	  (GMA layer at 0x18808000). Drives the DE scanout layer; the LVDS
+	  output + panel timing are brought up by the bootloader (VF320).

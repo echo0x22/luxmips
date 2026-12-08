@@ -1,0 +1,59 @@
+# luxcdb (Luanti content from ContentDB): Türkçe. English (en.lang) is the master; every language has the same keys.
+# Texts luxcdb writes into the files LuxMenu shows (done file, games.tsv). Installed as
+# /usr/share/luxmips/lang/luxcdb/tr.lang; luxi18n.py check luxmips/src/luxcdb/lang
+@code = tr
+
+# Errors in /run/luxcdb/done that LuxMenu shows as they are (codes space, type, exists)
+err.space_needs = %llu MB gerekli, %lld MB boş
+
+# any other "space" error (the technical text goes to the log)
+err.no_space = USB bellek dolu
+err.type_none = Geçerli bir mod, mod paketi veya oyun bulunamadı
+
+# %s: what it is instead (type.*)
+err.type_not_txp = Doku paketi değil (%s)
+
+# first %s: the type asked for, second: the type found (type.*)
+err.type_wrong = Beklenen: %s, bulunan: %s
+
+# %s: the package name
+err.type_folder = Kurulum: %s için uygun klasör adı bulunamadı
+
+# first %s: the type (type.*), second: the folder name
+err.exists = %s türünde başka bir içerik %s adıyla kurulu
+
+# any other "exists" error
+err.exists_folder = Bu adda bir klasör zaten var
+
+# content types in the messages above
+type.nothing = hiçbiri
+type.mod = mod
+type.modpack = mod paketi
+type.game = oyun
+type.texture_pack = doku paketi
+type.unknown = bilinmiyor
+
+# Notes of the catalogue (catalog/catalog.tsv, "note" column) and of built-in games: the key is
+# "note." + the English note in lower case, every run of other characters as "_", at most 48
+# characters (cdb_note() in cdb_util.c); a note without a key stays English
+note.built_in = Yerleşik
+note.builds_16_levels_on_the_first_start = İlk açılışta 16 seviye oluşturur
+note.classic_minetest_its_mapgen_gc_comes_from_patch_ = Klasik Minetest; harita üreticisinin GC'si 0007 yamasından gelir
+note.content_alcohol_tobacco = İçerik: alkol, tütün
+note.content_alcohol_tobacco_gambling_gore_horror_vio = İçerik: alkol, tütün, kumar, kan, korku, şiddet
+note.contentdb_serves_release_0_4_to_5_18 = ContentDB, 5.18 için 0.4 sürümünü verir
+note.content_horror = İçerik: korku
+note.crashes_on_5_18 = 5.18'de çöküyor
+note.crashes_on_5_18_strict_vectors = 5.18'de çöküyor (katı vektörler)
+note.crashes_on_v6 = v6 ile çöküyor
+note.does_not_load = Yüklenmiyor
+note.garbage_collector_churn = Çöp toplayıcıyı çok yorar
+note.gore_garbage_collector_churn = Kan; çöp toplayıcıyı çok yorar
+note.if_the_first_start_fails_start_it_again = İlk açılış başarısız olursa yeniden başlatın
+note.images_106_mb_as_shipped = Görseller olduğu gibi 106 MB
+note.images_94_mb_22_mb_even_at_256_px_crashes_on_v6 = Görseller 94 MB: 256 px'de bile +22 MB; v6 ile çöküyor
+note.learn_the_basics = Temelleri öğren
+note.lua_heap_grew_to_313_mb_in_15_s = Lua yığını 15 sn'de 313 MB'a çıktı
+note.needs_a_trusted_mod_ffi = Güvenilir bir mod gerekir (FFI)
+note.server_10_24x_minetest_game_at_idle = Boşta sunucu Minetest Game'in 10-24 katı
+note.survival_sim = Hayatta kalma simülasyonu

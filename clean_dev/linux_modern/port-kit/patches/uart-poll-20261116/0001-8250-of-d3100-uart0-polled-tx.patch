@@ -1,0 +1,65 @@
+--- a/drivers/tty/serial/8250/8250_of.c
++++ b/drivers/tty/serial/8250/8250_of.c
+@@ -117,6 +117,42 @@
+ }
+ 
+ /*
++ * D3100 UART0 can leave IIR.NO_INT set with an empty transmitter and THRI
++ * enabled. In irq0 mode there is no hardware IRQ to restart the software
++ * queue. Poll pending TX through the normal locked 8250 handler as well;
++ * that handler still checks LSR.THRE, flow control, and the queued data.
++ * Keep normal RX/error/modem handling and the existing bounded poll timer.
++ */
++static int hc16xx_poll_handle_irq(struct uart_port *port)
++{
++	struct uart_8250_port *up = up_to_u8250p(port);
++	unsigned int iir;
++	int pm_status;
++	int handled = 0;
++
++	/* Match the generic handler's runtime-PM contract. */
++	pm_status = pm_runtime_get_if_active(port->dev);
++	if (!pm_status)
++		return 0;
++
++	/* Also serialize the acknowledging IIR read against console output. */
++	{
++		guard(uart_port_lock_check_sysrq_irqsave)(port);
++
++		iir = serial_port_in(port, UART_IIR);
++		if (!(iir & UART_IIR_NO_INT) || (up->ier & UART_IER_THRI)) {
++			serial8250_handle_irq_locked(port, iir);
++			handled = 1;
++		}
++	}
++
++	if (pm_status > 0)
++		pm_runtime_put_autosuspend(port->dev);
++
++	return handled;
++}
++
++/*
+  * Fill a struct uart_port for a given device node
+  */
+ static int of_platform_serial_setup(struct platform_device *ofdev,
+@@ -237,6 +273,11 @@
+ 		port->has_sysrq = IS_ENABLED(CONFIG_SERIAL_8250_CONSOLE);
+ 	}
+ 
++	/* UART1 and all interrupt-backed ports retain their existing handler. */
++	if (of_device_is_compatible(np, "hichip,d3100-uart") &&
++	    port->mapbase == 0x18818300 && !port->irq)
++		port->handle_irq = hc16xx_poll_handle_irq;
++
+ 	return 0;
+ err_pmruntime:
+ 	pm_runtime_put_sync(&ofdev->dev);
+@@ -379,6 +420,7 @@
+  * A few common types, add more as needed.
+  */
+ static const struct of_device_id of_platform_serial_table[] = {
++	{ .compatible = "hichip,d3100-uart", .data = (void *)PORT_16550A, },
+ 	{ .compatible = "ns8250",   .data = (void *)PORT_8250, },
+ 	{ .compatible = "ns16450",  .data = (void *)PORT_16450, },
+ 	{ .compatible = "ns16550a", .data = (void *)PORT_16550A, },

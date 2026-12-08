@@ -1,0 +1,59 @@
+# luxcdb (Luanti content from ContentDB): Norsk. English (en.lang) is the master; every language has the same keys.
+# Texts luxcdb writes into the files LuxMenu shows (done file, games.tsv). Installed as
+# /usr/share/luxmips/lang/luxcdb/nb.lang; luxi18n.py check luxmips/src/luxcdb/lang
+@code = nb
+
+# Errors in /run/luxcdb/done that LuxMenu shows as they are (codes space, type, exists)
+err.space_needs = Trenger %llu MB, %lld MB ledig
+
+# any other "space" error (the technical text goes to the log)
+err.no_space = USB-pinnen er full
+err.type_none = Fant ingen gyldig mod, modpakke eller spill
+
+# %s: what it is instead (type.*)
+err.type_not_txp = Ikke en teksturpakke (%s)
+
+# first %s: the type asked for, second: the type found (type.*)
+err.type_wrong = Forventet: %s, funnet: %s
+
+# %s: the package name
+err.type_folder = Installasjon: fant ikke et passende mappenavn for %s
+
+# first %s: the type (type.*), second: the folder name
+err.exists = Et annet innhold (%s) med navnet %s er installert
+
+# any other "exists" error
+err.exists_folder = Det finnes allerede en mappe med det navnet
+
+# content types in the messages above
+type.nothing = ingenting
+type.mod = mod
+type.modpack = modpakke
+type.game = spill
+type.texture_pack = teksturpakke
+type.unknown = ukjent
+
+# Notes of the catalogue (catalog/catalog.tsv, "note" column) and of built-in games: the key is
+# "note." + the English note in lower case, every run of other characters as "_", at most 48
+# characters (cdb_note() in cdb_util.c); a note without a key stays English
+note.built_in = Innebygd
+note.builds_16_levels_on_the_first_start = Bygger 16 nivåer ved første oppstart
+note.classic_minetest_its_mapgen_gc_comes_from_patch_ = Klassisk Minetest; kartgeneratorens GC kommer fra patch 0007
+note.content_alcohol_tobacco = Innhold: alkohol, tobakk
+note.content_alcohol_tobacco_gambling_gore_horror_vio = Innhold: alkohol, tobakk, pengespill, blod, skrekk, vold
+note.contentdb_serves_release_0_4_to_5_18 = ContentDB leverer versjon 0.4 til 5.18
+note.content_horror = Innhold: skrekk
+note.crashes_on_5_18 = Krasjer på 5.18
+note.crashes_on_5_18_strict_vectors = Krasjer på 5.18 (strenge vektorer)
+note.crashes_on_v6 = Krasjer med v6
+note.does_not_load = Lastes ikke
+note.garbage_collector_churn = Mye arbeid for søppelsamleren
+note.gore_garbage_collector_churn = Blod; mye arbeid for søppelsamleren
+note.if_the_first_start_fails_start_it_again = Hvis første oppstart feiler, start på nytt
+note.images_106_mb_as_shipped = Bilder 106 MB som levert
+note.images_94_mb_22_mb_even_at_256_px_crashes_on_v6 = Bilder 94 MB: +22 MB selv ved 256 px; krasjer med v6
+note.learn_the_basics = Lær det grunnleggende
+note.lua_heap_grew_to_313_mb_in_15_s = Lua-heapen vokste til 313 MB på 15 s
+note.needs_a_trusted_mod_ffi = Krever en klarert mod (FFI)
+note.server_10_24x_minetest_game_at_idle = Server i tomgang 10-24x Minetest Game
+note.survival_sim = Overlevelsessimulator

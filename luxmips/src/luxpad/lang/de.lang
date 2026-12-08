@@ -1,0 +1,22 @@
+# luxpad (controller setup): the prompts mkassets.py renders into the language packs; en.lang is the master.
+# "BACK" is the remote's key and stays as it is.
+@code = de
+@rtl = 0
+title = Controller einrichten
+done = Fertig! Die Tasten sind gespeichert
+footer = BACK auf der Fernbedienung: beenden
+step.triangle = Drücken Sie die OBERE Taste rechts
+step.circle = Drücken Sie die RECHTE Taste rechts
+step.cross = Drücken Sie die UNTERE Taste rechts
+step.square = Drücken Sie die LINKE Taste rechts
+step.l1 = Obere Schultertaste, LINKS
+step.r1 = Obere Schultertaste, RECHTS
+step.l2 = Unterer Trigger, LINKS (der hintere)
+step.r2 = Unterer Trigger, RECHTS (der hintere)
+step.options = Kleine Taste RECHTS vom Touchpad
+step.create = Kleine Taste LINKS vom Touchpad
+step.ps = Die runde Taste mit dem Logo
+step.touchpad = Das große Touchpad herunterdrücken
+step.left_up = Linker Stick ganz nach OBEN
+step.right_right = Rechter Stick ganz nach RECHTS
+step.dpad_up = Steuerkreuz links: OBEN

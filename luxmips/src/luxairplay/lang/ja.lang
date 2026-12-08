@@ -1,0 +1,10 @@
+# luxairplay: 日本語 (ja); English (en.lang) is the source, the keys and printf conversions match it.
+@code = ja
+@name = 日本語
+@rtl = 0
+
+air.caps = スマホとサウンド
+air.who.playing = 音声を受信中
+air.who.waiting = 同じ Wi-Fi の iPhone または iPad
+air.line1 = コントロールセンターで音声出力メニューを開き、LuxMIPS Audio を選んでください。
+air.line2 = 求められたらこのパスワードを入力してください。BACK で戻ります。

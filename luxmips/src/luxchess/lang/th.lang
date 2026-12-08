@@ -1,0 +1,87 @@
+# luxchess texts: ไทย (th), translated from en.lang (the source; same keys)
+# Format: key = value (UTF-8); "#" starts a comment; "\n" is a line break. Installed in
+# /usr/share/luxmips/lang/luxchess/ and read through luxmips/src/luxi18n.h (domain "luxchess").
+# Check after an edit: python3 luxmips/tools/luxi18n.py check luxmips/src/luxchess/lang
+@code = th
+@rtl = 0
+
+# The panel: title and what is being played
+title = หมากรุกสากล
+mode.vs_ai = เล่นกับคอมพิวเตอร์
+mode.pvp = สองผู้เล่น
+
+# The players' cards
+player.you = คุณ
+player.computer = คอมพิวเตอร์
+side.white = ฝ่ายขาว
+side.black = ฝ่ายดำ
+status.your_move = ตาของคุณ
+status.to_move = ถึงตาเดิน
+status.thinking = กำลังคิด
+status.hinting = กำลังหาคำใบ้
+# after "Your move · "
+status.check = รุก!
+status.winner = ชนะ
+status.lost = แพ้
+
+# The result card: a title and a line under it
+result.checkmate = รุกฆาต
+result.stalemate = อับ
+result.draw = เสมอ
+result.white_wins = ฝ่ายขาวชนะ
+result.black_wins = ฝ่ายดำชนะ
+result.you_win = คุณชนะ!
+result.computer_wins = คอมพิวเตอร์ชนะ
+result.repetition = ตำแหน่งซ้ำสามครั้ง
+result.fifty = กฎ 50 ตา
+result.material = หมากไม่พอสำหรับรุกฆาต
+
+# Key hints: what the remote's keys OK, BACK, PLAY and the arrows do
+key.move = เดิน
+key.cancel = ยกเลิก
+key.menu = เมนู
+key.change = เปลี่ยน
+key.choose = เลือก
+key.close = ปิด
+key.start = เริ่ม
+# back to the board from the result card
+key.board = กลับกระดาน
+
+# The game menu
+menu.title = เมนูเกม
+menu.resume = เล่นต่อ
+menu.new = เกมใหม่…
+menu.undo = ย้อนตาเดิน
+menu.hint = คำใบ้
+menu.level = ความยาก
+menu.rotate = หมุนกระดาน
+menu.flip = กลับด้านกระดาน
+menu.theme = กระดาน
+menu.quit = ออก
+value.auto = อัตโนมัติ
+value.off = ปิด
+
+# The new-game card
+new.title = เกมใหม่
+new.opponent = คู่แข่ง
+new.computer = คอมพิวเตอร์
+new.friend = เพื่อน
+new.colour = สีของฉัน
+new.random = สุ่ม
+new.start = เริ่มเกม
+new.rotate_note = หลังเดินแต่ละตา กระดานจะหมุนไปทางผู้เล่นที่ถึงตาเดิน
+
+# Difficulty levels: 1-3 our own engine, 4-8 Stockfish (Master and Grandmaster are the top two)
+level.1 = มือใหม่
+level.2 = นักเรียน
+level.3 = มือสมัครเล่น
+level.4 = ระดับกลาง
+level.5 = นักเล่นชมรม
+level.6 = มือดีชมรม
+level.7 = มาสเตอร์
+level.8 = แกรนด์มาสเตอร์
+
+# Board colours
+theme.wood = ไม้
+theme.tournament = ทัวร์นาเมนต์
+theme.ice = น้ำแข็ง

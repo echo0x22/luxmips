@@ -1,0 +1,13 @@
+# luxdlna: 日本語 (ja); English (en.lang) is the source, the keys and printf conversions match it.
+@code = ja
+@name = 日本語
+@rtl = 0
+
+dlna.caps = プレーヤーから動画
+dlna.ask.title = この動画を再生しますか？
+dlna.ask.line1 = この送信元を許可するには OK を押してください。
+dlna.failed = ストリームを再生できませんでした。
+dlna.ready = Wi-Fi で待機中
+dlna.ready.line1 = DLNA アプリで %s を選んでください。
+dlna.line2 = AAC / Opus をシステム音量で再生。BACK で閉じます。
+dlna.label = プレーヤーから動画

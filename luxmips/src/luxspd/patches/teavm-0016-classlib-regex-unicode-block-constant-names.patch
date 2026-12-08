@@ -1,0 +1,33 @@
+diff --git a/classlib/src/main/java/org/teavm/classlib/java/util/regex/TAbstractCharClass.java b/classlib/src/main/java/org/teavm/classlib/java/util/regex/TAbstractCharClass.java
+index 114e9bf..aa7603a 100644
+--- a/classlib/src/main/java/org/teavm/classlib/java/util/regex/TAbstractCharClass.java
++++ b/classlib/src/main/java/org/teavm/classlib/java/util/regex/TAbstractCharClass.java
+@@ -875,7 +875,28 @@ abstract class TAbstractCharClass extends TSpecialToken {
+                     return row[1];
+                 }
+             }
++            // A Unicode block may also be written as its Character.UnicodeBlock constant, and
++            // case, spaces, hyphens and underscores do not count:
++            // \p{InARABIC_PRESENTATION_FORMS_B} is \p{InArabicPresentationForms-B}.
++            String wanted = blockKey(name);
++            for (int i = 0; i < contents.length; ++i) {
++                Object[] row = contents[i];
++                if (row[1] instanceof LazyRange && wanted.equals(blockKey((String) row[0]))) {
++                    return row[1];
++                }
++            }
+             throw new MissingResourceException("", "", name);
+         }
++
++        private static String blockKey(String name) {
++            StringBuilder sb = new StringBuilder(name.length());
++            for (int i = 0; i < name.length(); ++i) {
++                char c = name.charAt(i);
++                if (c != '_' && c != '-' && c != ' ') {
++                    sb.append(Character.toUpperCase(c));
++                }
++            }
++            return sb.toString();
++        }
+     }
+ }

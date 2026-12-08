@@ -1,0 +1,23 @@
+# luxmiracast: Norsk (nb); English (en.lang) is the source, the keys and printf conversions match it.
+@code = nb
+@name = Norsk
+@rtl = 0
+
+mc.ready.who = Klar på Wi-Fi. Trykk OK for å godta en tilkobling.
+mc.ready.lan = PC og Android: Win+K, Trådløs skjerm / LuxLink eller GNOME Network Displays.
+mc.p2p_state = Wi-Fi Direct %s
+mc.net_state = Nettverk %s
+mc.on = på
+mc.off = av
+mc.ask.title = En enhet
+mc.ask.p2p = Vil vise skjermen sin her (Wi-Fi Direct)
+mc.ask.lan = Vil vise skjermen sin her (nettverk)
+mc.ask.pin = Skriv inn denne PIN-koden på enheten.
+mc.ask.ok = Trykk OK for å tillate denne avsenderen.
+mc.ask.deny = BACK avslår forespørselen.
+mc.msg.back = BACK går tilbake til Cast.
+mc.connecting.title = Kobler til…
+mc.ended.title = Castingen er ferdig
+mc.ended.who = Klar for en ny tilkobling.
+mc.stopping.title = Stopper…
+mc.playing = BACK stopper

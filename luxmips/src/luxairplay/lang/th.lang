@@ -1,0 +1,10 @@
+# luxairplay: ไทย (th); English (en.lang) is the source, the keys and printf conversions match it.
+@code = th
+@name = ไทย
+@rtl = 0
+
+air.caps = มือถือและเสียง
+air.who.playing = กำลังรับเสียง
+air.who.waiting = iPhone หรือ iPad บน Wi-Fi เดียวกัน
+air.line1 = ในศูนย์ควบคุม เปิดเมนูเอาต์พุตเสียงแล้วเลือก LuxMIPS Audio
+air.line2 = ป้อนรหัสผ่านนี้เมื่อระบบถาม กด BACK เพื่อกลับ

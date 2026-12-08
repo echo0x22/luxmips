@@ -1,0 +1,59 @@
+# luxcdb (Luanti content from ContentDB): Nederlands. English (en.lang) is the master; every language has the same keys.
+# Texts luxcdb writes into the files LuxMenu shows (done file, games.tsv). Installed as
+# /usr/share/luxmips/lang/luxcdb/nl.lang; luxi18n.py check luxmips/src/luxcdb/lang
+@code = nl
+
+# Errors in /run/luxcdb/done that LuxMenu shows as they are (codes space, type, exists)
+err.space_needs = Vereist %llu MB, %lld MB vrij
+
+# any other "space" error (the technical text goes to the log)
+err.no_space = De USB-stick is vol
+err.type_none = Geen geldige mod, modpack of game gevonden
+
+# %s: what it is instead (type.*)
+err.type_not_txp = Geen texturepakket (%s)
+
+# first %s: the type asked for, second: the type found (type.*)
+err.type_wrong = Verwacht: %s, gevonden: %s
+
+# %s: the package name
+err.type_folder = Installatie: geen geschikte mapnaam voor %s
+
+# first %s: the type (type.*), second: the folder name
+err.exists = Er is al andere inhoud (%s) met de naam %s geïnstalleerd
+
+# any other "exists" error
+err.exists_folder = Er is al een map met die naam
+
+# content types in the messages above
+type.nothing = niets
+type.mod = mod
+type.modpack = modpack
+type.game = game
+type.texture_pack = texturepakket
+type.unknown = onbekend
+
+# Notes of the catalogue (catalog/catalog.tsv, "note" column) and of built-in games: the key is
+# "note." + the English note in lower case, every run of other characters as "_", at most 48
+# characters (cdb_note() in cdb_util.c); a note without a key stays English
+note.built_in = Ingebouwd
+note.builds_16_levels_on_the_first_start = Bouwt 16 levels bij de eerste start
+note.classic_minetest_its_mapgen_gc_comes_from_patch_ = Klassieke Minetest; de GC van de kaartgenerator komt uit patch 0007
+note.content_alcohol_tobacco = Inhoud: alcohol, tabak
+note.content_alcohol_tobacco_gambling_gore_horror_vio = Inhoud: alcohol, tabak, gokken, bloed, horror, geweld
+note.contentdb_serves_release_0_4_to_5_18 = ContentDB levert versie 0.4 voor 5.18
+note.content_horror = Inhoud: horror
+note.crashes_on_5_18 = Crasht op 5.18
+note.crashes_on_5_18_strict_vectors = Crasht op 5.18 (strikte vectoren)
+note.crashes_on_v6 = Crasht met v6
+note.does_not_load = Laadt niet
+note.garbage_collector_churn = Veel werk voor de garbage collector
+note.gore_garbage_collector_churn = Bloed; veel werk voor de garbage collector
+note.if_the_first_start_fails_start_it_again = Mislukt de eerste start, start dan opnieuw
+note.images_106_mb_as_shipped = Afbeeldingen 106 MB zoals geleverd
+note.images_94_mb_22_mb_even_at_256_px_crashes_on_v6 = Afbeeldingen 94 MB: +22 MB zelfs bij 256 px; crasht met v6
+note.learn_the_basics = Leer de basis
+note.lua_heap_grew_to_313_mb_in_15_s = Lua-heap groeide in 15 s naar 313 MB
+note.needs_a_trusted_mod_ffi = Heeft een vertrouwde mod nodig (FFI)
+note.server_10_24x_minetest_game_at_idle = Server in rust 10-24x Minetest Game
+note.survival_sim = Overlevingssimulatie

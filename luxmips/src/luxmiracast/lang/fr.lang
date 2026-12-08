@@ -1,0 +1,23 @@
+# luxmiracast: Français (fr); English (en.lang) is the source, the keys and printf conversions match it.
+@code = fr
+@name = Français
+@rtl = 0
+
+mc.ready.who = Prêt sur le Wi-Fi. Appuyez sur OK pour accepter une connexion.
+mc.ready.lan = PC et Android : Win+K, Affichage sans fil / LuxLink ou GNOME Network Displays.
+mc.p2p_state = Wi-Fi Direct %s
+mc.net_state = Réseau %s
+mc.on = oui
+mc.off = non
+mc.ask.title = Un appareil
+mc.ask.p2p = Veut afficher son écran ici (Wi-Fi Direct)
+mc.ask.lan = Veut afficher son écran ici (réseau)
+mc.ask.pin = Saisissez ce PIN sur l'appareil.
+mc.ask.ok = Appuyez sur OK pour autoriser cet expéditeur.
+mc.ask.deny = BACK refuse la demande.
+mc.msg.back = BACK revient à Diffuser.
+mc.connecting.title = Connexion…
+mc.ended.title = Diffusion terminée
+mc.ended.who = Prêt pour une nouvelle connexion.
+mc.stopping.title = Arrêt…
+mc.playing = BACK arrête

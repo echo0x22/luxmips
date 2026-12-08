@@ -1,0 +1,757 @@
+#!/bin/sh
+# prism — LuxMIPS package manager (device side), v0.
+#
+# Runs under busybox ash and needs only sh, tar, gzip, sha256sum, wget, mkdir, mv, cp,
+# rm, dd, sync and mount (no awk). Packages come from prism-build/prism-index on the
+# binhost. Spec: analysis/luxmips/prism-package-manager-spec-v0.md.
+#
+# DB layout: /var/lib/prism/{installed/<name>/,stage/<txid>/,saved/<txid>/,
+#            cache/,journal.log}
+# Repo: index.tsv + index.sha256 + packages/*.prism over HTTP.
+set -u
+LC_ALL=C
+export LC_ALL
+
+DB=/var/lib/prism
+CONF=/etc/prism/repo.url
+# One binhost URL per line. The host running prism-serve supplies these URLs.
+REPO_URLS="${PRISM_REPO_URL:-}"
+if [ -z "$REPO_URLS" ] && [ -r "$CONF" ]; then
+	REPO_URLS=$(sed -e '/^[[:space:]]*#/d' -e '/^[[:space:]]*$/d' "$CONF")
+fi
+REPO_URL="$(printf '%s\n' "$REPO_URLS" | head -1)"
+ARCH=mipsel
+
+die() { echo "prism: $*" >&2; exit 1; }
+note() { echo "prism: $*"; }
+journal() { echo "$(date -u +%Y%m%dT%H%M%SZ) $*" >> $DB/journal.log; }
+
+init_db() { mkdir -p $DB/installed $DB/stage $DB/saved $DB/cache; }
+
+create_stage() {
+	base=$(date -u +%Y%m%dT%H%M%SZ).$$
+	tx=$base
+	attempt=0
+	while ! mkdir "$DB/stage/$tx" 2>/dev/null; do
+		attempt=$((attempt + 1))
+		[ "$attempt" -le 999 ] || die "cannot allocate transaction stage"
+		tx=$base.$attempt
+	done
+	st=$DB/stage/$tx
+}
+
+valid_name() {
+	case "$1" in
+	''|[!A-Za-z0-9]*|*[!A-Za-z0-9._+-]*) return 1 ;;
+	esac
+}
+
+valid_version() {
+	case "$1" in
+	''|[!A-Za-z0-9]*|*[!A-Za-z0-9._+-]*) return 1 ;;
+	esac
+}
+
+valid_class() {
+	case "$1" in
+	core|kernel|firmware|driver|userland|tool|debug|experimental|dtb) return 0 ;;
+	esac
+	return 1
+}
+
+valid_sha256() {
+	[ "${#1}" -eq 64 ] || return 1
+	case "$1" in *[!0-9a-f]*) return 1 ;; esac
+}
+
+valid_uint() {
+	case "$1" in ''|*[!0-9]*) return 1 ;; esac
+}
+
+valid_payload_path() {
+	case "$1" in
+	/*) ;;
+	*) return 1 ;;
+	esac
+	case "$1" in
+	*//*|*/../*|*/..|*/./*|*/.|*[[:space:]]*) return 1 ;;
+	esac
+}
+
+version_compare() { # installed candidate -> -1 older, 0 equal, 1 newer
+	[ "$1" = "$2" ] && { echo 0; return; }
+	first=$(printf '%s\n%s\n' "$1" "$2" | sort -V | head -1)
+	[ "$first" = "$1" ] && echo -1 || echo 1
+}
+
+installed_version() { # name
+	d=$DB/installed/$1
+	if [ -f "$d/version" ]; then
+		cat "$d/version"
+	elif [ -f "$d/manifest" ]; then
+		manifest_get "$d/manifest" Version
+	fi
+}
+
+WGET="wget"
+command -v wget >/dev/null 2>&1 || WGET="busybox wget"
+
+fetch() { # repo-relative-path dest
+	[ -n "$REPO_URLS" ] || die "set $CONF to a channel URL printed by prism-serve, or set PRISM_REPO_URL"
+	for u in $REPO_URLS; do
+		if nice -n 12 $WGET -q -O "$2" "$u/$1"; then REPO_URL="$u"; return 0; fi
+	done
+	die "fetch failed: $1 (tried: $(echo $REPO_URLS | tr '\n' ' '))"
+}
+
+index_path=$DB/cache/index.tsv
+
+validate_index_file() { # path
+	tab=$(printf '\t')
+	line_number=0
+	seen=
+	while IFS="$tab" read -r name ver arch class sha size file extra; do
+		line_number=$((line_number + 1))
+		valid_name "$name" && valid_version "$ver" && [ "$arch" = "$ARCH" ] &&
+			valid_class "$class" && valid_sha256 "$sha" && valid_uint "$size" &&
+			[ -z "$extra" ] && [ "$file" = "${name}_${ver}_${arch}.prism" ] || {
+				echo "prism: malformed index line $line_number" >&2
+				return 1
+			}
+		case "$seen" in
+		*"|$name/$arch|"*)
+			echo "prism: duplicate index entry: $name/$arch" >&2
+			return 1 ;;
+		esac
+		seen="$seen|$name/$arch|"
+	done < "$1"
+	[ "$line_number" -gt 0 ] || {
+		echo "prism: malformed index: empty" >&2
+		return 1
+	}
+}
+
+cmd_sync() {
+	init_db
+	fetch "index.tsv" "$index_path.new"
+	fetch "index.sha256" "$index_path.sha"
+	want=$(cut -d' ' -f1 < "$index_path.sha")
+	have=$(sha256sum "$index_path.new" | cut -d' ' -f1)
+	[ "$want" = "$have" ] || die "index checksum mismatch"
+	validate_index_file "$index_path.new" || {
+		rm -f "$index_path.new" "$index_path.sha"
+		die "malformed index"
+	}
+	mv "$index_path.new" "$index_path"
+	note "synced: $(wc -l < $index_path) packages from $REPO_URL"
+}
+
+index_lookup() { # exact name -> validated TSV line
+	[ -f "$index_path" ] || die "no index — run: prism sync"
+	valid_name "$1" || die "invalid package name: $1"
+	validate_index_file "$index_path" || die "malformed cached index"
+	tab=$(printf '\t')
+	found=
+	while IFS="$tab" read -r name ver arch class sha size file extra; do
+		[ "$name" = "$1" ] && [ "$arch" = "$ARCH" ] || continue
+		[ -z "$found" ] || die "duplicate index entry: $1"
+		found=$(printf '%s\t%s\t%s\t%s\t%s\t%s\t%s' \
+			"$name" "$ver" "$arch" "$class" "$sha" "$size" "$file")
+	done < "$index_path"
+	[ -n "$found" ] || return 1
+	printf '%s\n' "$found"
+}
+
+manifest_get() { # manifest-file key
+	sed -n "s/^$2: //p" "$1" | head -1
+}
+
+verify_pkg() { # pkgfile expected_sha
+	have=$(sha256sum "$1" | cut -d' ' -f1)
+	[ "$have" = "$2" ] || die "package sha256 mismatch ($1)"
+}
+
+validate_manifest_entries() { # manifest-file
+	grep '^F ' "$1" | while read -r kind mode sha path extra; do
+		[ "$kind" = F ] && valid_uint "$mode" && valid_sha256 "$sha" &&
+			valid_payload_path "$path" && [ -z "$extra" ] || exit 1
+	done || return 1
+	grep '^D ' "$1" | while read -r kind mode path extra; do
+		[ "$kind" = D ] && valid_uint "$mode" && valid_payload_path "$path" &&
+			[ -z "$extra" ] || exit 1
+	done || return 1
+	grep '^L ' "$1" | while read -r kind target path extra; do
+		[ "$kind" = L ] && [ -n "$target" ] && valid_payload_path "$path" &&
+			[ -z "$extra" ] || exit 1
+	done
+}
+
+validate_manifest_fields() { # manifest-file
+	seen_fields=
+	for key in $(sed -n 's/^\([A-Za-z][A-Za-z0-9-]*\): .*/\1/p' "$1"); do
+		case "$seen_fields" in
+		*"|$key|"*) return 1 ;;
+		esac
+		seen_fields="$seen_fields|$key|"
+	done
+}
+
+preflight_payload() { # manifest root
+	manifest="$1"
+	root="$2"
+	grep '^F ' "$manifest" | while read -r _ mode sha path; do
+		src="$root$path"
+		[ -f "$src" ] && [ ! -L "$src" ] || exit 1
+		[ ! -d "$path" ] || exit 1
+		[ "$(sha256sum "$src" | cut -d' ' -f1)" = "$sha" ] || exit 1
+	done || return 1
+	grep '^D ' "$manifest" | while read -r _ mode path; do
+		src="$root$path"
+		[ -d "$src" ] && [ ! -L "$src" ] || exit 1
+		if [ -e "$path" ] || [ -L "$path" ]; then
+			[ -d "$path" ] && [ ! -L "$path" ] || exit 1
+		fi
+	done || return 1
+	grep '^L ' "$manifest" | while read -r _ target path; do
+		src="$root$path"
+		[ -L "$src" ] && [ "$(readlink "$src")" = "$target" ] || exit 1
+		# An installed link to a directory may be replaced (ln -sfn); a real directory may not.
+		[ -L "$path" ] || [ ! -d "$path" ] || exit 1
+	done
+}
+
+# ---- transactional install of a local .prism file ----
+cmd_install_file() { # pkgfile [allow-downgrade: 0|1]
+	init_db
+	pkg="$1"
+	allow_downgrade="${2:-0}"
+	[ -f "$pkg" ] || die "no such file: $pkg"
+	create_stage
+	journal "$tx begin $pkg"
+
+	tar -xOf "$pkg" manifest > "$st/manifest" || die "no manifest in $pkg"
+	name=$(manifest_get "$st/manifest" Name)
+	ver=$(manifest_get "$st/manifest" Version)
+	arch=$(manifest_get "$st/manifest" Arch)
+	class=$(manifest_get "$st/manifest" Class)
+	dsha=$(manifest_get "$st/manifest" Data-SHA256)
+	validate_manifest_fields "$st/manifest" &&
+		valid_name "$name" && valid_version "$ver" && [ "$arch" = "$ARCH" ] &&
+		valid_class "$class" && valid_sha256 "$dsha" || {
+		rm -rf "$st"; die "invalid package manifest"
+	}
+	validate_manifest_entries "$st/manifest" || {
+		rm -rf "$st"; die "invalid package file list"
+	}
+
+	case "$class" in
+	kernel)
+		note "class=$class package — use: prism kernel-install $pkg"
+		rm -rf "$st"; exit 1 ;;
+	dtb|firmware)
+		note "class=$class package — no Prism v0 installer"
+		rm -rf "$st"; exit 1 ;;
+	esac
+
+	current=$(installed_version "$name")
+	if [ -n "$current" ]; then
+		valid_version "$current" || { rm -rf "$st"; die "invalid installed version: $name"; }
+		comparison=$(version_compare "$current" "$ver")
+		if [ "$comparison" -eq 0 ]; then
+			rm -rf "$st"
+			note "$name $ver already current"
+			return 0
+		fi
+		if [ "$comparison" -gt 0 ] && [ "$allow_downgrade" != 1 ]; then
+			rm -rf "$st"
+			die "refusing downgrade: $name $current -> $ver (use --allow-downgrade)"
+		fi
+	fi
+
+	# deps (flat)
+	for dep in $(manifest_get "$st/manifest" Requires); do
+		valid_name "$dep" || { rm -rf "$st"; die "invalid dependency: $dep"; }
+		[ -d "$DB/installed/$dep" ] || { rm -rf "$st"; die "missing dependency: $dep"; }
+	done
+
+	tar -xOf "$pkg" data.tar.gz > "$st/data.tar.gz" || {
+		rm -rf "$st"; die "no data.tar.gz in $pkg"
+	}
+	have=$(sha256sum "$st/data.tar.gz" | cut -d' ' -f1)
+	[ "$have" = "$dsha" ] || { rm -rf "$st"; die "data.tar.gz sha mismatch"; }
+
+	mkdir "$st/root"
+	tar -xzf "$st/data.tar.gz" -C "$st/root" || { rm -rf "$st"; die "unpack failed"; }
+	preflight_payload "$st/manifest" "$st/root" || {
+		rm -rf "$st"; die "payload preflight failed"
+	}
+	journal "$tx unpacked $name $ver"
+
+	# install files: save old, rename new into place (f2fs rename = atomic)
+	mkdir -p "$DB/saved/$tx"
+	grep '^D ' "$st/manifest" | while read -r _ mode path; do
+		if [ ! -e "$path" ] && [ ! -L "$path" ]; then
+			echo "D $path" >> "$st/created"
+			mkdir -p "$path" && chmod "$mode" "$path" || exit 1
+		fi
+	done || { journal "$tx FAILED-midinstall"; die "install aborted — run: prism recover"; }
+	grep '^F ' "$st/manifest" | while read -r _ mode sha path; do
+		src="$st/root$path"
+		if [ -e "$path" ] || [ -L "$path" ]; then
+			mkdir -p "$DB/saved/$tx$(dirname "$path")"
+			cp -a "$path" "$DB/saved/$tx$path" || exit 1
+		else
+			echo "F $path" >> "$st/created"
+		fi
+		mkdir -p "$(dirname "$path")"
+		cp "$src" "$path.prism-new" &&
+			chmod "$mode" "$path.prism-new" &&
+			mv "$path.prism-new" "$path" || exit 1
+	done || { journal "$tx FAILED-midinstall"; die "install aborted — run: prism recover"; }
+	grep '^L ' "$st/manifest" | while read -r _ target path; do
+		if [ -e "$path" ] || [ -L "$path" ]; then
+			mkdir -p "$DB/saved/$tx$(dirname "$path")"
+			cp -a "$path" "$DB/saved/$tx$path" || exit 1
+		else
+			echo "L $path" >> "$st/created"
+		fi
+		mkdir -p "$(dirname "$path")"
+		ln -sfn "$target" "$path" || exit 1
+	done || { journal "$tx FAILED-midinstall"; die "install aborted — run: prism recover"; }
+	sync
+
+	# hook
+	if tar -tf "$pkg" hooks/post-install >/dev/null 2>&1; then
+		tar -xOf "$pkg" hooks/post-install > "$st/post-install"
+		sh "$st/post-install" || note "WARN: post-install hook rc=$?"
+	fi
+
+	# commit
+	mkdir -p "$DB/installed/$name"
+	cp "$st/manifest" "$DB/installed/$name/manifest"
+	grep -E '^[FDL] ' "$st/manifest" > "$DB/installed/$name/files"
+	echo "$ver" > "$DB/installed/$name/version"
+	cp "$pkg" "$DB/cache/${name}_${ver}_${ARCH}.prism" 2>/dev/null
+	journal "$tx commit $name $ver"
+	rm -rf "$st" "$DB/saved/$tx"
+	sync
+	note "installed $name $ver"
+}
+
+cmd_install() { # name [allow-downgrade: 0|1]
+	init_db
+	name="$1"
+	allow_downgrade="${2:-0}"
+	valid_name "$name" || die "invalid package name: $name"
+	line=$(index_lookup "$name")
+	[ -n "$line" ] || die "not in index: $1"
+	ver=$(echo "$line" | cut -f2)
+	sha=$(echo "$line" | cut -f5)
+	file=$(echo "$line" | cut -f7)
+	dst=$DB/cache/$file
+	if [ ! -f "$dst" ] || [ "$(sha256sum "$dst" | cut -d' ' -f1)" != "$sha" ]; then
+		note "downloading $file"
+		fetch "packages/$file" "$dst.part"
+		mv "$dst.part" "$dst"
+	fi
+	verify_pkg "$dst" "$sha"
+	cmd_install_file "$dst" "$allow_downgrade"
+}
+
+upgrade_one() { # name allow-downgrade -> 0 upgraded, 2 skipped, 1 failed
+	name="$1"
+	allow_downgrade="$2"
+	valid_name "$name" || { note "$name: invalid package name"; return 1; }
+	[ -d "$DB/installed/$name" ] || {
+		note "$name: not installed"
+		return 2
+	}
+	current=$(installed_version "$name")
+	valid_version "$current" || {
+		note "$name: invalid installed version"
+		return 1
+	}
+	line=$(index_lookup "$name") || {
+		note "$name: absent from channel"
+		return 2
+	}
+	candidate=$(echo "$line" | cut -f2)
+	class=$(echo "$line" | cut -f4)
+	case "$class" in
+	kernel|dtb|firmware)
+		note "$name: class=$class requires UltraUpgrade"
+		return 2 ;;
+	esac
+	comparison=$(version_compare "$current" "$candidate")
+	if [ "$comparison" -eq 0 ]; then
+		note "$name $current already current"
+		return 2
+	fi
+	if [ "$comparison" -gt 0 ] && [ "$allow_downgrade" != 1 ]; then
+		note "$name $current newer than channel $candidate"
+		return 2
+	fi
+	cmd_install "$name" "$allow_downgrade"
+}
+
+cmd_upgrade() { # [--allow-downgrade] [name ...]
+	allow_downgrade=0
+	while [ "$#" -gt 0 ]; do
+		case "$1" in
+		--allow-downgrade) allow_downgrade=1; shift ;;
+		--) shift; break ;;
+		-*) die "unknown upgrade option: $1" ;;
+		*) break ;;
+		esac
+	done
+	cmd_sync
+	upgraded=0
+	skipped=0
+	failed=0
+	if [ "$#" -gt 0 ]; then
+		seen_requests=
+		for name in "$@"; do
+			if valid_name "$name"; then
+				case "$seen_requests" in
+				*"|$name|"*) note "$name: duplicate request ignored"; continue ;;
+				esac
+				seen_requests="$seen_requests|$name|"
+			fi
+			if (upgrade_one "$name" "$allow_downgrade"); then
+				upgraded=$((upgraded + 1))
+			else
+				rc=$?
+				[ "$rc" -eq 2 ] && skipped=$((skipped + 1)) || failed=$((failed + 1))
+			fi
+		done
+	else
+		for d in "$DB"/installed/*; do
+			[ -d "$d" ] || continue
+			name=$(basename "$d")
+			if (upgrade_one "$name" "$allow_downgrade"); then
+				upgraded=$((upgraded + 1))
+			else
+				rc=$?
+				[ "$rc" -eq 2 ] && skipped=$((skipped + 1)) || failed=$((failed + 1))
+			fi
+		done
+	fi
+	note "upgrade complete: upgraded=$upgraded skipped=$skipped failed=$failed"
+	[ "$failed" -eq 0 ]
+}
+
+cmd_remove() { # name
+	# "" would name the whole database, "../x" a directory outside it: both end in rm -rf
+	valid_name "$1" || die "invalid package name: $1"
+	d=$DB/installed/$1
+	[ -d "$d" ] || die "not installed: $1"
+	# refuse if something depends on it
+	for m in $DB/installed/*/manifest; do
+		[ -f "$m" ] || continue
+		for dep in $(manifest_get "$m" Requires); do
+			[ "$dep" = "$1" ] && die "required by $(manifest_get "$m" Name)"
+		done
+	done
+	grep '^F ' "$d/files" | while read -r _ mode sha path; do
+		rm -f "$path"
+	done
+	grep '^L ' "$d/files" | while read -r _ target path; do
+		rm -f "$path"
+	done
+	rm -rf "$d"
+	journal "remove $1"
+	sync
+	note "removed $1"
+}
+
+cmd_verify() { # [name]
+	rc=0
+	if [ -n "$1" ]; then
+		valid_name "$1" || die "invalid package name: $1"
+		[ -d "$DB/installed/$1" ] || die "not installed: $1"
+		set -- "$DB/installed/$1"
+	else
+		set -- "$DB"/installed/*
+	fi
+	for d in "$@"; do
+		[ -d "$d" ] || continue
+		n=$(basename "$d")
+		[ -f "$d/files" ] || continue
+		# read the list directly: a pipe would lose rc, a file in /tmp has a guessable name
+		while read -r kind mode sha path; do
+			[ "$kind" = F ] || continue
+			if [ ! -f "$path" ]; then
+				echo "MISSING $n $path"; rc=1
+			elif [ "$(sha256sum "$path" | cut -d' ' -f1)" != "$sha" ]; then
+				echo "MODIFIED $n $path"; rc=1
+			fi
+		done < "$d/files"
+	done
+	[ $rc -eq 0 ] && note "verify OK"
+	return $rc
+}
+
+cmd_recover() {
+	init_db
+	for tx in $DB/stage/*; do
+		[ -d "$tx" ] || continue
+		t=$(basename "$tx")
+		note "rolling back interrupted tx $t"
+		if [ -f "$tx/created" ]; then
+			sed '1!G;h;$!d' "$tx/created" | while read -r kind path; do
+				case "$kind" in
+				F|L) rm -f "$path" ;;
+				D) rmdir "$path" 2>/dev/null || true ;;
+				esac
+			done
+		fi
+		if [ -d "$DB/saved/$t" ]; then
+			(cd "$DB/saved/$t" && find . \( -type f -o -type l \) | while read -r f; do
+				cp -a "$f" "/${f#./}"
+			done)
+		fi
+		rm -rf "$tx" "$DB/saved/$t"
+		journal "$t rolledback"
+	done
+	sync
+	note "recover done"
+}
+
+cmd_list() {
+	for d in $DB/installed/*; do
+		[ -d "$d" ] || continue
+		[ -f "$d/version" ] && v=$(cat "$d/version") \
+			|| v=$(manifest_get "$d/manifest" Version)
+		printf '%s\t%s\n' "$(basename "$d")" "${v:-?}"
+	done
+}
+
+cmd_info() {
+	valid_name "$1" || die "invalid package name: $1"
+	[ -f "$DB/installed/$1/manifest" ] || die "not installed: $1"
+	cat "$DB/installed/$1/manifest" | grep -v '^[FDL] '
+}
+
+# ---- boot-slot path (kernel/dtb/firmware classes) ----
+VFBOOT=/mnt/vfboot
+VFBOOT_DEVICE=/dev/sda1
+VFBOOT_SYS_DEVICE=/sys/class/block/sda/device
+MOUNTS_FILE=/proc/mounts
+
+validate_vfboot_identity() { # source fstype label resolved-transport-path
+	[ "$1" = "$VFBOOT_DEVICE" ] && [ "$2" = vfat ] && [ "$3" = VFBOOT ] || return 1
+	case "$4" in *usb*) return 0 ;; esac
+	return 1
+}
+
+vfboot_device_ok() {
+	[ -b "$VFBOOT_DEVICE" ] || return 1
+	metadata=$(blkid "$VFBOOT_DEVICE" 2>/dev/null) || return 1
+	case "$metadata" in *'LABEL="VFBOOT"'*) label=VFBOOT ;; *) return 1 ;; esac
+	case "$metadata" in *'TYPE="vfat"'*) fstype=vfat ;; *) return 1 ;; esac
+	transport=$(readlink -f "$VFBOOT_SYS_DEVICE" 2>/dev/null) || return 1
+	validate_vfboot_identity "$VFBOOT_DEVICE" "$fstype" "$label" "$transport"
+}
+
+vfboot_mount_state() { # 0 expected mount, 1 absent, 2 wrong source/type
+	while read -r source target fstype options rest; do
+		[ "$target" = "$VFBOOT" ] || continue
+		[ "$source" = "$VFBOOT_DEVICE" ] && [ "$fstype" = vfat ] && return 0
+		return 2
+	done < "$MOUNTS_FILE"
+	return 1
+}
+
+mount_vfboot() {
+	vfboot_device_ok || die "$VFBOOT_DEVICE is not the USB VFBOOT vfat device"
+	vfboot_mount_state
+	state=$?
+	[ "$state" -eq 0 ] && return 0
+	[ "$state" -eq 1 ] || die "$VFBOOT is mounted from an unexpected source or filesystem"
+	mkdir -p "$VFBOOT"
+	modprobe nls_cp437 2>/dev/null; modprobe nls_iso8859_1 2>/dev/null
+	modprobe fat 2>/dev/null; modprobe vfat 2>/dev/null
+	mount -t vfat "$VFBOOT_DEVICE" "$VFBOOT" || die "cannot mount $VFBOOT_DEVICE"
+	vfboot_mount_state || die "$VFBOOT mount identity verification failed"
+}
+
+cmd_kernel_install() { # pkgfile (Class: kernel; exact kernel+DTB payload pair)
+	init_db
+	pkg="$1"
+	[ -f "$pkg" ] || die "no such file: $pkg"
+	create_stage
+	tar -xOf "$pkg" manifest > "$st/manifest" || {
+		rm -rf "$st"; die "no manifest in $pkg"
+	}
+	validate_manifest_fields "$st/manifest" || {
+		rm -rf "$st"; die "duplicate manifest field"
+	}
+	class=$(manifest_get "$st/manifest" Class)
+	[ "$class" = kernel ] || {
+		 rm -rf "$st"; die "kernel-install requires Class: kernel (got: ${class:-missing})"
+	}
+	name=$(manifest_get "$st/manifest" Name)
+	ver=$(manifest_get "$st/manifest" Version)
+	arch=$(manifest_get "$st/manifest" Arch)
+	valid_name "$name" && valid_version "$ver" && [ "$arch" = "$ARCH" ] || {
+		rm -rf "$st"; die "invalid kernel package identity"
+	}
+	kernel_release=$(manifest_get "$st/manifest" Kernel-Release)
+	valid_version "$kernel_release" || {
+		rm -rf "$st"; die "kernel package lacks valid Kernel-Release"
+	}
+	dsha=$(manifest_get "$st/manifest" Data-SHA256)
+	[ -n "$dsha" ] || { rm -rf "$st"; die "manifest lacks Data-SHA256"; }
+	tar -xOf "$pkg" data.tar.gz > "$st/data.tar.gz" || {
+		rm -rf "$st"; die "no data.tar.gz in $pkg"
+	}
+	[ "$(sha256sum "$st/data.tar.gz" | cut -d' ' -f1)" = "$dsha" ] || {
+		rm -rf "$st"; die "data.tar.gz sha mismatch"
+	}
+	mkdir "$st/root"
+	tar -xzf "$st/data.tar.gz" -C "$st/root" || {
+		rm -rf "$st"; die "unpack failed"
+	}
+	kernel="$st/root/vmlinux.uImage"
+	dtb="$st/root/dtb.bin"
+	[ -f "$kernel" ] && [ ! -L "$kernel" ] &&
+		[ -f "$dtb" ] && [ ! -L "$dtb" ] || {
+		rm -rf "$st"; die "kernel package must contain regular, non-symlink vmlinux.uImage and dtb.bin"
+	}
+	for f in "$st/root"/* "$st/root"/.[!.]* "$st/root"/..?*; do
+		[ -e "$f" ] || continue
+		b=$(basename "$f")
+		case "$b" in
+		vmlinux.uImage|dtb.bin) [ -f "$f" ] && [ ! -L "$f" ] || {
+			rm -rf "$st"; die "boot payload is not a regular file: $b"
+		} ;;
+		*) rm -rf "$st"; die "unexpected boot payload: $b" ;;
+		esac
+	done
+
+	mount_vfboot
+	active_kernel=$VFBOOT/vmlinux.uImage
+	active_dtb=$VFBOOT/dtb.bin
+	prev_kernel=$VFBOOT/vmlinux.uImage.prev
+	prev_dtb=$VFBOOT/dtb_prev.bin
+	if [ -e "$active_kernel" ] || [ -e "$active_dtb" ]; then
+		[ -f "$active_kernel" ] && [ -f "$active_dtb" ] ||
+			die "active boot pair is incomplete; refusing update"
+		have_active=1
+	else
+		have_active=0
+	fi
+	if [ -e "$prev_kernel" ] || [ -e "$prev_dtb" ]; then
+		[ -f "$prev_kernel" ] && [ -f "$prev_dtb" ] ||
+			die "previous boot pair is incomplete; refusing update"
+		have_prev=1
+	else
+		have_prev=0
+	fi
+
+	# Stage and read back both incoming files before changing either slot.
+	note "staging vmlinux.uImage + dtb.bin -> sda1"
+	nice -n 12 dd if="$dtb" of="$active_dtb.new" bs=1M conv=fsync 2>/dev/null ||
+		die "write failed for dtb.bin — active and previous pairs untouched"
+	a=$(sha256sum "$dtb" | cut -d' ' -f1)
+	c=$(sha256sum "$active_dtb.new" | cut -d' ' -f1)
+	[ "$a" = "$c" ] ||
+		die "write-back verify FAILED for dtb.bin — active and previous pairs untouched"
+	nice -n 12 dd if="$kernel" of="$active_kernel.new" bs=1M conv=fsync 2>/dev/null ||
+		die "write failed for vmlinux.uImage — active and previous pairs untouched"
+	a=$(sha256sum "$kernel" | cut -d' ' -f1)
+	c=$(sha256sum "$active_kernel.new" | cut -d' ' -f1)
+	[ "$a" = "$c" ] ||
+		die "write-back verify FAILED for vmlinux.uImage — active and previous pairs untouched"
+
+	# Prepare and verify the complete rollback pair before replacing either
+	# active file.  The loader's canonical DTB rollback name is dtb_prev.bin.
+	if [ "$have_active" -eq 1 ]; then
+		nice -n 12 dd if="$active_kernel" of="$prev_kernel.new" bs=1M conv=fsync 2>/dev/null ||
+			die "backup write failed for vmlinux.uImage"
+		a=$(sha256sum "$active_kernel" | cut -d' ' -f1)
+		c=$(sha256sum "$prev_kernel.new" | cut -d' ' -f1)
+		[ "$a" = "$c" ] || die "backup verify FAILED for vmlinux.uImage"
+		nice -n 12 dd if="$active_dtb" of="$prev_dtb.new" bs=1M conv=fsync 2>/dev/null ||
+			die "backup write failed for dtb.bin"
+		a=$(sha256sum "$active_dtb" | cut -d' ' -f1)
+		c=$(sha256sum "$prev_dtb.new" | cut -d' ' -f1)
+		[ "$a" = "$c" ] || die "backup verify FAILED for dtb.bin"
+		# Keep the loader-visible previous kernel absent while its DTB changes,
+		# then publish the matching kernel name last.
+		if [ "$have_prev" -eq 1 ]; then
+			mv "$prev_kernel" "$prev_kernel.prism-old" ||
+				die "cannot hide previous kernel during update"
+			sync || die "cannot sync hidden previous kernel"
+		fi
+		mv "$prev_dtb.new" "$prev_dtb" || die "cannot activate previous DTB"
+		sync || die "cannot sync previous DTB"
+		mv "$prev_kernel.new" "$prev_kernel" || die "cannot activate previous kernel"
+		sync || die "cannot sync previous boot pair"
+		rm -f "$prev_kernel.prism-old"
+	fi
+
+	# FAT cannot atomically rename two files as one pair.  Hide the old kernel,
+	# activate the DTB, and publish its matching kernel name last.  At every
+	# completed operation the loader therefore sees a matched pair or no kernel.
+	if [ "$have_active" -eq 1 ]; then
+		mv "$active_kernel" "$active_kernel.prism-old" ||
+			die "cannot hide active kernel during update"
+		sync || die "cannot sync hidden active kernel"
+	fi
+	mv "$active_dtb.new" "$active_dtb" || die "cannot activate DTB"
+	sync || die "cannot sync active DTB"
+	mv "$active_kernel.new" "$active_kernel" || die "cannot activate kernel"
+	sync || die "cannot sync active boot pair"
+	rm -f "$active_kernel.prism-old"
+	# Publish the installed version only after both boot files have been synced.
+	mkdir -p "$DB/installed/$name" &&
+		cp "$st/manifest" "$DB/installed/$name/manifest" &&
+		grep -E '^[FDL] ' "$st/manifest" > "$DB/installed/$name/files" &&
+		printf '%s\n' "$ver" > "$DB/installed/$name/version" ||
+		die "boot pair installed, but package metadata update failed"
+	journal "$tx kernel-install $name $ver"
+	rm -rf "$st"
+	note "boot pair installed; previous pair kept as vmlinux.uImage.prev + dtb_prev.bin"
+}
+
+cmd_slot_status() {
+	mount_vfboot
+	echo "== VFBOOT (/dev/sda1) =="
+	ls -la $VFBOOT/ | grep -vE '^total|^\.'
+	for f in $VFBOOT/vmlinux.uImage $VFBOOT/dtb.bin; do
+		[ -f "$f" ] && echo "$(md5sum "$f")"
+	done
+	echo "running: $(uname -r) ($(cat /proc/cmdline | tr ' ' '\n' | grep ^mem=))"
+}
+
+case "${1:-help}" in
+sync|-y)          cmd_sync ;;
+install|-S)       shift; [ "${1:-}" = --allow-downgrade ] && { allow=1; shift; } || allow=0; cmd_install "$1" "$allow" ;;
+install-file)     shift; [ "${1:-}" = --allow-downgrade ] && { allow=1; shift; } || allow=0; cmd_install_file "$1" "$allow" ;;
+upgrade|-U)       shift; cmd_upgrade "$@" ;;
+remove|-R)        shift; cmd_remove "$1" ;;
+list)             cmd_list ;;
+info)             shift; cmd_info "$1" ;;
+verify)           shift 2>/dev/null || true; cmd_verify "${1:-}" ;;
+recover)          cmd_recover ;;
+kernel-install)   shift; cmd_kernel_install "$1" ;;
+slot-status)      cmd_slot_status ;;
+*)
+	cat <<EOF
+prism v0 — LuxMIPS package manager
+  prism sync                     fetch+verify index from ${REPO_URL:-a configured binhost}
+  prism install [--allow-downgrade] <name>
+                                 download, verify, atomically install
+  prism install-file [--allow-downgrade] <file>
+  prism upgrade [--allow-downgrade] [name ...]
+                                 update installed ordinary packages
+  prism remove <name>
+  prism list | info <name>
+  prism verify [name]            re-hash installed files
+  prism recover                  roll back interrupted transactions
+  prism kernel-install <file>    kernel+DTB pair -> sda1 (verified paired rollback)
+  prism slot-status
+EOF
+	;;
+esac

@@ -1,0 +1,13 @@
+# luxdlna: Română (ro); English (en.lang) is the source, the keys and printf conversions match it.
+@code = ro
+@name = Română
+@rtl = 0
+
+dlna.caps = Video din playere
+dlna.ask.title = Redai acest video?
+dlna.ask.line1 = Apasă OK pentru a permite acest expeditor.
+dlna.failed = Fluxul nu a putut fi redat.
+dlna.ready = Pregătit pe Wi-Fi
+dlna.ready.line1 = Alege %s într-o aplicație DLNA.
+dlna.line2 = AAC / Opus la volumul sistemului. BACK închide.
+dlna.label = Video din playere

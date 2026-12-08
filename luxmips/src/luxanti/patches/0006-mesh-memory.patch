@@ -1,0 +1,44 @@
+luxanti: mesh memory: compact new map block meshes when they arrive (la_driver.cpp), not only on their first draw; wield extrusion meshes only up to 64x64
+
+diff --git a/src/client/client.cpp b/src/client/client.cpp
+--- a/src/client/client.cpp
++++ b/src/client/client.cpp
+@@ -75,6 +75,10 @@
+ #include <sstream>
+ #include <cmath>
+ 
++#ifdef LUXANTI
++void luxanti_mesh_ready(scene::IMesh *mesh);	// la_driver.cpp: compact the mesh's vertices now
++#endif
++
+ extern gui::IGUIEnvironment* guienv;
+ 
+ /*
+@@ -663,6 +667,10 @@
+ 					if (!r.mesh->isEmpty()) {
+ 						// Replace with the new mesh
+ 						block->mesh = r.mesh.release();
++#ifdef LUXANTI
++						for (u8 layer = 0; layer < MAX_TILE_LAYERS; layer++)
++							luxanti_mesh_ready(block->mesh->getMesh(layer));
++#endif
+ 						if (r.urgent)
+ 							force_update_shadows = true;
+ 					}
+diff --git a/src/client/wieldmesh.cpp b/src/client/wieldmesh.cpp
+index 8d0bbc9..a052e59 100644
+--- a/src/client/wieldmesh.cpp
++++ b/src/client/wieldmesh.cpp
+@@ -29,7 +29,12 @@
+ #define WIELD_SCALE_FACTOR_EXTRUDED 40.0f
+ 
+ #define MIN_EXTRUSION_MESH_RESOLUTION 16
++#ifdef LUXANTI
++// LuxMIPS: up to 64 (larger images use the 64 mesh); the 128..512 meshes are 1.2 MB of vertices
++#define MAX_EXTRUSION_MESH_RESOLUTION 64
++#else
+ #define MAX_EXTRUSION_MESH_RESOLUTION 512
++#endif
+ 
+ ItemMeshBufferInfo::ItemMeshBufferInfo(int layer_num, const TileLayer &layer) :
+ 		override_color(layer.color),

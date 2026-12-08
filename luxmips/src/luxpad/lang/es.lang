@@ -1,0 +1,22 @@
+# luxpad (controller setup): the prompts mkassets.py renders into the language packs; en.lang is the master.
+# "BACK" is the remote's key and stays as it is.
+@code = es
+@rtl = 0
+title = Configurar el mando
+done = ¡Listo! Los botones están guardados
+footer = BACK en el mando a distancia: salir
+step.triangle = Pulsa el botón de ARRIBA a la derecha
+step.circle = Pulsa el botón DERECHO a la derecha
+step.cross = Pulsa el botón de ABAJO a la derecha
+step.square = Pulsa el botón IZQUIERDO a la derecha
+step.l1 = Botón superior del hombro, IZQUIERDO
+step.r1 = Botón superior del hombro, DERECHO
+step.l2 = Gatillo inferior, IZQUIERDO (el del fondo)
+step.r2 = Gatillo inferior, DERECHO (el del fondo)
+step.options = Botón pequeño a la DERECHA del panel táctil
+step.create = Botón pequeño a la IZQUIERDA del panel táctil
+step.ps = El botón redondo con el logotipo
+step.touchpad = Pulsa hacia abajo el panel táctil grande
+step.left_up = Stick izquierdo del todo ARRIBA
+step.right_right = Stick derecho del todo a la DERECHA
+step.dpad_up = Cruceta a la izquierda: ARRIBA

@@ -1,0 +1,13 @@
+# luxdlna: Tiếng Việt (vi); English (en.lang) is the source, the keys and printf conversions match it.
+@code = vi
+@name = Tiếng Việt
+@rtl = 0
+
+dlna.caps = Video từ trình phát
+dlna.ask.title = Phát video này?
+dlna.ask.line1 = Nhấn OK để cho phép người gửi này.
+dlna.failed = Không phát được luồng.
+dlna.ready = Sẵn sàng trên Wi-Fi
+dlna.ready.line1 = Chọn %s trong ứng dụng DLNA.
+dlna.line2 = AAC / Opus theo âm lượng hệ thống. BACK để đóng.
+dlna.label = Video từ trình phát

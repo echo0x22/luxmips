@@ -1,0 +1,10 @@
+# luxairplay: Română (ro); English (en.lang) is the source, the keys and printf conversions match it.
+@code = ro
+@name = Română
+@rtl = 0
+
+air.caps = Telefon și sunet
+air.who.playing = Se primește sunet
+air.who.waiting = iPhone sau iPad în aceeași rețea Wi-Fi
+air.line1 = În Centrul de control, deschide meniul ieșirii audio și alege LuxMIPS Audio.
+air.line2 = Introdu această parolă când ți se cere. BACK pentru a reveni.

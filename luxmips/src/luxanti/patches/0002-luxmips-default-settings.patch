@@ -1,0 +1,27 @@
+luxanti: LuxMIPS defaults after Luanti own ones (luxanti_default_settings, la_settings.cpp)
+
+diff --git a/src/defaultsettings.cpp b/src/defaultsettings.cpp
+index d0e0562..4636557 100644
+--- a/src/defaultsettings.cpp
++++ b/src/defaultsettings.cpp
+@@ -69,6 +69,10 @@ static bool detect_touch()
+ #endif
+ }
+ 
++#ifdef LUXANTI
++void luxanti_default_settings(Settings *settings);
++#endif
++
+ void set_default_settings()
+ {
+ 	Settings *settings = Settings::createLayer(SL_DEFAULTS);
+@@ -603,4 +607,9 @@ void set_default_settings()
+ 	}
+ 	// Tablets >= 6.0 use non-Android defaults for these settings
+ #endif
++
++#ifdef LUXANTI
++	// LuxMIPS (VF320 projector): software renderer, no FPU, ~30 MB of RAM
++	luxanti_default_settings(settings);
++#endif
+ }

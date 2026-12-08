@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# Kbuild.platforms selects this fragment for HC16xx.
+cflags-y += -I$(srctree)/arch/mips/include/asm/mach-hc16xx
+load-y := 0xffffffff80000000

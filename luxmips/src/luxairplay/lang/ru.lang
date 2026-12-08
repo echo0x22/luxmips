@@ -1,0 +1,10 @@
+# luxairplay: Русский (ru); English (en.lang) is the source, the keys and printf conversions match it.
+@code = ru
+@name = Русский
+@rtl = 0
+
+air.caps = Телефон и звук
+air.who.playing = Воспроизведение звука
+air.who.waiting = iPhone, iPad или Mac в той же сети Wi-Fi
+air.line1 = Откройте Пункт управления → вывод звука и выберите LuxMIPS Audio.
+air.line2 = Если запросит код — введите его с экрана. BACK — выход.

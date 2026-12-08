@@ -1,0 +1,33 @@
+diff --git a/core/src/main/resources/org/teavm/backend/c/arrayclass.c b/core/src/main/resources/org/teavm/backend/c/arrayclass.c
+index 1ef13f5..9c87b9c 100644
+--- a/core/src/main/resources/org/teavm/backend/c/arrayclass.c
++++ b/core/src/main/resources/org/teavm/backend/c/arrayclass.c
+@@ -3,7 +3,10 @@
+ #include "log.h"
+ #include <string.h>
+ 
+-static TEAVM_OBJECT_CLASS teavm_dynamicClassPool[TEAVM_DYNAMIC_CLASS_POOL_CAPACITY];
++/* Class pointers are stored >> 3 in object headers (TEAVM_PACK_CLASS), so every class must be
++ * 8-byte aligned. On 32-bit targets sizeof(TEAVM_OBJECT_CLASS) need not be a multiple of 8. */
++typedef struct { alignas(8) TEAVM_OBJECT_CLASS c; } teavm_DynamicClassSlot;
++static teavm_DynamicClassSlot teavm_dynamicClassPool[TEAVM_DYNAMIC_CLASS_POOL_CAPACITY];
+ static int32_t teavm_dynamicClassPoolSize = INT32_C(0);
+ 
+ int32_t teavm_isSupertypeOfArray(TeaVM_Class* superclass, TeaVM_Class* subclass) {
+@@ -25,7 +28,7 @@ TeaVM_Class* teavm_createArrayClass(TeaVM_Class* itemType) {
+         teavm_printWString(L"Metaspace size\n");
+         abort();
+     }
+-    TEAVM_OBJECT_CLASS* ptr = &teavm_dynamicClassPool[teavm_dynamicClassPoolSize++];
++    TEAVM_OBJECT_CLASS* ptr = &teavm_dynamicClassPool[teavm_dynamicClassPoolSize++].c;
+     TeaVM_Class* classPtr = (TeaVM_Class*) ptr;
+     classPtr->flags = 1;
+     classPtr->modifiers = 0;
+@@ -48,5 +51,5 @@ int teavm_arrayClassCount() {
+ }
+ 
+ extern TeaVM_Class* teavm_arrayClass(int32_t index) {
+-    return &teavm_dynamicClassPool[index].parent;
++    return &teavm_dynamicClassPool[index].c.parent;
+ }
+\ No newline at end of file

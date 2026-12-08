@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c0e10">
+<meta name="color-scheme" content="dark">
+<title>LuxMIPS · luxmips.local</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #0c0e10; --card: #151310; --ink: #fff0da; --lux: #ffd696;
+  --amber: #f5a63c; --dim: #beac94; --mute: #948572; --line: #3c342b;
+  --cast: #ff6054; --media: #78e4a0;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; min-height: 100dvh; background: var(--bg); color: var(--ink); }
+body {
+  font: 420 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  display: grid; place-items: center;
+  padding: max(24px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+  background: radial-gradient(65% 45% at 50% 10%, rgba(245,166,60,.11), transparent 70%), var(--bg);
+}
+main { width: 100%; max-width: 28rem; }
+.brand { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+.brand h1 { margin: 0; font-size: 2rem; font-weight: 620; letter-spacing: -.02em; text-wrap: balance; }
+.brand h1 span { font-weight: 400; color: var(--dim); }
+.host { font: 500 13px ui-monospace, monospace; color: var(--lux); letter-spacing: .03em; }
+.cards { display: grid; gap: 12px; margin: 18px 0 22px; }
+a.card {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  min-block-size: 68px; padding: 14px 18px; border-radius: 18px; text-decoration: none; color: var(--ink);
+  background: linear-gradient(180deg, rgba(255,214,150,.06), rgba(255,214,150,.01)), var(--card);
+  border: 1.5px solid var(--line); touch-action: manipulation;
+  transition: border-color .18s, transform .18s, box-shadow .2s;
+}
+a.card:hover, a.card:active { border-color: var(--lux); box-shadow: 0 0 24px rgba(255,214,150,.18); }
+a.card:focus-visible { outline: 2.5px solid var(--lux); outline-offset: 3px; }
+a.card b { display: block; font-size: 17px; font-weight: 620; }
+a.card small { display: block; font-size: 13px; color: var(--dim); margin-top: 2px; }
+.pill {
+  flex: none; font: 600 12px ui-monospace, monospace; padding: 5px 10px; border-radius: 999px;
+  border: 1px solid var(--line); color: var(--lux); background: rgba(12,14,16,.7);
+}
+p { margin: 10px 0; color: var(--dim); font-size: 14px; text-wrap: pretty; }
+.mute { color: var(--mute); font-size: 13px; }
+@media (prefers-reduced-motion: reduce) { a.card { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="brand">
+    <svg width="42" height="42" viewBox="0 0 64 64" aria-hidden="true">
+      <rect width="64" height="64" rx="14" fill="#141210" stroke="#3c342b" stroke-width="2"/>
+      <g stroke-width="2.2" stroke-linecap="round">
+        <path d="M5 32h13" stroke="#fff4e4"/>
+        <path d="M33 32 60 19" stroke="#ff6054"/><path d="M33 32 60 25.5" stroke="#ffbe5c"/>
+        <path d="M33 32h27" stroke="#78e4a0"/><path d="M33 32 60 38.5" stroke="#60aaff"/><path d="M33 32 60 45" stroke="#ac7cff"/>
+      </g>
+      <circle cx="27" cy="32" r="9.5" fill="#161412" stroke="#ffd696" stroke-width="2.4"/>
+      <circle cx="27" cy="32" r="3.8" fill="none" stroke="#f5a63c" stroke-width="1.6"/>
+    </svg>
+    <div>
+      <h1 translate="no">lux<span>mips</span></h1>
+      <div class="host" id="host" translate="no" dir="ltr">luxmips.local</div>
+    </div>
+  </div>
+  <div class="cards">
+    <a class="card" id="remote" href="http://luxmips.local:8320/">
+      <div><b data-i="r-t">Phone remote</b><small data-i="r-s">Remote, air mouse, keyboard, gamepad &amp; media send</small></div>
+      <span class="pill" translate="no" dir="ltr">:8320</span>
+    </a>
+    <a class="card" id="cast" href="http://luxmips.local:7380/">
+      <div><b data-i="c-t">Cast screen or video</b><small data-i="c-s">ScreenStream MJPEG / RTSP or network video link</small></div>
+      <span class="pill" translate="no" dir="ltr">:7380</span>
+    </a>
+  </div>
+  <p data-i="p1">To share an Android screen, open ScreenStream in Local MJPEG or RTSP Server mode (H.264) and enter its address in Cast above.</p>
+  <p class="mute" data-i="p2">For DLNA, open Apps → Phone &amp; sound → DLNA video on the projector, then pick LuxMIPS video on your phone.</p>
+  <noscript><p>Open <code>http://luxmips.local:8320/</code> for the remote or <code>http://luxmips.local:7380/</code> for Cast.</p></noscript>
+</main>
+<script>
+/* The words in every LuxMenu language, English first: [remote, its line, cast, its line, paragraph 1,
+   paragraph 2]. The page's language: the phone's (the first of navigator.languages the page has),
+   else the projector's (luxremote's /whoami on port 8320), else English. */
+const W = {
+  en: ["Phone remote", "Remote, air mouse, keyboard, gamepad & media send", "Cast screen or video", "ScreenStream MJPEG / RTSP or network video link",
+    "To share an Android screen, open ScreenStream in Local MJPEG or RTSP Server mode (H.264) and enter its address in Cast above.",
+    "For DLNA, open Apps → Phone & sound → DLNA video on the projector, then pick LuxMIPS video on your phone."],
+  ru: ["Пульт с телефона", "Пульт, аэромышь, клавиатура, геймпад и отправка файлов", "Трансляция экрана или видео", "ScreenStream MJPEG / RTSP или сетевая ссылка на видео",
+    "Чтобы показать экран Android, запустите ScreenStream в режиме Local MJPEG или RTSP Server (H.264) и введите адрес в разделе «Трансляция» выше.",
+    "Для DLNA откройте на проекторе Приложения → Телефон и звук → DLNA video, затем выберите LuxMIPS video на телефоне."],
+  uk: ["Пульт з телефона", "Пульт, аеромиша, клавіатура, геймпад і надсилання файлів", "Трансляція екрана або відео", "ScreenStream MJPEG / RTSP або мережеве посилання на відео",
+    "Щоб показати екран Android, запустіть ScreenStream у режимі Local MJPEG або RTSP Server (H.264) і введіть адресу в розділі «Трансляція» вище.",
+    "Для DLNA відкрийте на проєкторі Додатки → Телефон і звук → DLNA video, потім виберіть LuxMIPS video на телефоні."],
+  de: ["Handy-Fernbedienung", "Fernbedienung, Air-Maus, Tastatur, Gamepad und Medien senden", "Bildschirm oder Video übertragen", "ScreenStream MJPEG / RTSP oder Netzwerk-Videolink",
+    "Um einen Android-Bildschirm zu teilen, ScreenStream im Modus Local MJPEG oder RTSP Server (H.264) öffnen und seine Adresse oben unter Übertragen eingeben.",
+    "Für DLNA am Projektor Apps → Telefon & Ton → DLNA video öffnen, dann auf dem Handy LuxMIPS video wählen."],
+  ja: ["スマホリモコン", "リモコン、エアマウス、キーボード、ゲームパッド、メディア送信", "画面やビデオをキャスト", "ScreenStream MJPEG / RTSP またはネットワーク動画のリンク",
+    "Android の画面を共有するには、ScreenStream を Local MJPEG または RTSP Server (H.264) モードで開き、そのアドレスを上のキャストに入力します。",
+    "DLNA では、プロジェクターで アプリ → スマートフォンとサウンド → DLNA video を開き、スマートフォンで LuxMIPS video を選びます。"],
+  ko: ["휴대폰 리모컨", "리모컨, 에어 마우스, 키보드, 게임패드, 미디어 보내기", "화면 또는 동영상 캐스트", "ScreenStream MJPEG / RTSP 또는 네트워크 동영상 링크",
+    "Android 화면을 공유하려면 ScreenStream을 Local MJPEG 또는 RTSP Server (H.264) 모드로 열고 위의 캐스트에 주소를 입력하세요.",
+    "DLNA는 프로젝터에서 앱 → 휴대폰 및 소리 → DLNA video를 연 다음 휴대폰에서 LuxMIPS video를 고르세요."],
+  "zh-CN": ["手机遥控", "遥控、空中鼠标、键盘、游戏手柄和媒体发送", "投屏或投放视频", "ScreenStream MJPEG / RTSP 或网络视频链接",
+    "要共享 Android 屏幕，请在 ScreenStream 中选择 Local MJPEG 或 RTSP Server (H.264) 模式，并把它的地址填到上面的投屏中。",
+    "使用 DLNA：在投影仪上打开 应用 → 手机与声音 → DLNA video，然后在手机上选择 LuxMIPS video。"],
+  "zh-TW": ["手機遙控", "遙控、空中滑鼠、鍵盤、遊戲手把和媒體傳送", "投放畫面或影片", "ScreenStream MJPEG / RTSP 或網路影片連結",
+    "要分享 Android 畫面，請在 ScreenStream 中選擇 Local MJPEG 或 RTSP Server (H.264) 模式，並把它的位址填到上面的投放中。",
+    "使用 DLNA：在投影機上開啟 應用 → 手機與聲音 → DLNA video，然後在手機上選擇 LuxMIPS video。"],
+  ar: ["جهاز التحكم بالهاتف", "جهاز تحكم وفأرة هوائية ولوحة مفاتيح ويد ألعاب وإرسال وسائط", "بث الشاشة أو الفيديو", "ScreenStream MJPEG / RTSP أو رابط فيديو على الشبكة",
+    "لمشاركة شاشة Android، افتح ScreenStream في وضع Local MJPEG أو RTSP Server (H.264) وأدخل عنوانه في البث أعلاه.",
+    "لـ DLNA، افتح على جهاز العرض التطبيقات ← الهاتف والصوت ← DLNA video، ثم اختر LuxMIPS video على هاتفك."],
+  es: ["Mando en el móvil", "Mando, ratón aéreo, teclado, mando de juego y envío de medios", "Enviar pantalla o vídeo", "ScreenStream MJPEG / RTSP o enlace de vídeo en la red",
+    "Para compartir una pantalla Android, abre ScreenStream en modo Local MJPEG o RTSP Server (H.264) e introduce su dirección en Enviar, arriba.",
+    "Para DLNA, abre Apps → Móvil y sonido → DLNA video en el proyector y elige LuxMIPS video en el móvil."],
+  fr: ["Télécommande sur téléphone", "Télécommande, souris aérienne, clavier, manette et envoi de médias", "Diffuser l'écran ou une vidéo", "ScreenStream MJPEG / RTSP ou lien vidéo réseau",
+    "Pour partager un écran Android, ouvrez ScreenStream en mode Local MJPEG ou RTSP Server (H.264) et saisissez son adresse dans Diffuser, ci-dessus.",
+    "Pour le DLNA, ouvrez Apps → Téléphone et son → DLNA video sur le projecteur, puis choisissez LuxMIPS video sur le téléphone."],
+  it: ["Telecomando sul telefono", "Telecomando, air mouse, tastiera, gamepad e invio di media", "Trasmetti schermo o video", "ScreenStream MJPEG / RTSP o link a un video in rete",
+    "Per condividere uno schermo Android, apri ScreenStream in modalità Local MJPEG o RTSP Server (H.264) e inserisci il suo indirizzo in Trasmetti, qui sopra.",
+    "Per il DLNA, apri App → Telefono e audio → DLNA video sul proiettore, poi scegli LuxMIPS video sul telefono."],
+  pt: ["Controle no celular", "Controle, air mouse, teclado, controle de jogo e envio de mídia", "Transmitir tela ou vídeo", "ScreenStream MJPEG / RTSP ou link de vídeo na rede",
+    "Para compartilhar uma tela Android, abra o ScreenStream no modo Local MJPEG ou RTSP Server (H.264) e digite o endereço em Transmitir, acima.",
+    "Para DLNA, abra Apps → Celular e som → DLNA video no projetor e escolha LuxMIPS video no celular."],
+  pl: ["Pilot w telefonie", "Pilot, mysz powietrzna, klawiatura, gamepad i wysyłanie multimediów", "Przesyłaj ekran lub wideo", "ScreenStream MJPEG / RTSP lub link do wideo w sieci",
+    "Aby udostępnić ekran Androida, uruchom ScreenStream w trybie Local MJPEG lub RTSP Server (H.264) i wpisz jego adres powyżej w Przesyłaj.",
+    "Dla DLNA otwórz na projektorze Aplikacje → Telefon i dźwięk → DLNA video, a potem wybierz LuxMIPS video w telefonie."],
+  nl: ["Telefoonafstandsbediening", "Afstandsbediening, luchtmuis, toetsenbord, gamepad en media sturen", "Scherm of video casten", "ScreenStream MJPEG / RTSP of een videolink op het netwerk",
+    "Om een Android-scherm te delen, open ScreenStream in de modus Local MJPEG of RTSP Server (H.264) en vul het adres hierboven in bij Casten.",
+    "Voor DLNA open je op de projector Apps → Telefoon & geluid → DLNA video en kies je LuxMIPS video op je telefoon."],
+  da: ["Fjernbetjening på telefonen", "Fjernbetjening, luftmus, tastatur, gamepad og afsendelse af medier", "Cast skærm eller video", "ScreenStream MJPEG / RTSP eller et videolink på netværket",
+    "For at dele en Android-skærm skal du åbne ScreenStream i tilstanden Local MJPEG eller RTSP Server (H.264) og skrive adressen under Cast ovenfor.",
+    "Til DLNA åbner du Apps → Telefon og lyd → DLNA video på projektoren og vælger LuxMIPS video på telefonen."],
+  nb: ["Fjernkontroll på telefonen", "Fjernkontroll, luftmus, tastatur, spillkontroll og sending av medier", "Cast skjerm eller video", "ScreenStream MJPEG / RTSP eller en videolenke på nettet",
+    "For å dele en Android-skjerm åpner du ScreenStream i modusen Local MJPEG eller RTSP Server (H.264) og skriver adressen under Cast ovenfor.",
+    "For DLNA åpner du Apper → Telefon og lyd → DLNA video på projektoren og velger LuxMIPS video på telefonen."],
+  sv: ["Fjärrkontroll i telefonen", "Fjärrkontroll, luftmus, tangentbord, handkontroll och skicka media", "Casta skärm eller video", "ScreenStream MJPEG / RTSP eller en videolänk i nätverket",
+    "För att dela en Android-skärm öppnar du ScreenStream i läget Local MJPEG eller RTSP Server (H.264) och anger adressen under Casta ovan.",
+    "För DLNA öppnar du Appar → Telefon och ljud → DLNA video på projektorn och väljer LuxMIPS video i telefonen."],
+  fi: ["Puhelinkaukosäädin", "Kaukosäädin, ilmahiiri, näppäimistö, peliohjain ja median lähetys", "Suoratoista näyttö tai video", "ScreenStream MJPEG / RTSP tai verkon videolinkki",
+    "Jaa Android-näyttö avaamalla ScreenStream tilassa Local MJPEG tai RTSP Server (H.264) ja kirjoittamalla sen osoite yllä kohtaan Suoratoista.",
+    "DLNA: avaa projektorissa Sovellukset → Puhelin ja ääni → DLNA video ja valitse puhelimessa LuxMIPS video."],
+  ro: ["Telecomandă pe telefon", "Telecomandă, mouse aerian, tastatură, gamepad și trimitere media", "Proiectează ecranul sau un video", "ScreenStream MJPEG / RTSP sau link video din rețea",
+    "Pentru a partaja un ecran Android, deschideți ScreenStream în modul Local MJPEG sau RTSP Server (H.264) și introduceți adresa lui mai sus, la Proiectează.",
+    "Pentru DLNA, deschideți pe proiector Aplicații → Telefon și sunet → DLNA video, apoi alegeți LuxMIPS video pe telefon."],
+  tr: ["Telefondan kumanda", "Kumanda, hava faresi, klavye, oyun kumandası ve medya gönderme", "Ekranı veya videoyu yansıt", "ScreenStream MJPEG / RTSP veya ağdaki bir video bağlantısı",
+    "Android ekranını paylaşmak için ScreenStream'i Local MJPEG veya RTSP Server (H.264) modunda açın ve adresini yukarıda Yansıt'a girin.",
+    "DLNA için projektörde Uygulamalar → Telefon ve ses → DLNA video'yu açın, sonra telefonunuzda LuxMIPS video'yu seçin."],
+  el: ["Τηλεχειριστήριο στο κινητό", "Τηλεχειριστήριο, ποντίκι αέρα, πληκτρολόγιο, χειριστήριο και αποστολή πολυμέσων", "Μετάδοση οθόνης ή βίντεο", "ScreenStream MJPEG / RTSP ή σύνδεσμος βίντεο στο δίκτυο",
+    "Για να μοιραστείτε μια οθόνη Android, ανοίξτε το ScreenStream σε λειτουργία Local MJPEG ή RTSP Server (H.264) και γράψτε τη διεύθυνσή του παραπάνω, στη Μετάδοση.",
+    "Για DLNA, ανοίξτε στον προβολέα Εφαρμογές → Κινητό και ήχος → DLNA video και μετά επιλέξτε LuxMIPS video στο κινητό."],
+  id: ["Remote di ponsel", "Remote, mouse udara, keyboard, gamepad, dan kirim media", "Transmisikan layar atau video", "ScreenStream MJPEG / RTSP atau tautan video di jaringan",
+    "Untuk berbagi layar Android, buka ScreenStream dalam mode Local MJPEG atau RTSP Server (H.264) lalu masukkan alamatnya di Transmisikan di atas.",
+    "Untuk DLNA, buka Aplikasi → Ponsel & suara → DLNA video di proyektor, lalu pilih LuxMIPS video di ponsel."],
+  ms: ["Alat kawalan telefon", "Alat kawalan, tetikus udara, papan kekunci, pad permainan dan hantar media", "Hantar skrin atau video", "ScreenStream MJPEG / RTSP atau pautan video dalam rangkaian",
+    "Untuk berkongsi skrin Android, buka ScreenStream dalam mod Local MJPEG atau RTSP Server (H.264) dan masukkan alamatnya di Hantar di atas.",
+    "Untuk DLNA, buka Aplikasi → Telefon & bunyi → DLNA video pada projektor, kemudian pilih LuxMIPS video pada telefon anda."],
+  vi: ["Điều khiển bằng điện thoại", "Điều khiển, chuột bay, bàn phím, tay cầm và gửi media", "Truyền màn hình hoặc video", "ScreenStream MJPEG / RTSP hoặc liên kết video trong mạng",
+    "Để chia sẻ màn hình Android, mở ScreenStream ở chế độ Local MJPEG hoặc RTSP Server (H.264) rồi nhập địa chỉ của nó vào Truyền ở trên.",
+    "Với DLNA, mở Ứng dụng → Điện thoại & âm thanh → DLNA video trên máy chiếu, rồi chọn LuxMIPS video trên điện thoại."],
+  th: ["รีโมตบนโทรศัพท์", "รีโมต เมาส์อากาศ แป้นพิมพ์ จอยเกม และส่งสื่อ", "แคสต์หน้าจอหรือวิดีโอ", "ScreenStream MJPEG / RTSP หรือลิงก์วิดีโอในเครือข่าย",
+    "หากต้องการแชร์หน้าจอ Android ให้เปิด ScreenStream ในโหมด Local MJPEG หรือ RTSP Server (H.264) แล้วใส่ที่อยู่ในช่องแคสต์ด้านบน",
+    "สำหรับ DLNA ให้เปิด แอป → โทรศัพท์และเสียง → DLNA video บนโปรเจกเตอร์ แล้วเลือก LuxMIPS video บนโทรศัพท์"],
+};
+function pick(tag) {
+  tag = String(tag || "").toLowerCase();
+  if (/^zh/.test(tag)) return /hant|-tw|-hk|-mo/.test(tag) ? "zh-TW" : "zh-CN";
+  if (/^(nb|nn|no)(-|_|$)/.test(tag)) return "nb";
+  const base = tag.split(/[-_]/)[0];
+  return W[base === "in" ? "id" : base] ? (base === "in" ? "id" : base) : "";
+}
+function show(code) {
+  const w = W[code] || W.en;
+  document.documentElement.lang = code;
+  document.body.dir = code === "ar" ? "rtl" : "ltr";
+  ["r-t", "r-s", "c-t", "c-s", "p1", "p2"].forEach((k, i) => { document.querySelector('[data-i="' + k + '"]').textContent = w[i]; });
+}
+let phone = "";
+for (const l of navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language]) if ((phone = pick(l))) break;
+if (phone) show(phone);
+else fetch("http://" + location.hostname + ":8320/whoami", { cache: "no-store" }).then(r => r.json()).then(w => { if (W[w.lang]) show(w.lang); }).catch(() => {});
+const mdns = "luxmips.local";
+// Opened by address (the phone may not resolve .local) or on localhost: keep that host.
+const literal = /^(\d{1,3}\.){3}\d{1,3}$/.test(location.hostname) || location.hostname === "localhost";
+const host = literal ? location.hostname : mdns;
+// The QR on the projector's network details screen is this page with "#t=<pairing token>":
+// hand the token on to the remote, which then opens paired. A fragment is never sent over
+// the network, and Cast does not get it.
+const tok = (location.hash.match(/^#t=([A-Za-z0-9_-]{22})$/) || [])[1];
+document.getElementById("host").textContent = host;
+for (const [id, port] of [["remote", 8320], ["cast", 7380]]) {
+  const u = new URL("/", location.href);
+  u.hostname = host;
+  u.port = String(port);
+  u.hash = id === "remote" && tok ? "t=" + tok : "";
+  document.getElementById(id).href = u.href;
+}
+</script>
+</body>
+</html>

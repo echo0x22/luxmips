@@ -1,0 +1,22 @@
+# remote walkthrough: welcome -> title -> hero select -> game, pointer and walking
+wait 40
+remote DOWN
+wait 10
+shot r01-welcome-ptr
+remote OK
+wait 60
+shot r02-title
+remote DOWN
+wait 10
+remote DOWN
+wait 10
+shot r03-title-ptr
+remote UP
+wait 10
+remote UP
+wait 10
+shot r04-title-ptr2
+remote OK
+wait 60
+shot r05-after-ok
+quit

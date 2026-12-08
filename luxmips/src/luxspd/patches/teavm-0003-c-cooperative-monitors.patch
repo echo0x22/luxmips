@@ -1,0 +1,49 @@
+diff --git a/core/src/main/java/org/teavm/backend/c/generate/CodeGenerationVisitor.java b/core/src/main/java/org/teavm/backend/c/generate/CodeGenerationVisitor.java
+index 11c7b6e..55086b1 100644
+--- a/core/src/main/java/org/teavm/backend/c/generate/CodeGenerationVisitor.java
++++ b/core/src/main/java/org/teavm/backend/c/generate/CodeGenerationVisitor.java
+@@ -119,6 +119,8 @@ public class CodeGenerationVisitor implements ExprVisitor, StatementVisitor {
+             "allocateMultiArray", RuntimeClass.class, Address.class, int.class, RuntimeArray.class);
+     private static final MethodReference THROW_EXCEPTION_METHOD = new MethodReference(ExceptionHandling.class,
+             "throwException", Throwable.class, void.class);
++    // luxspd: see AsyncMethodFinder (teavm.c.cooperativeMonitors)
++    private static final boolean COOPERATIVE_MONITORS = Boolean.getBoolean("teavm.c.cooperativeMonitors");
+     private static final MethodReference MONITOR_ENTER = new MethodReference(Object.class, "monitorEnter",
+             Object.class, void.class);
+     private static final MethodReference MONITOR_EXIT = new MethodReference(Object.class, "monitorExit",
+@@ -1491,7 +1493,7 @@ public class CodeGenerationVisitor implements ExprVisitor, StatementVisitor {
+             withCallSite();
+         }
+ 
+-        MethodReference methodRef = async ? MONITOR_ENTER : MONITOR_ENTER_SYNC;
++        MethodReference methodRef = async && !COOPERATIVE_MONITORS ? MONITOR_ENTER : MONITOR_ENTER_SYNC;
+         classContext.importMethod(methodRef, true);
+         writer.print(names.forMethod(methodRef)).print("(");
+         statement.getObjectRef().acceptVisitor(this);
+@@ -1515,7 +1517,7 @@ public class CodeGenerationVisitor implements ExprVisitor, StatementVisitor {
+             withCallSite();
+         }
+ 
+-        MethodReference methodRef = async ? MONITOR_EXIT : MONITOR_EXIT_SYNC;
++        MethodReference methodRef = async && !COOPERATIVE_MONITORS ? MONITOR_EXIT : MONITOR_EXIT_SYNC;
+         classContext.importMethod(methodRef, true);
+         writer.print(names.forMethod(methodRef)).print("(");
+         statement.getObjectRef().acceptVisitor(this);
+diff --git a/core/src/main/java/org/teavm/model/util/AsyncMethodFinder.java b/core/src/main/java/org/teavm/model/util/AsyncMethodFinder.java
+index 2183a63..6749bc3 100644
+--- a/core/src/main/java/org/teavm/model/util/AsyncMethodFinder.java
++++ b/core/src/main/java/org/teavm/model/util/AsyncMethodFinder.java
+@@ -122,6 +122,13 @@ public class AsyncMethodFinder {
+         }
+         boolean hasThreads = dependency.getReachableMethods().contains(new MethodReference(
+                 Thread.class, "start", void.class));
++        // luxspd: threads are green and only switch at real suspension points (sleep, wait,
++        // join, yield), so a monitor is never held by a suspended thread except across wait(),
++        // which releases it: entering a monitor never has to block. Without this, every
++        // synchronized method and everything calling one becomes a coroutine.
++        if (Boolean.getBoolean("teavm.c.cooperativeMonitors")) {
++            return false;
++        }
+         return result && hasThreads;
+     }
+ 

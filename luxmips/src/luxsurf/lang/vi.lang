@@ -1,0 +1,52 @@
+# luxsurf (the web browser): Tiếng Việt. English (en.lang) is the master; every language has the same keys.
+# Installed as /usr/share/luxmips/lang/luxsurf/vi.lang; luxi18n.py check luxmips/src/luxsurf/lang
+@code = vi
+
+# Start page (res/start.tmpl.html, made by tools/mkstart.py)
+page.title = Thẻ mới
+
+# %s: the toolbar button's label (toolbar.block)
+page.adblock = chặn quảng cáo: nút %s ở trên cùng
+page.search = Tìm bằng DuckDuckGo hoặc nhập địa chỉ
+
+# the search button (LuxMenu kb.find)
+page.search_go = Tìm
+page.sites = Trang web
+# under the brand: what the browser cannot do, said before anyone tries
+page.basic = Trình duyệt rất cơ bản, không có JavaScript. Mở được bài viết, Wikipedia và trang đơn giản; YouTube, Reddit, mạng xã hội và ứng dụng web thì không.
+
+# the Wikipedia edition of this language (host name, not a translation)
+page.wikipedia = vi.wikipedia.org
+
+# the remote hint line: OK, BACK and PLAY are the remote's key names and stay as they are
+hint.arrows_key = Mũi tên
+hint.arrows = chọn
+hint.ok = mở
+hint.back = quay lại, giữ để thoát
+hint.play = bàn phím
+
+# On-screen keyboard (frontend/lux_nav.c)
+osk.hint_field = Nhập vào ô...  (BACK / PLAY để đóng)
+osk.hint_address = Địa chỉ hoặc tìm kiếm...  (BACK / PLAY để đóng)
+
+# key labels (the keys are 88-316 px wide at 15 px: keep them short)
+osk.shift = Shift
+osk.space = Dấu cách
+
+# deletes the character before the cursor
+osk.del = Xóa
+
+# opens what was typed in the address bar
+osk.go = Đi
+
+# Enter in a page field (submits a form)
+osk.enter = Enter
+
+# Toolbar buttons. NOT USED YET: the labels are in NetSurf's gui.c (patches/netsurf-0001-luxsurf.patch);
+# they are here so that the patch only needs lux_text("toolbar.home") etc. (see frontend/lux_nav.h).
+toolbar.home = Trang chủ
+toolbar.block = Chặn
+toolbar.block_off = Chặn: tắt
+
+# %u: requests blocked on this page
+toolbar.block_count = Chặn: %u

@@ -1,0 +1,52 @@
+# luxsurf (the web browser): Ελληνικά. English (en.lang) is the master; every language has the same keys.
+# Installed as /usr/share/luxmips/lang/luxsurf/el.lang; luxi18n.py check luxmips/src/luxsurf/lang
+@code = el
+
+# Start page (res/start.tmpl.html, made by tools/mkstart.py)
+page.title = Νέα καρτέλα
+
+# %s: the toolbar button's label (toolbar.block)
+page.adblock = αποκλεισμός διαφημίσεων: το κουμπί %s επάνω
+page.search = Αναζήτηση στο DuckDuckGo ή πληκτρολογήστε διεύθυνση
+
+# the search button (LuxMenu kb.find)
+page.search_go = Εύρεση
+page.sites = Ιστότοποι
+# under the brand: what the browser cannot do, said before anyone tries
+page.basic = Πολύ απλό πρόγραμμα περιήγησης χωρίς JavaScript. Άρθρα, Βικιπαίδεια και απλές σελίδες ανοίγουν· YouTube, Reddit, κοινωνικά δίκτυα και web εφαρμογές όχι.
+
+# the Wikipedia edition of this language (host name, not a translation)
+page.wikipedia = el.wikipedia.org
+
+# the remote hint line: OK, BACK and PLAY are the remote's key names and stay as they are
+hint.arrows_key = Βέλη
+hint.arrows = επιλογή
+hint.ok = άνοιγμα
+hint.back = πίσω, κράτημα για έξοδο
+hint.play = πληκτρολόγιο
+
+# On-screen keyboard (frontend/lux_nav.c)
+osk.hint_field = Πληκτρολόγηση στο πεδίο...  (BACK / PLAY για κλείσιμο)
+osk.hint_address = Διεύθυνση ή αναζήτηση...  (BACK / PLAY για κλείσιμο)
+
+# key labels (the keys are 88-316 px wide at 15 px: keep them short)
+osk.shift = Shift
+osk.space = Κενό
+
+# deletes the character before the cursor
+osk.del = Διαγραφή
+
+# opens what was typed in the address bar
+osk.go = Μετάβαση
+
+# Enter in a page field (submits a form)
+osk.enter = Enter
+
+# Toolbar buttons. NOT USED YET: the labels are in NetSurf's gui.c (patches/netsurf-0001-luxsurf.patch);
+# they are here so that the patch only needs lux_text("toolbar.home") etc. (see frontend/lux_nav.h).
+toolbar.home = Αρχική
+toolbar.block = Φραγή
+toolbar.block_off = Φραγή: όχι
+
+# %u: requests blocked on this page
+toolbar.block_count = Φραγή: %u

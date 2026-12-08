@@ -1,0 +1,45 @@
+# LuxTerm: the words on the wall (wall.c). English is the master; luxtermd falls back to the English
+# text compiled in when a catalog is missing. CAPS keys are drawn in the capitals font: write them in
+# capitals where the script has them. %s, %u and %02u stay as they are.
+@code = en
+@rtl = 0
+title = Terminal
+subtitle = Local shell & SSH
+wait.scan = Scan with a phone to open the SSH command
+wait.scan_nonet = No network yet — the QR code appears once connected
+wait.caps = TERMINAL  ·  READY
+wait.caps_nonet = TERMINAL  ·  NO NETWORK
+wait.hero = Press OK
+wait.local1 = Interactive shell right on the projector.
+wait.local2 = Type with the on-screen keyboard or phone remote.
+wait.laptop = OR FROM A LAPTOP
+wait.projector = Projector
+wait.hostkey = Host key
+wait.port = Port 22  ·  up to four on screen
+hint.local = Local shell
+hint.keyboard = Keyboard
+hint.hide_keys = Hide keys
+hint.leave = Leave
+hint.volume = Volume
+hint.hold_leave = Hold to leave Terminal
+sess.ended = ended
+sess.min = %u min
+sess.hours = %u h %02u
+sess.local = Local
+sess.local_full = Local terminal
+sess.held = held
+sess.from = from
+invite.caps = OPEN ANOTHER PANE
+invite.line1 = Scan or connect over SSH —
+invite.2 = a second pane opens.
+invite.3 = a third pane opens.
+invite.4 = a fourth pane opens.
+invite.5 = a fifth pane opens.
+invite.6 = a sixth pane opens.
+invite.7 = a seventh pane opens.
+invite.8 = an eighth pane opens.
+local.unavailable = Local terminal unavailable
+editor.hidden = Hidden input
+editor.input = Terminal input
+editor.enter = Enter
+editor.error = Input could not be sent

@@ -1,0 +1,78 @@
+#!/usr/bin/env python3
+"""lux-clkdecode — decode HC16xx D3100 clock state from a lux-hwdump capture.
+
+Usage: lux-clkdecode <hwdump.txt>
+
+Evidence base: analysis/luxmips/soc-register-map.md —
+  cpu mux ctrl 0x18800074 bits[10:8] (0..4 fixed taps, 5=1188M, 7=dig-PLL),
+  trigger bit22; dig-PLL route 0x1880007c bit7; status 0x18800070;
+  MCPU dig-PLL 0x18800380 / SCPU 0x188003b0: f = 2.4 MHz*(N+1),
+  N = bits[31:16] & 0x7fff (bit15 of N-field = vendor enable/strobe flag);
+  gates 0x18800060/64, 0x1880008c: bit set = clock GATED (write 0 enables).
+Checked on the device: N=0x176 -> 900.0 MHz matched the measured CPU clock.
+"""
+import re
+import sys
+
+FIXED_TAPS = {0: 594, 1: 660, 2: 742, 3: 792, 4: 900, 5: 1188}
+
+
+def load(path):
+    regs = {}
+    for line in open(path):
+        m = re.match(r"^([0-9a-f]{8}):\s+0x([0-9A-Fa-f]+)", line)
+        if m:
+            regs[int(m.group(1), 16)] = int(m.group(2), 16)
+    return regs
+
+
+def pll_mhz(val):
+    n = (val >> 16) & 0x7FFF
+    flag = bool(val & 0x80000000 or (val >> 16) & 0x8000)
+    return 2.4 * (n + 1), n, flag
+
+
+def main():
+    regs = load(sys.argv[1])
+
+    def r(a):
+        return regs.get(a)
+
+    print("== HC16xx clock state ==")
+    mux = r(0x18800074)
+    if mux is not None:
+        sel = (mux >> 8) & 7
+        tap = FIXED_TAPS.get(sel)
+        src = f"fixed tap {sel} ({tap} MHz)" if sel != 7 else "dig-PLL"
+        print(f"cpu mux ctrl 0x18800074 = {mux:#010x}  sel={sel} -> {src}"
+              f"  trigger={bool(mux >> 22 & 1)}")
+    route = r(0x1880007C)
+    if route is not None:
+        print(f"dig-PLL route 0x1880007c = {route:#010x}  bit7={bool(route & 0x80)}")
+    st = r(0x18800070)
+    if st is not None:
+        print(f"cpu clk status 0x18800070 = {st:#010x}")
+
+    for name, addr in (("MCPU dig-PLL", 0x18800380), ("SCPU dig-PLL", 0x188003B0)):
+        v = r(addr)
+        if v is not None:
+            mhz, n, flag = pll_mhz(v)
+            print(f"{name} {addr:#010x} = {v:#010x}  N={n:#x}({n}) -> {mhz:.1f} MHz"
+                  f"  flag={flag}")
+
+    print("\n== gates (bit set = GATED) ==")
+    for name, addr in (("gate_storage/DDR-APB 0x18800060", 0x18800060),
+                       ("gate_AV/USB/DMA      0x18800064", 0x18800064),
+                       ("gate_DE4K/LVDS/HRX   0x1880008c", 0x1880008C)):
+        v = r(addr)
+        if v is not None:
+            print(f"{name} = {v:#010x}  ({bin(v).count('1')} gated bits)")
+
+    print("\n== OC reference (dig-PLL N values, f = 2.4*(N+1)) ==")
+    for mhz in (900, 960, 1008, 1056, 1104, 1152, 1200):
+        n = round(mhz / 2.4) - 1
+        print(f"  {mhz:5d} MHz -> N = {n:#x} ({n})  reg[31:16] = {(0x8000 | n):#06x}")
+
+
+if __name__ == "__main__":
+    main()

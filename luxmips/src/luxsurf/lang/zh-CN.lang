@@ -1,0 +1,52 @@
+# luxsurf (the web browser): 简体中文. English (en.lang) is the master; every language has the same keys.
+# Installed as /usr/share/luxmips/lang/luxsurf/zh-CN.lang; luxi18n.py check luxmips/src/luxsurf/lang
+@code = zh-CN
+
+# Start page (res/start.tmpl.html, made by tools/mkstart.py)
+page.title = 新标签页
+
+# %s: the toolbar button's label (toolbar.block)
+page.adblock = 广告拦截：顶部的 %s 按钮
+page.search = 使用 DuckDuckGo 搜索或输入网址
+
+# the search button (LuxMenu kb.find)
+page.search_go = 搜索
+page.sites = 网站
+# under the brand: what the browser cannot do, said before anyone tries
+page.basic = 非常简易的浏览器，不支持 JavaScript。可以打开文章、维基百科和简单网站；YouTube、Reddit、社交网络和网页应用打不开。
+
+# the Wikipedia edition of this language (host name, not a translation)
+page.wikipedia = zh.wikipedia.org
+
+# the remote hint line: OK, BACK and PLAY are the remote's key names and stay as they are
+hint.arrows_key = 方向键
+hint.arrows = 选择
+hint.ok = 打开
+hint.back = 返回，长按退出
+hint.play = 键盘
+
+# On-screen keyboard (frontend/lux_nav.c)
+osk.hint_field = 在输入框中输入...  (BACK / PLAY 关闭)
+osk.hint_address = 网址或搜索...  (BACK / PLAY 关闭)
+
+# key labels (the keys are 88-316 px wide at 15 px: keep them short)
+osk.shift = Shift
+osk.space = 空格
+
+# deletes the character before the cursor
+osk.del = 删除
+
+# opens what was typed in the address bar
+osk.go = 前往
+
+# Enter in a page field (submits a form)
+osk.enter = 确定
+
+# Toolbar buttons. NOT USED YET: the labels are in NetSurf's gui.c (patches/netsurf-0001-luxsurf.patch);
+# they are here so that the patch only needs lux_text("toolbar.home") etc. (see frontend/lux_nav.h).
+toolbar.home = 主页
+toolbar.block = 拦截
+toolbar.block_off = 拦截：关
+
+# %u: requests blocked on this page
+toolbar.block_count = 拦截：%u

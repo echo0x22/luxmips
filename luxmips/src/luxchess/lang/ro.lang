@@ -1,0 +1,87 @@
+# luxchess texts: Română (ro), translated from en.lang (the source; same keys)
+# Format: key = value (UTF-8); "#" starts a comment; "\n" is a line break. Installed in
+# /usr/share/luxmips/lang/luxchess/ and read through luxmips/src/luxi18n.h (domain "luxchess").
+# Check after an edit: python3 luxmips/tools/luxi18n.py check luxmips/src/luxchess/lang
+@code = ro
+@rtl = 0
+
+# The panel: title and what is being played
+title = Șah
+mode.vs_ai = Contra calculatorului
+mode.pvp = Doi jucători
+
+# The players' cards
+player.you = Tu
+player.computer = Calculator
+side.white = Albul
+side.black = Negrul
+status.your_move = Mutarea ta
+status.to_move = La mutare
+status.thinking = Se gândește
+status.hinting = Caut un indiciu
+# after "Your move · "
+status.check = șah!
+status.winner = Câștigător
+status.lost = Învins
+
+# The result card: a title and a line under it
+result.checkmate = Șah mat
+result.stalemate = Pat
+result.draw = Remiză
+result.white_wins = Albul câștigă
+result.black_wins = Negrul câștigă
+result.you_win = Ai câștigat!
+result.computer_wins = Calculatorul câștigă
+result.repetition = Repetare triplă
+result.fifty = Regula celor 50 de mutări
+result.material = Material insuficient pentru mat
+
+# Key hints: what the remote's keys OK, BACK, PLAY and the arrows do
+key.move = Mută
+key.cancel = Anulare
+key.menu = Meniu
+key.change = Schimbă
+key.choose = Alege
+key.close = Închide
+key.start = Începe
+# back to the board from the result card
+key.board = La tablă
+
+# The game menu
+menu.title = Meniul partidei
+menu.resume = Reia
+menu.new = Partidă nouă…
+menu.undo = Anulează mutarea
+menu.hint = Indiciu
+menu.level = Dificultate
+menu.rotate = Rotirea tablei
+menu.flip = Întoarce tabla
+menu.theme = Tablă
+menu.quit = Ieșire
+value.auto = Auto
+value.off = Oprit
+
+# The new-game card
+new.title = Partidă nouă
+new.opponent = Adversar
+new.computer = Calculator
+new.friend = Prieten
+new.colour = Culoarea mea
+new.random = Aleatoriu
+new.start = Începe partida
+new.rotate_note = După fiecare mutare, tabla se rotește spre jucătorul aflat la mutare
+
+# Difficulty levels: 1-3 our own engine, 4-8 Stockfish (Master and Grandmaster are the top two)
+level.1 = Începător
+level.2 = Ucenic
+level.3 = Amator
+level.4 = Intermediar
+level.5 = Jucător de club
+level.6 = Avansat
+level.7 = Maestru
+level.8 = Mare maestru
+
+# Board colours
+theme.wood = Lemn
+theme.tournament = Turneu
+theme.ice = Gheață

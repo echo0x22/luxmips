@@ -1,0 +1,265 @@
+/dts-v1/;
+
+/ {
+	model = "Hichip HC16xx D3100 (VF320)";
+	compatible = "hichip,hc16xx-d3100", "hichip,hc16xx";
+	#address-cells = <0x01>;
+	#size-cells = <0x01>;
+	interrupt-parent = <0x01>;
+
+	aliases {
+		serial0 = "/soc/serial@18818300";
+		serial1 = "/soc/serial@18818600";
+	};
+
+	chosen {
+		bootargs = "console=ttyS0,115200 vt.global_cursor_default=0 earlycon=uart8250,mmio,0x18818300,115200n8 noulri rdhwr_noopt lux.rootdir=/luxmips mem=71M mem=16M@112M usb-storage.delay_use=0";
+		stdout-path = "serial0:115200n8";
+	};
+
+	cpus {
+		#address-cells = <0x01>;
+		#size-cells = <0x00>;
+
+		cpu@0 {
+			device_type = "cpu";
+			compatible = "mti,mips74Kc";
+			reg = <0x00>;
+			clocks = <0x02>;
+			clock = <0x07>;
+			mcpu-dig-pll-clk = <0x4a4>;
+		};
+	};
+
+	interrupt-controller {
+		compatible = "mips,cpu-interrupt-controller";
+		interrupt-controller;
+		#address-cells = <0x00>;
+		#interrupt-cells = <0x01>;
+		phandle = <0x01>;
+	};
+
+	memory@0 {
+		device_type = "memory";
+		reg = <0x00 0x4c00000>;
+	};
+
+	clocks {
+		#address-cells = <0x01>;
+		#size-cells = <0x01>;
+		compatible = "simple-bus";
+		ranges;
+
+		f594 {
+			#clock-cells = <0x00>;
+			compatible = "fixed-clock";
+			clock-frequency = <0x2367b880>;
+			clock-output-names = "f594";
+			phandle = <0x03>;
+		};
+
+		f396 {
+			#clock-cells = <0x00>;
+			compatible = "fixed-clock";
+			clock-frequency = <0x179a7b00>;
+			clock-output-names = "f396";
+			phandle = <0x04>;
+		};
+
+		f297 {
+			#clock-cells = <0x00>;
+			compatible = "fixed-clock";
+			clock-frequency = <0x11b3dc40>;
+			clock-output-names = "f297";
+			phandle = <0x05>;
+		};
+
+		f198 {
+			#clock-cells = <0x00>;
+			compatible = "fixed-clock";
+			clock-frequency = <0xbcd3d80>;
+			clock-output-names = "f198";
+			phandle = <0x06>;
+		};
+
+		f900 {
+			#clock-cells = <0x00>;
+			compatible = "fixed-clock";
+			clock-frequency = <0x35a4e900>;
+			clock-output-names = "f900";
+			phandle = <0x07>;
+		};
+
+		f1188 {
+			#clock-cells = <0x00>;
+			compatible = "fixed-clock";
+			clock-frequency = <0x46cf7100>;
+			clock-output-names = "f1188";
+			phandle = <0x08>;
+		};
+
+		f24 {
+			#clock-cells = <0x00>;
+			compatible = "fixed-clock";
+			clock-frequency = <0x16e3600>;
+			clock-output-names = "f24";
+			phandle = <0x09>;
+		};
+
+		fdig {
+			#clock-cells = <0x00>;
+			compatible = "fixed-clock";
+			clock-frequency = <0x46cf7100>;
+			clock-output-names = "fdig";
+			phandle = <0x0a>;
+		};
+
+		base_clk {
+			compatible = "hichip,base-clk";
+			#address-cells = <0x01>;
+			#size-cells = <0x01>;
+			ranges;
+
+			cpu_clk@18800070 {
+				#clock-cells = <0x00>;
+				compatible = "hichip,cpu-clk";
+				reg = <0x18800074 0x04 0x18800070 0x04>;
+				ctrl_shift = [08];
+				info_shift = [08];
+				trig_shift = [16];
+				width = [03];
+				clocks = <0x03 0x04 0x05 0x06 0x07 0x08 0x09 0x0a>;
+				clock-output-names = "cpu_clk";
+				phandle = <0x02>;
+			};
+		};
+
+		audio_gates {
+			compatible = "hichip,gates";
+			#address-cells = <0x01>;
+			#size-cells = <0x01>;
+			ranges;
+
+			audio-gate@18800064 {
+				#clock-cells = <0x01>;
+				reg = <0x18800064 0x04>;
+				gate-mask = <0x308000>;
+				clock-output-names = "vf-audio", "vf-spo", "vf-ddp-spo";
+				phandle = <0x0c>;
+			};
+
+			audio-gate@1880008c {
+				#clock-cells = <0x01>;
+				reg = <0x1880008c 0x04>;
+				gate-mask = <0x7ff0000>;
+				clock-output-names = "vf-i2si-bclk", "vf-spi-clk", "vf-i2so-mclk", "vf-spo-clk", "vf-i2so-bclk0", "vf-i2so-bclk1", "vf-i2so-bclk2", "vf-hdmi-sp0", "vf-hdmi-sp1", "vf-hdmi-f128", "vf-pcmo-bclk";
+				phandle = <0x0d>;
+			};
+		};
+	};
+
+	soc {
+		compatible = "hichip,hc16xx", "simple-bus";
+		#address-cells = <0x01>;
+		#size-cells = <0x01>;
+		ranges;
+		dma-ranges = <0x00 0x00 0x8000000>;
+		interrupt-parent = <0x0b>;
+
+		ir-receiver@18818100 {
+			status = "okay";
+			linux,rc-map-name = "rc-vf320";
+			interrupts = <0x13>;
+			interrupt-parent = <0x0b>;
+			reg = <0x18818100 0x60>;
+			compatible = "hichip,hc16xx-irc";
+		};
+
+		interrupt-controller@18800028 {
+			compatible = "hichip,generic-intc";
+			interrupt-controller;
+			#interrupt-cells = <0x01>;
+			max-irqs = <0x60>;
+			reg = <0x18800028 0x18 0x18800030 0x18 0x18800038 0x18 0x18800020 0x18>;
+			interrupt-parent = <0x01>;
+			interrupts = <0x03 0x02>;
+			phandle = <0x0b>;
+		};
+
+		serial@18818300 {
+			compatible = "hichip,d3100-uart", "ns16550a";
+			reg = <0x18818300 0x0c>;
+			reg-shift = <0x00>;
+			reg-io-width = <0x01>;
+			reg-offset = <0x00>;
+			fifo-size = <0x10>;
+			clock-frequency = <0x1c2000>;
+			current-speed = <0x1c200>;
+			status = "okay";
+		};
+
+		serial@18818600 {
+			compatible = "ns16550a";
+			reg = <0x18818600 0x0c>;
+			reg-shift = <0x00>;
+			reg-io-width = <0x01>;
+			clock-frequency = <0x1c2000>;
+			interrupts = <0x11>;
+			status = "okay";
+		};
+
+		usb@18844000 {
+			compatible = "hichip,hc16xx-musb";
+			reg = <0x18844000 0x1000>;
+			interrupt-parent = <0x0b>;
+			interrupts = <0x35 0x34>;
+			interrupt-names = "mc", "dma";
+			dr_mode = "host";
+			index_num = <0x00>;
+			ctrl_base = <0x18800000>;
+			status = "okay";
+		};
+
+		usb@18850000 {
+			compatible = "hichip,hc16xx-musb";
+			reg = <0x18850000 0x1000>;
+			interrupt-parent = <0x0b>;
+			interrupts = <0x33 0x32>;
+			interrupt-names = "mc", "dma";
+			dr_mode = "host";
+			index_num = <0x01>;
+			ctrl_base = <0x18800000>;
+			status = "okay";
+		};
+
+		fb0@18808000 {
+			compatible = "hichip,hc16xx-fb";
+			reg = <0x18808000 0x1000>;
+			bits_per_pixel = <0x20>;
+			xres = <0x500>;
+			yres = <0x2d0>;
+			xres_virtual = <0x500>;
+			yres_virtual = <0x2d0>;
+			xoffset = <0x00>;
+			yoffset = <0x00>;
+			scale = <0x500 0x2d0 0x500 0x2d0>;
+			buffer-source = "static";
+			buffer-phy-static = <0x4700000 0x400000>;
+			default-on;
+			status = "okay";
+		};
+
+		watchdog@18818500 {
+			compatible = "hichip,hc16xx-wdt";
+			reg = <0x18818500 0x100>;
+		};
+
+		audio@1880a000 {
+			compatible = "hichip,d3100-vf320-audio";
+			reg = <0x1880a000 0x200 0x1880006c 0x04 0x18800080 0x04 0x18800148 0x10 0x18800470 0x0c 0x18800505 0x01>;
+			reg-names = "audio", "source", "reset", "divider", "pll", "pad";
+			clocks = <0x0c 0x00 0x0c 0x01 0x0c 0x02 0x0d 0x00 0x0d 0x01 0x0d 0x02 0x0d 0x03 0x0d 0x04 0x0d 0x05 0x0d 0x06 0x0d 0x07 0x0d 0x08 0x0d 0x09 0x0d 0x0a>;
+			status = "okay";
+		};
+	};
+};

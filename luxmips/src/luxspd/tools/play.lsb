@@ -1,0 +1,17 @@
+# device benchmark: title, new game, walk around depth 1, take the stairs, walk depth 2
+wait 150
+gc
+newgame WARRIOR
+continue
+wait 60
+gc
+shot dev-game1
+walk 600
+gc
+descend
+continue
+wait 60
+walk 450
+shot dev-game2
+gc
+quit

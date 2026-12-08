@@ -1,0 +1,23 @@
+# luxmiracast: Русский (ru); English (en.lang) is the source, the keys and printf conversions match it.
+@code = ru
+@name = Русский
+@rtl = 0
+
+mc.ready.who = Готов в сети Wi-Fi. Нажмите OK, чтобы принять подключение.
+mc.ready.lan = Выберите проектор через Win+K, «Беспроводной экран» на Android или GNOME Network Displays.
+mc.p2p_state = Wi-Fi Direct %s
+mc.net_state = Сеть %s
+mc.on = вкл
+mc.off = выкл
+mc.ask.title = Входящее устройство
+mc.ask.p2p = Запрос трансляции экрана (Wi-Fi Direct)
+mc.ask.lan = Запрос трансляции экрана (локальная сеть)
+mc.ask.pin = Введите этот PIN на устройстве.
+mc.ask.ok = Нажмите OK, чтобы принять.
+mc.ask.deny = BACK — отклонить.
+mc.msg.back = BACK — вернуться.
+mc.connecting.title = Подключение…
+mc.ended.title = Трансляция завершена
+mc.ended.who = Готов к новому подключению.
+mc.stopping.title = Остановка…
+mc.playing = BACK — стоп

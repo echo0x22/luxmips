@@ -1,0 +1,59 @@
+# luxcdb (Luanti content from ContentDB): Bahasa Melayu. English (en.lang) is the master; every language has the same keys.
+# Texts luxcdb writes into the files LuxMenu shows (done file, games.tsv). Installed as
+# /usr/share/luxmips/lang/luxcdb/ms.lang; luxi18n.py check luxmips/src/luxcdb/lang
+@code = ms
+
+# Errors in /run/luxcdb/done that LuxMenu shows as they are (codes space, type, exists)
+err.space_needs = Perlu %llu MB, kosong %lld MB
+
+# any other "space" error (the technical text goes to the log)
+err.no_space = Pemacu USB penuh
+err.type_none = Tiada mod, pek mod atau permainan yang sah ditemui
+
+# %s: what it is instead (type.*)
+err.type_not_txp = Bukan pek tekstur (%s)
+
+# first %s: the type asked for, second: the type found (type.*)
+err.type_wrong = Dijangka: %s, ditemui: %s
+
+# %s: the package name
+err.type_folder = Pasang: tiada nama folder yang sesuai untuk %s
+
+# first %s: the type (type.*), second: the folder name
+err.exists = Kandungan lain (%s) bernama %s sudah dipasang
+
+# any other "exists" error
+err.exists_folder = Folder dengan nama itu sudah wujud
+
+# content types in the messages above
+type.nothing = tiada
+type.mod = mod
+type.modpack = pek mod
+type.game = permainan
+type.texture_pack = pek tekstur
+type.unknown = tidak diketahui
+
+# Notes of the catalogue (catalog/catalog.tsv, "note" column) and of built-in games: the key is
+# "note." + the English note in lower case, every run of other characters as "_", at most 48
+# characters (cdb_note() in cdb_util.c); a note without a key stays English
+note.built_in = Terbina dalam
+note.builds_16_levels_on_the_first_start = Membina 16 tahap pada permulaan pertama
+note.classic_minetest_its_mapgen_gc_comes_from_patch_ = Minetest klasik; GC penjana peta datang daripada tampung 0007
+note.content_alcohol_tobacco = Kandungan: alkohol, tembakau
+note.content_alcohol_tobacco_gambling_gore_horror_vio = Kandungan: alkohol, tembakau, perjudian, darah, seram, keganasan
+note.contentdb_serves_release_0_4_to_5_18 = ContentDB menyediakan keluaran 0.4 untuk 5.18
+note.content_horror = Kandungan: seram
+note.crashes_on_5_18 = Ranap pada 5.18
+note.crashes_on_5_18_strict_vectors = Ranap pada 5.18 (vektor ketat)
+note.crashes_on_v6 = Ranap dengan v6
+note.does_not_load = Tidak dapat dimuatkan
+note.garbage_collector_churn = Beban pengutip sampah tinggi
+note.gore_garbage_collector_churn = Darah; beban pengutip sampah tinggi
+note.if_the_first_start_fails_start_it_again = Jika permulaan pertama gagal, mulakan semula
+note.images_106_mb_as_shipped = Imej 106 MB seperti asal
+note.images_94_mb_22_mb_even_at_256_px_crashes_on_v6 = Imej 94 MB: +22 MB walaupun pada 256 px; ranap dengan v6
+note.learn_the_basics = Belajar asas
+note.lua_heap_grew_to_313_mb_in_15_s = Heap Lua membesar ke 313 MB dalam 15 s
+note.needs_a_trusted_mod_ffi = Perlu mod dipercayai (FFI)
+note.server_10_24x_minetest_game_at_idle = Pelayan semasa rehat 10-24x Minetest Game
+note.survival_sim = Simulasi kelangsungan hidup

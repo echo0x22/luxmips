@@ -1,0 +1,13 @@
+# luxdlna: 한국어 (ko); English (en.lang) is the source, the keys and printf conversions match it.
+@code = ko
+@name = 한국어
+@rtl = 0
+
+dlna.caps = 플레이어에서 동영상
+dlna.ask.title = 이 동영상을 재생할까요?
+dlna.ask.line1 = 이 송신자를 허용하려면 OK를 누르세요.
+dlna.failed = 스트림을 재생할 수 없습니다.
+dlna.ready = Wi-Fi 준비됨
+dlna.ready.line1 = DLNA 앱에서 %s을(를) 선택하세요.
+dlna.line2 = AAC / Opus를 시스템 볼륨으로 재생. BACK으로 닫습니다.
+dlna.label = 플레이어에서 동영상

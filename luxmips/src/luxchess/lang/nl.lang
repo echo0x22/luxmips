@@ -1,0 +1,87 @@
+# luxchess texts: Nederlands (nl), translated from en.lang (the source; same keys)
+# Format: key = value (UTF-8); "#" starts a comment; "\n" is a line break. Installed in
+# /usr/share/luxmips/lang/luxchess/ and read through luxmips/src/luxi18n.h (domain "luxchess").
+# Check after an edit: python3 luxmips/tools/luxi18n.py check luxmips/src/luxchess/lang
+@code = nl
+@rtl = 0
+
+# The panel: title and what is being played
+title = Schaken
+mode.vs_ai = Tegen de computer
+mode.pvp = Twee spelers
+
+# The players' cards
+player.you = Jij
+player.computer = Computer
+side.white = Wit
+side.black = Zwart
+status.your_move = Jouw zet
+status.to_move = Aan zet
+status.thinking = Denkt na
+status.hinting = Zoekt een hint
+# after "Your move · "
+status.check = schaak!
+status.winner = Winnaar
+status.lost = Verloren
+
+# The result card: a title and a line under it
+result.checkmate = Schaakmat
+result.stalemate = Pat
+result.draw = Remise
+result.white_wins = Wit wint
+result.black_wins = Zwart wint
+result.you_win = Je hebt gewonnen!
+result.computer_wins = De computer wint
+result.repetition = Drievoudige herhaling
+result.fifty = Vijftigzettenregel
+result.material = Te weinig materiaal voor mat
+
+# Key hints: what the remote's keys OK, BACK, PLAY and the arrows do
+key.move = Zet
+key.cancel = Annuleren
+key.menu = Menu
+key.change = Wijzigen
+key.choose = Kiezen
+key.close = Sluiten
+key.start = Starten
+# back to the board from the result card
+key.board = Naar het bord
+
+# The game menu
+menu.title = Spelmenu
+menu.resume = Hervatten
+menu.new = Nieuwe partij…
+menu.undo = Zet terugnemen
+menu.hint = Hint
+menu.level = Moeilijkheid
+menu.rotate = Bord draaien
+menu.flip = Bord omdraaien
+menu.theme = Bord
+menu.quit = Stoppen
+value.auto = Auto
+value.off = Uit
+
+# The new-game card
+new.title = Nieuwe partij
+new.opponent = Tegenstander
+new.computer = Computer
+new.friend = Vriend
+new.colour = Mijn kleur
+new.random = Willekeurig
+new.start = Partij starten
+new.rotate_note = Na elke zet draait het bord naar de speler die aan zet is
+
+# Difficulty levels: 1-3 our own engine, 4-8 Stockfish (Master and Grandmaster are the top two)
+level.1 = Beginner
+level.2 = Leerling
+level.3 = Hobbyspeler
+level.4 = Gevorderde
+level.5 = Clubspeler
+level.6 = Sterke clubspeler
+level.7 = Meester
+level.8 = Grootmeester
+
+# Board colours
+theme.wood = Hout
+theme.tournament = Toernooi
+theme.ice = IJs

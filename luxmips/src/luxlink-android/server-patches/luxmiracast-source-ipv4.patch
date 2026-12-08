@@ -1,0 +1,68 @@
+--- a/luxmips/src/luxmiracast/luxmiracast.c
++++ b/luxmips/src/luxmiracast/luxmiracast.c
+@@ -75,7 +75,9 @@
+ 	char p2p_addr[18];
+ 	char pin[12];			/* shown on screen when the source asked for a PIN */
+ 	char ip[46];
++	char alt_ip[16];		/* MICE: the address the source says it has (LuxLink TLV 0x80) */
+ 	int port;
++	int tries;			/* RTSP connect attempts: odd ones go to alt_ip */
+ 	int64_t t0;
+ } rq;
+ 
+@@ -541,10 +543,15 @@
+ 	memset(&a, 0, sizeof(a));
+ 	a.sin_family = AF_INET;
+ 	a.sin_port = htons((uint16_t)rq.port);
++	if (rq.alt_ip[0] && (rq.tries++ & 1)) {
++		if (inet_pton(AF_INET, rq.alt_ip, &a.sin_addr) == 1)
++			goto have_addr;
++	}
+ 	if (inet_pton(AF_INET, rq.ip, &a.sin_addr) != 1) {
+ 		session_end("bad source address");
+ 		return;
+ 	}
++have_addr:
+ 	rt.fd = socket(AF_INET, SOCK_STREAM | SOCK_NONBLOCK | SOCK_CLOEXEC, 0);
+ 	setsockopt(rt.fd, IPPROTO_TCP, TCP_NODELAY, &one, sizeof(one));
+ 	rt.connecting = 1;
+@@ -694,7 +701,7 @@
+ static void mice_message(const uint8_t *m, int n)
+ {
+ 	int cmd = m[3], i = 4, port = WFD_PORT_DEFAULT;
+-	char name[80] = "";
++	char name[80] = "", alt[16] = "";
+ 
+ 	if (cmd == 1) {				/* SOURCE_READY */
+ 		while (i + 3 <= n) {
+@@ -706,6 +713,14 @@
+ 				utf16_to_ascii(m + i + 3, l, name, sizeof(name));
+ 			else if (t == 2 && l == 2)
+ 				port = m[i + 3] << 8 | m[i + 4];
++			else if (t == 0x80 && l >= 7 && l < (int)sizeof(alt)) {	/* LuxLink: the source's own IPv4 */
++				struct in_addr x;
++
++				memcpy(alt, m + i + 3, (size_t)l);
++				alt[l] = 0;
++				if (inet_pton(AF_INET, alt, &x) != 1)
++					alt[0] = 0;
++			}
+ 			i += 3 + l;
+ 		}
+ 		if (state != ST_IDLE) {
+@@ -722,8 +737,14 @@
+ 			inet_ntop(AF_INET, &a.sin_addr, rq.ip, sizeof(rq.ip));
+ 		}
+ 		rq.port = port;
++		/* Some access points rewrite client-to-client source addresses: the connection then
++		 * seems to come from the gateway and connecting back to it fails. A source that tells
++		 * its own address is tried on every other attempt (the seen address first). */
++		if (alt[0] && strcmp(alt, rq.ip))
++			snprintf(rq.alt_ip, sizeof(rq.alt_ip), "%s", alt);
+ 		snprintf(rq.name, sizeof(rq.name), "%s", name[0] ? name : rq.ip);
+-		mlog("MICE SOURCE_READY: '%s' %s RTSP port %d", rq.name, rq.ip, port);
++		mlog("MICE SOURCE_READY: '%s' %s RTSP port %d%s%s", rq.name, rq.ip, port,
++		     rq.alt_ip[0] ? ", says it is " : "", rq.alt_ip);
+ 		ask(2);
+ 	} else if (cmd == 2) {			/* STOP_PROJECTION */
+ 		mlog("MICE STOP_PROJECTION");

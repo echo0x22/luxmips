@@ -1,0 +1,2 @@
+# LuxMIPS fstab — /proc /sys /dev are mounted by rcS; swap by lux.d/10-swap.
+# /mnt/stick (the full sda3 volume) is move-mounted in by the initramfs.

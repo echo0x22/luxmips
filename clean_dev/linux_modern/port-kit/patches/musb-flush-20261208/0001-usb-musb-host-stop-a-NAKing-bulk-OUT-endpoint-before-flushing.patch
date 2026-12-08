@@ -1,0 +1,261 @@
+From: LuxMIPS <luxmips@local>
+Date: Tue, 8 Dec 2026 05:00:00 +0100
+Subject: [PATCH] usb: musb: host: stop a NAKing bulk OUT endpoint before
+ flushing it
+
+usb_kill_urb() on a bulk OUT transfer that a device keeps NAKing (an MTP
+phone whose screen locked, its OpenSession command timing out) reaches
+musb_cleanup_urb() -> musb_h_tx_flush_fifo() with the controller lock held
+and interrupts off. The controller does not drop a packet it is still
+offering to the device: host bulk OUT has no NAK limit (TXINTERVAL 0), so
+FLUSHFIFO never takes, the loop spins 1000 x mdelay(1) = 1 s and gives up
+with "Could not flush host TX2 fifo: csr: 2103" (MODE | DATATOGGLE |
+FIFONOTEMPTY | TXPKTRDY). The hardware endpoint is then free and is the
+first one musb_schedule() hands to the next bulk OUT qh; on the VF320 that
+is the system USB stick behind the same hub, whose next CBW went out on
+an endpoint still holding the phone's packet: the stick timed out
+(DID_TIME_OUT, cmd_age=30s) and was reset, once per event.
+
+musb_h_tx_flush_fifo(): a FIFO that flushes on the first write is handled
+as before. Otherwise, on a bulk endpoint, arm a short NAK limit (m = 2: 2
+microframes at high speed) and poll every 100 us, without writing TXCSR,
+until the endpoint stops (NAKTIMEOUT; or RXSTALL/ERROR, after which the
+controller has flushed the FIFO itself) or the packet goes out; flush it
+then, with NAKTIMEOUT kept set so the endpoint stays halted, and restore
+TXINTERVAL. A write with TXPKTRDY while the packet is still offered may
+restart the NAK count and may land in the middle of a transaction, so
+there is none before the halt except one at the 20 ms deadline. Other
+endpoint types have no NAK limit; their packet waits for its next
+interval, so the flush is still tried on each step, now for at most
+20 ms. The flush writes carry MUSB_TXCSR_H_WZC_BITS, and a flush that
+takes is still followed by the 1 ms wait that commit 45d73860530a
+("usb: musb: fix tx fifo flush handling again") put back. One
+rate-limited line reports the slow flush or the timeout instead of a WARN
+backtrace.
+
+musb_schedule(): a free TX endpoint whose FIFO is still not empty holds a
+packet the flush could not drop, possibly still offered to its old device
+(a full-speed device behind a high-speed hub raises no NAKTIMEOUT, an
+interrupt endpoint has no NAK limit). Keep it out of use while another
+endpoint can take the qh: bulk then shares the reserved bulk endpoint,
+periodic transfers fall back to it only when nothing else is free. The
+endpoint is selected for that TXCSR read, so the TXTYPE read of the ISO
+toggle check below now also reads the right endpoint.
+
+musb_host_tx(): the NAKTIMEOUT branch for a bulk qh that cannot rotate
+wrote MUSB_TXCSR_H_WZC_BITS | TXPKTRDY, which keeps NAKTIMEOUT (a W0C
+bit) set: the endpoint stayed halted until the URB timed out. Clear it as
+musb_bulk_nak_timeout() and the RX side do, so that the endpoint resumes.
+Only a qh on the shared bulk endpoint has a NAK limit, and the
+musb_schedule() change can put one there.
+
+The NAKTIMEOUT interrupt of a halt that musb_h_tx_flush_fifo() caused can
+be delivered after the next packet was loaded on the endpoint;
+musb_host_tx() now ignores a PIO TX interrupt that finds TXPKTRDY still
+set on a single-buffered endpoint instead of counting that packet as sent.
+
+Not tested on hardware yet.
+---
+ drivers/usb/musb/musb_host.c | 141 +++++++++++++++++++++++++++++++++-------
+ 1 file changed, 116 insertions(+), 25 deletions(-)
+
+--- a/drivers/usb/musb/musb_host.c
++++ b/drivers/usb/musb/musb_host.c
+@@ -82,43 +82,104 @@
+ 			u8 *buf, u32 offset, u32 len);
+ 
+ /*
++ * NAK limit armed on a bulk OUT endpoint that will not flush: 2^(m-1)
++ * (micro)frames for m = 2, the smallest valid value. MUSB_TX_FLUSH_POLLS
++ * bounds the wait for the endpoint to stop at 200 x 100 us = 20 ms.
++ */
++#define MUSB_TX_FLUSH_NAKLIMIT	2
++#define MUSB_TX_FLUSH_POLLS	200
++
++/* the endpoint no longer offers its packet: halted, stalled or failed */
++#define MUSB_TXCSR_H_STOPPED	(MUSB_TXCSR_H_NAKTIMEOUT | MUSB_TXCSR_H_RXSTALL \
++				 | MUSB_TXCSR_H_ERROR)
++
++/*
+  * Clear TX fifo. Needed to avoid BABBLE errors.
++ *
++ * Called with the controller locked and interrupts off. The controller
++ * does not drop a packet it is still offering to a device that NAKs it,
++ * and host bulk OUT runs without a NAK limit (TXINTERVAL 0), so such a
++ * packet never flushes: the old loop spun for a second with interrupts
++ * off and gave up, and the packet then went to whichever device got this
++ * endpoint next. On a bulk endpoint, arm a short NAK limit and leave the
++ * endpoint alone until it halts with NAKTIMEOUT (a write with TXPKTRDY
++ * may restart the NAK count, and may land in the middle of a
++ * transaction), flush it then, and restore TXINTERVAL; the callers clear
++ * NAKTIMEOUT afterwards. Other types have no NAK limit, their packet waits
++ * for its next interval: the flush is tried on each step as before, now
++ * for at most 20 ms. musb_schedule() keeps a FIFO this cannot empty out of
++ * use. A FIFO that flushes at once is handled as before.
+  */
+ static void musb_h_tx_flush_fifo(struct musb_hw_ep *ep)
+ {
+ 	struct musb	*musb = ep->musb;
+ 	void __iomem	*epio = ep->regs;
+ 	u16		csr;
+-	int		retries = 1000;
++	u8		interval;
++	bool		bulk;
++	int		polls = 0;
+ 
+ 	csr = musb_readw(epio, MUSB_TXCSR);
+-	while (csr & MUSB_TXCSR_FIFONOTEMPTY) {
+-		csr |= MUSB_TXCSR_FLUSHFIFO | MUSB_TXCSR_TXPKTRDY;
++	if (!(csr & MUSB_TXCSR_FIFONOTEMPTY))
++		return;
++	csr |= MUSB_TXCSR_H_WZC_BITS | MUSB_TXCSR_FLUSHFIFO | MUSB_TXCSR_TXPKTRDY;
++	musb_writew(epio, MUSB_TXCSR, csr);
++	csr = musb_readw(epio, MUSB_TXCSR);
++	if (!(csr & MUSB_TXCSR_FIFONOTEMPTY)) {
++		mdelay(1);	/* as before: 45d73860530a needs it after a flush */
++		return;
++	}
++
++	interval = musb_readb(epio, MUSB_TXINTERVAL);
++	bulk = (musb_readb(epio, MUSB_TXTYPE) & 0x30) == 0x20;
++	if (bulk)
++		musb_writeb(epio, MUSB_TXINTERVAL, MUSB_TX_FLUSH_NAKLIMIT);
++
++	while ((csr & MUSB_TXCSR_FIFONOTEMPTY) && polls < MUSB_TX_FLUSH_POLLS) {
++		udelay(100);
++		polls++;
++		csr = musb_readw(epio, MUSB_TXCSR);
++		if (!(csr & MUSB_TXCSR_FIFONOTEMPTY))
++			break;	/* sent, or failed and flushed by the controller */
++		/* bulk: no write before it stops, but one at the deadline */
++		if (bulk && !(csr & MUSB_TXCSR_H_STOPPED)
++				&& polls < MUSB_TX_FLUSH_POLLS)
++			continue;
++		/* the W0C bits written as 1: a halted endpoint stays halted */
++		csr |= MUSB_TXCSR_H_WZC_BITS | MUSB_TXCSR_FLUSHFIFO | MUSB_TXCSR_TXPKTRDY;
+ 		musb_writew(epio, MUSB_TXCSR, csr);
+ 		csr = musb_readw(epio, MUSB_TXCSR);
++	}
+ 
+-		/*
+-		 * FIXME: sometimes the tx fifo flush failed, it has been
+-		 * observed during device disconnect on AM335x.
+-		 *
+-		 * To reproduce the issue, ensure tx urb(s) are queued when
+-		 * unplug the usb device which is connected to AM335x usb
+-		 * host port.
+-		 *
+-		 * I found using a usb-ethernet device and running iperf
+-		 * (client on AM335x) has very high chance to trigger it.
+-		 *
+-		 * Better to turn on musb_dbg() in musb_cleanup_urb() with
+-		 * CPPI enabled to see the issue when aborting the tx channel.
+-		 */
+-		if (dev_WARN_ONCE(musb->controller, retries-- < 1,
+-				"Could not flush host TX%d fifo: csr: %04x\n",
+-				ep->epnum, csr))
+-			return;
+-		mdelay(1);
++	if (bulk)
++		musb_writeb(epio, MUSB_TXINTERVAL, interval);
++
++	if (csr & MUSB_TXCSR_FIFONOTEMPTY)
++		dev_err_ratelimited(musb->controller,
++			"host TX%d fifo flush timed out after %d us: csr %04x\n",
++			ep->epnum, polls * 100, csr);
++	else {
++		dev_notice_ratelimited(musb->controller,
++			"host TX%d fifo flushed after %d us (csr %04x)\n",
++			ep->epnum, polls * 100, csr);
++		mdelay(1);	/* as after any flush that took (45d73860530a) */
+ 	}
+ }
+ 
++/*
++ * A free TX endpoint whose FIFO is not empty holds a packet that
++ * musb_h_tx_flush_fifo() could not drop, and may still be offering it to
++ * the device it was programmed for: a device that NAKs behind a
++ * high-speed hub raises no NAKTIMEOUT (see musb_schedule()), an interrupt
++ * endpoint has no NAK limit. Given to another device, the endpoint would
++ * send that packet there first. Selects the endpoint.
++ */
++static bool musb_h_tx_fifo_stuck(struct musb *musb, struct musb_hw_ep *hw_ep)
++{
++	musb_ep_select(musb->mregs, hw_ep->epnum);
++	return musb_readw(hw_ep->regs, MUSB_TXCSR) & MUSB_TXCSR_FIFONOTEMPTY;
++}
++
+ static void musb_h_ep0_flush_fifo(struct musb_hw_ep *ep)
+ {
+ 	void __iomem	*epio = ep->regs;
+@@ -1263,14 +1324,31 @@
+ 			 * if (bulk && qh->ring.next != &musb->out_bulk), then
+ 			 * we have a candidate... NAKing is *NOT* an error
+ 			 */
++			/*
++			 * Clear NAKTIMEOUT so that the endpoint resumes, as
++			 * musb_bulk_nak_timeout() and the RX side do: it is one
++			 * of the W0C bits, so writing MUSB_TXCSR_H_WZC_BITS
++			 * left it set and the endpoint halted for good.
++			 */
+ 			musb_ep_select(mbase, epnum);
+-			musb_writew(epio, MUSB_TXCSR,
+-					MUSB_TXCSR_H_WZC_BITS
+-					| MUSB_TXCSR_TXPKTRDY);
++			tx_csr |= MUSB_TXCSR_H_WZC_BITS;
++			tx_csr &= ~MUSB_TXCSR_H_NAKTIMEOUT;
++			musb_writew(epio, MUSB_TXCSR, tx_csr);
+ 		}
+ 		return;
+ 	}
+ 
++	/*
++	 * PIO: a TX interrupt with the packet still pending is stale, e.g. the
++	 * NAKTIMEOUT of a packet musb_h_tx_flush_fifo() has since flushed,
++	 * delivered after the next packet was loaded. Wait for the real one.
++	 */
++	if (!status && !dma && !hw_ep->tx_double_buffered
++			&& (tx_csr & MUSB_TXCSR_TXPKTRDY)) {
++		musb_dbg(musb, "stale TX%d irq, csr %04x", epnum, tx_csr);
++		return;
++	}
++
+ done:
+ 	if (status) {
+ 		if (dma_channel_status(dma) == MUSB_DMA_STATUS_BUSY) {
+@@ -2021,6 +2099,7 @@
+ 	int			idle = 0;
+ 	int			best_diff;
+ 	int			best_end, epnum;
++	int			stuck_end = -1;
+ 	struct musb_hw_ep	*hw_ep = NULL;
+ 	struct list_head	*head = NULL;
+ 	u8			toggle;
+@@ -2065,6 +2144,13 @@
+ 
+ 		if (diff >= 0 && best_diff > diff) {
+ 
++			/* not a TX FIFO still holding an old packet, if avoidable */
++			if (!is_in && musb_h_tx_fifo_stuck(musb, hw_ep)) {
++				if (stuck_end < 0)
++					stuck_end = epnum;
++				continue;
++			}
++
+ 			/*
+ 			 * Mentor controller has a bug in that if we schedule
+ 			 * a BULK Tx transfer on an endpoint that had earlier
+@@ -2089,6 +2175,11 @@
+ 			best_end = epnum;
+ 		}
+ 	}
++	/* bulk can share ep1 below; periodic transfers take a stuck FIFO */
++	if (best_end < 0 && stuck_end >= 0
++			&& qh->type != USB_ENDPOINT_XFER_BULK)
++		best_end = stuck_end;
++
+ 	/* use bulk reserved ep1 if no other ep is free */
+ 	if (best_end < 0 && qh->type == USB_ENDPOINT_XFER_BULK) {
+ 		hw_ep = musb->bulk_ep;
+-- 
+2.47.0

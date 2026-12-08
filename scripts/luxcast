@@ -1,0 +1,773 @@
+#!/usr/bin/env python3
+"""luxcast — mirror this laptop's screen (and sound) to the VF320 projector over Wi-Fi.
+
+  luxcast                 start casting the screen (picks the projector by itself), returns to the shell
+  luxcast --stop          stop it
+  luxcast --status        what is running, fps, latency, bitrate
+  luxcast HOST            a specific projector (IP or name); remembered
+  luxcast --fg            stay in the foreground (Ctrl-C stops), print live statistics
+  luxcast --source test   a test picture with a millisecond clock and a beep each second (no portal)
+  luxcast --source FILE   a video file instead of the screen
+  luxcast --android SERIAL   mirror an authorized ADB device through this laptop (scrcpy)
+  luxcast --forget        forget pairings (the projector keeps its side until `luxcastd --forget-all`)
+
+The first time, the projector shows a 6-digit PIN: type it here. After that the laptop is
+remembered (key in ~/.config/luxcast/). KDE asks once which screen to share (the choice is kept).
+
+Path: KDE/PipeWire screencast (xdg portal) -> x264 (zerolatency, no B-frames, 1 reference) ->
+LXC2 (X25519 pairing, ChaCha20-Poly1305) -> luxcastd -> the SoC's H.264 decoder -> video plane.
+Sound: the default output's monitor -> Opus 10 ms frames -> snd-vf320. Frames that the link cannot
+carry are dropped before the encoder and the bitrate follows the link, so latency stays low.
+The older MJPEG file caster is scripts/luxcast-mjpeg. Protocol: luxmips/src/luxcast/lxproto.h.
+"""
+import argparse, hashlib, hmac, json, os, re, select, signal, socket, struct, subprocess, sys, threading, time
+from array import array
+from contextlib import ExitStack, contextmanager, nullcontext
+from typing import NamedTuple
+
+CFG = os.path.expanduser("~/.config/luxcast")
+# pid file, status and log. Without XDG_RUNTIME_DIR not /tmp/luxcast: any local user could make
+# that directory first and plant the pid that `luxcast --stop` signals.
+RUN = (os.path.join(os.environ["XDG_RUNTIME_DIR"], "luxcast") if os.environ.get("XDG_RUNTIME_DIR")
+       else os.path.join(CFG, "run"))
+PORT = 7330
+OK, UNKNOWN, BUSY, BLOCKED, VERSION, AUTH, PIN, REFUSED, OFF = range(9)
+STATUS_TEXT = {UNKNOWN: "not paired", BUSY: "projector busy", BLOCKED: "too many attempts, wait a few minutes",
+               VERSION: "protocol version mismatch", AUTH: "the projector does not know this laptop any more",
+               PIN: "wrong PIN", REFUSED: "refused on the projector (or the PIN timed out)",
+               OFF: "pairing is switched off on the projector"}
+VCONF, VFRAME, ACONF, AFRAME, PING, BYE, INFO = 1, 2, 3, 4, 5, 6, 7
+PONG, ACK, SHOWN, IDR, STATS, SBYE = 0x81, 0x82, 0x83, 0x84, 0x85, 0x86
+
+
+def now_us():
+    return time.clock_gettime_ns(time.CLOCK_MONOTONIC) // 1000
+
+
+def load(name, default):
+    try:
+        with open(os.path.join(CFG, name)) as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return default
+
+
+def save(name, data):
+    os.makedirs(CFG, mode=0o700, exist_ok=True)
+    path = os.path.join(CFG, name)
+    with open(path + ".tmp", "w") as f:
+        os.fchmod(f.fileno(), 0o600)
+        json.dump(data, f, indent=1)
+    os.replace(path + ".tmp", path)
+
+
+def H(key, label, *parts):
+    return hmac.new(key, label.encode() + b"".join(parts), hashlib.sha256).digest()
+
+
+# ---------------------------------------------------------------- discovery
+def discover(timeout=1.5):
+    """UDP broadcast "LXC2?" -> [(ip, sid, name)]; shared Wi-Fi may block broadcasts: then pass the IP."""
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    s.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
+    targets = ["255.255.255.255"]
+    try:
+        out = subprocess.run(["ip", "-4", "-o", "addr"], capture_output=True, text=True).stdout
+        targets += [l.split(" brd ")[1].split()[0] for l in out.splitlines() if " brd " in l]
+    except OSError:
+        pass
+    for t in targets:
+        try: s.sendto(b"LXC2?", (t, PORT))
+        except OSError: pass
+    found, end = {}, time.time() + timeout
+    while time.time() < end:
+        r, _, _ = select.select([s], [], [], max(0, end - time.time()))
+        if not r: break
+        data, (ip, _) = s.recvfrom(256)
+        f = data.decode(errors="replace").split(" ", 5)
+        if len(f) >= 6 and f[0] == "LXC2":
+            found[ip] = (ip, f[4], f[5])
+    return list(found.values())
+
+
+# ---------------------------------------------------------------- connection
+class Chan:
+    """The encrypted record layer of lxproto.h."""
+    def __init__(self, sock, ktx, krx):
+        from cryptography.hazmat.primitives.ciphers.aead import ChaCha20Poly1305
+        self.s, self.tx, self.rx, self.ntx, self.nrx = sock, ChaCha20Poly1305(ktx), ChaCha20Poly1305(krx), 0, 0
+        self.lock = threading.Lock()
+        self.bytes_out = 0
+
+    def send(self, typ, payload=b""):
+        with self.lock:
+            n = struct.pack(">IQ", 0, self.ntx); self.ntx += 1
+            hdr = struct.pack(">I", len(payload) + 17)
+            ct = self.tx.encrypt(n, bytes([typ]) + payload, hdr)
+            self.s.sendall(hdr + ct)
+            self.bytes_out += len(ct) + 4
+
+    def recv(self):
+        hdr = recv_exact(self.s, 4)
+        n = struct.unpack(">I", hdr)[0]
+        if not 17 <= n <= (2 << 20) + 64: raise ConnectionError("bad record")
+        pt = self.rx.decrypt(struct.pack(">IQ", 0, self.nrx), recv_exact(self.s, n), hdr); self.nrx += 1
+        return pt[0], pt[1:]
+
+
+def recv_exact(s, n):
+    b = bytearray()
+    while len(b) < n:
+        c = s.recv(n - len(b))
+        if not c: raise ConnectionError("connection closed")
+        b += c
+    return bytes(b)
+
+
+class CastError(Exception):
+    pass
+
+
+def handshake(host, ident, pin_cb):
+    """Connect, authenticate (pairing first if needed); returns (sock, Chan, projector name)."""
+    from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey, X25519PublicKey
+    servers = load("servers.json", {})
+    cid = bytes.fromhex(ident["cid"])
+    # DHCP and mDNS aliases can change. The receiver ID and both session proofs
+    # identify a pairing; the remembered address is only a discovery hint.
+    for mode in ([0, 1] if servers else [1]):
+        s = socket.create_connection((host, PORT), timeout=8)
+        s.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+        cn = os.urandom(16)
+        name = ident["name"].encode()[:64]
+        s.sendall(b"LXC2" + bytes([1, mode, 1]) + cid + cn + bytes([len(name)]) + name)
+        h = recv_exact(s, 39)
+        if h[:4] != b"LXS2": raise CastError("not a luxcast projector")
+        status, sid, sn = h[5], h[6:22].hex(), h[22:38]
+        pname = recv_exact(s, h[38]).decode(errors="replace")
+        if status == UNKNOWN and mode == 0:
+            s.close(); continue
+        if status != OK: raise CastError(f"{pname or host}: {STATUS_TEXT.get(status, status)}")
+        sidb = bytes.fromhex(sid)
+        if mode == 0:
+            if sid not in servers:
+                s.close(); continue                                   # another projector at this address
+            K = bytes.fromhex(servers[sid]["key"])
+            s.sendall(H(K, "LXC2 auth c", cid, sidb, cn, sn))
+            st = recv_exact(s, 1)[0]
+            if st != OK:
+                s.close()
+                if st == AUTH: continue
+                raise CastError(STATUS_TEXT.get(st, st))
+            if not hmac.compare_digest(recv_exact(s, 32), H(K, "LXC2 auth s", cid, sidb, cn, sn)):
+                raise CastError("the projector failed to authenticate (another device at this address?)")
+        else:
+            pin = pin_cb(pname or host)
+            if not (len(pin) == 6 and pin.isdigit()): raise CastError("the PIN has 6 digits")
+            mask = lambda x: bytearray(hashlib.sha256(f"LXC2 mask {x}".encode() + pin.encode() + cid + sidb + cn + sn).digest())
+            mc, ms = mask("c"), mask("s"); mc[31] &= 0x7f; ms[31] &= 0x7f
+            a = X25519PrivateKey.generate()
+            Xc = a.public_key().public_bytes_raw()
+            s.settimeout(30)
+            s.sendall(bytes(x ^ y for x, y in zip(Xc, mc)))
+            Xs = bytes(x ^ y for x, y in zip(recv_exact(s, 32), ms))
+            try: Z = a.exchange(X25519PublicKey.from_public_bytes(Xs))
+            except ValueError: raise CastError("wrong PIN")
+            K = H(Z, "LXC2 pair", cid, sidb, cn, sn, Xc, Xs, pin.encode())
+            s.sendall(H(K, "LXC2 confirm c", cn, sn))
+            st = recv_exact(s, 1)[0]
+            if st != OK: raise CastError(STATUS_TEXT.get(st, st))
+            if not hmac.compare_digest(recv_exact(s, 32), H(K, "LXC2 confirm s", cn, sn)):
+                raise CastError("pairing failed (projector confirmation wrong)")
+            servers[sid] = {"name": pname, "host": host, "key": K.hex(), "paired": int(time.time())}
+            save("servers.json", servers)
+            print(f"luxcast: paired with {pname}", file=sys.stderr)
+        for v in servers.values():
+            if v is not servers[sid] and v.get("host") == host: v["host"] = ""
+        servers[sid]["host"] = host; save("servers.json", servers)
+        s.settimeout(None)
+        return s, Chan(s, H(K, "LXC2 key c2s", cn, sn), H(K, "LXC2 key s2c", cn, sn)), pname
+    raise CastError("could not authenticate")
+
+
+# ---------------------------------------------------------------- KDE / PipeWire screencast portal
+def portal_screencast(fps):
+    """xdg-desktop-portal ScreenCast: one monitor, cursor embedded, the choice kept (restore token).
+    Returns (pipewire fd, node id, (w, h), keepalive objects)."""
+    import dbus
+    from dbus.mainloop.glib import DBusGMainLoop
+    from gi.repository import GLib
+    DBusGMainLoop(set_as_default=True)
+    bus = dbus.SessionBus()
+    obj = bus.get_object("org.freedesktop.portal.Desktop", "/org/freedesktop/portal/desktop")
+    sc = dbus.Interface(obj, "org.freedesktop.portal.ScreenCast")
+    sender = bus.get_unique_name()[1:].replace(".", "_")
+    loop = GLib.MainLoop()
+    n = [0]
+
+    def call(method, *args, opts):
+        n[0] += 1
+        tok = f"luxcast{os.getpid()}_{n[0]}"
+        path = f"/org/freedesktop/portal/desktop/request/{sender}/{tok}"
+        res = {}
+        def on_resp(code, results):
+            res["code"], res["r"] = int(code), results; loop.quit()
+        m = bus.add_signal_receiver(on_resp, "Response", "org.freedesktop.portal.Request", "org.freedesktop.portal.Desktop", path)
+        opts["handle_token"] = tok
+        getattr(sc, method)(*args, dbus.Dictionary(opts, signature="sv"))
+        loop.run(); m.remove()
+        if res["code"] != 0: raise CastError("screen sharing was cancelled" if res["code"] == 1 else f"portal {method} failed")
+        return res["r"]
+
+    r = call("CreateSession", opts={"session_handle_token": f"luxcast{os.getpid()}"})
+    session = r["session_handle"]
+    state = load("portal.json", {})
+    o = {"types": dbus.UInt32(1), "multiple": False, "persist_mode": dbus.UInt32(2)}
+    try:
+        if int(sc.get_dbus_method("Get", "org.freedesktop.DBus.Properties")("org.freedesktop.portal.ScreenCast", "AvailableCursorModes")) & 2:
+            o["cursor_mode"] = dbus.UInt32(2)
+    except dbus.DBusException:
+        pass
+    if state.get("restore_token"): o["restore_token"] = state["restore_token"]
+    call("SelectSources", session, opts=o)
+    r = call("Start", session, "", opts={})
+    if r.get("restore_token"): save("portal.json", {"restore_token": str(r["restore_token"])})
+    node, props = r["streams"][0]
+    size = tuple(int(x) for x in props.get("size", (1920, 1080)))
+    fd = sc.OpenPipeWireRemote(session, dbus.Dictionary({}, signature="sv")).take()
+    return fd, int(node), size, (bus, sc, session)
+
+
+def fit(src_w, src_h, max_w, max_h):
+    """Largest size inside max_w x max_h with the source's aspect, both multiples of 16 (the panel is
+    upside down: the decoder's flip turns bottom padding rows into top ones, so avoid any)."""
+    s = min(max_w / src_w, max_h / src_h)
+    return max(16, int(src_w * s) // 16 * 16), max(16, int(src_h * s) // 16 * 16)
+
+
+# ---------------------------------------------------------------- the cast
+class AndroidStreams(NamedTuple):
+    video: socket.socket
+    audio: socket.socket | None
+    server: subprocess.Popen
+
+
+def android_command(args):
+    try:
+        return subprocess.run(args, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=8, check=True).stdout.strip()
+    except (OSError, subprocess.TimeoutExpired, subprocess.CalledProcessError) as err:
+        raise CastError(getattr(err, "stderr", None) or str(err)) from err
+
+
+@contextmanager
+def android_capture(a):
+    """Open scrcpy's live elementary streams. A quiet audio track cannot hold up video."""
+    version = re.search(r"^scrcpy (\d+\.\d+(?:\.\d+)?)\b", android_command(["scrcpy", "--version"]), re.M)
+    server_file = os.environ.get("SCRCPY_SERVER_PATH", "/usr/share/scrcpy/scrcpy-server")
+    if not version or version[1].split(".")[0] not in ("4", "5"):
+        raise CastError("Android casting needs the scrcpy 4.x or 5.x packet format")
+    if not os.path.isfile(server_file):
+        raise CastError("install the matching scrcpy server or set SCRCPY_SERVER_PATH")
+    adb = ["adb", "-s", a.android]
+    scid = f"{int.from_bytes(os.urandom(4), 'big') & 0x7fffffff:08x}"
+    remote = "/data/local/tmp/luxcast-" + scid
+    endpoint = "localabstract:scrcpy_" + scid
+    with ExitStack() as stack:
+        android_command(adb + ["shell", "mkdir", "-m", "700", remote])
+
+        def remove_server():
+            # The session ID ties a saved PID to this particular app_process.
+            cmd = (f'p=$(cat {remote}/pid 2>/dev/null); rm -f {remote}/pid {remote}/server.jar; rmdir {remote}; '
+                   'case "$p" in ""|*[!0-9]*) ;; *) '
+                   f'tr "\\000" "\\n" </proc/$p/cmdline 2>/dev/null | grep -Fxq scid={scid} && kill "$p";; esac; '
+                   'exit 0')
+            try:
+                android_command(adb + ["shell", cmd])
+            except CastError as err:
+                print(f"luxcast: Android cleanup: {err}", file=sys.stderr)
+        stack.callback(remove_server)
+        android_command(adb + ["push", server_file, remote + "/server.jar"])
+        port = int(android_command(adb + ["forward", "tcp:0", endpoint]))
+
+        def remove_forward():
+            try:
+                rows = android_command(adb + ["forward", "--list"]).splitlines()
+                if any(row.split() == [a.android, f"tcp:{port}", endpoint] for row in rows):
+                    android_command(adb + ["forward", "--remove", f"tcp:{port}"])
+            except CastError as err:
+                print(f"luxcast: Android tunnel cleanup: {err}", file=sys.stderr)
+        stack.callback(remove_forward)
+        opts = [f"scid={scid}", "log_level=info", "tunnel_forward=true", "control=false", "cleanup=false", "power_on=false",
+                "send_device_meta=false", "send_stream_meta=false", "send_frame_meta=true", "send_dummy_byte=true", "video_codec=h264", "video_codec_options=i-frame-interval=1",
+                f"max_size={max(a.size)}", f"max_fps={a.fps}", f"video_bit_rate={max(a.bitrate, 600) * 1000}"]
+        opts.extend(["audio=false"] if a.no_audio else ["audio_source=playback", "audio_codec=raw", "audio_dup=true"])
+        command = (f"echo $$ > {remote}/pid; export CLASSPATH={remote}/server.jar; "
+                   f"exec app_process / com.genymobile.scrcpy.Server {version[1]} " + " ".join(opts))
+        child = subprocess.Popen(adb + ["shell", command], stdin=subprocess.DEVNULL, stdout=sys.stderr)
+
+        def reap():
+            if child.poll() is None:
+                child.terminate()
+            try:
+                child.wait(timeout=2)
+            except subprocess.TimeoutExpired:
+                child.kill()
+                child.wait()
+        stack.callback(reap)
+
+        # adb accepts TCP immediately, even before the Android server has bound
+        # its local socket. Only its dummy byte identifies the first connection.
+        deadline = time.monotonic() + 8
+        while time.monotonic() < deadline and child.poll() is None:
+            video = socket.create_connection(("127.0.0.1", port), timeout=.6)
+            try:
+                if video.recv(1) == b"\0":
+                    stack.enter_context(video)
+                    break
+            except OSError:
+                pass
+            video.close()
+            time.sleep(.08)
+        else:
+            raise CastError("the Android capture server did not open its video stream")
+        audio = None if a.no_audio else stack.enter_context(socket.create_connection(("127.0.0.1", port), timeout=3))
+        video.setblocking(True)
+        if audio is not None:
+            audio.setblocking(True)
+        yield AndroidStreams(video, audio, child)
+
+
+class Cast:
+    def __init__(self, a, chan, pname):
+        self.a, self.chan, self.pname = a, chan, pname
+        self.seq = 0
+        self.sent = {}                       # seq -> (t_send_us, bytes)
+        self.acked = 0
+        self.inflight_drop = 0
+        self.drops_window = 0
+        self.bitrate = a.bitrate
+        self.offset = None                   # projector clock - our clock (us)
+        self.best_rtt = 1 << 60
+        self.lat = []                        # capture -> latched on the projector, us
+        self.stats = {}
+        self.stop = threading.Event()
+        self.idr = False
+        self.last_info = ""
+        self.frames_in = 0
+        self.on_ready = None
+        self.android = None
+        self.media_error = None
+        self.android_origin = None
+        self.android_clock_lock = threading.Lock()
+        self.android_stats = {"video_frames": 0, "audio_frames": 0, "audio_peak_s16": 0}
+        self.capture_pts = []                # encoder input times, FIFO (x264enc shifts its own by 1 h)
+
+    def build(self):
+        import gi
+        gi.require_version("Gst", "1.0"); gi.require_version("GstVideo", "1.0")
+        from gi.repository import Gst, GstVideo
+        Gst.init(None)
+        self.Gst, self.GstVideo = Gst, GstVideo
+        a = self.a
+        fps = a.fps
+        if self.android:
+            self.w, self.h = a.size
+            src = ("appsrc name=tablet_video is-live=true format=time block=true max-bytes=2097152 "
+                   "caps=video/x-h264,stream-format=byte-stream,alignment=au ! h264parse ! avdec_h264 max-threads=1 ")
+            live = True
+        elif a.source == "screen":
+            fd, node, size, self.portal = portal_screencast(fps)
+            self.w, self.h = fit(size[0], size[1], *a.size)
+            src = (f"pipewiresrc fd={fd} path={node} do-timestamp=true keepalive-time={int(1000 / 10)} always-copy=true "
+                   f"! videorate max-rate={fps} drop-only=true ")
+            live = True
+        elif a.source == "test":
+            self.w, self.h = a.size
+            src = (f"videotestsrc is-live=true pattern=ball motion=sweep flip=true ! video/x-raw,framerate={fps}/1 "
+                   f"! timeoverlay time-mode=running-time font-desc=\"Sans 40\" halignment=center valignment=center ")
+            live = True
+        else:
+            self.w, self.h = a.size
+            src = (f"filesrc location=\"{a.source}\" ! decodebin name=dec dec. ! queue ! videoconvert ! videorate "
+                   f"! video/x-raw,framerate={fps}/1 ")
+            live = False
+        venc = (f"x264enc name=enc tune=zerolatency speed-preset={a.preset} bitrate={self.bitrate} "
+                f"key-int-max={fps * 10} bframes=0 ref=1 threads={a.threads} sliced-threads=true byte-stream=true "
+                f"vbv-buf-capacity={a.vbv} option-string=\"repeat-headers=1:scenecut=0\" "
+                f"! video/x-h264,profile=main,stream-format=byte-stream,alignment=au ")
+        # Android encodes changes only. Hold each fitted picture on the fixed
+        # output canvas until the next one arrives, including after rotation.
+        hold = f"! imagefreeze is-live=true allow-replace=true ! video/x-raw,framerate={fps}/1 " if self.android else ""
+        sink_sync = "sync=false" if live else "sync=true"
+        if self.android:
+            sink_sync += " async=false"  # independent startup, even when no audio samples arrive
+        desc = (src + f"! videoconvertscale n-threads=4 add-borders=true ! video/x-raw,format=I420,width={self.w},height={self.h},"
+                f"pixel-aspect-ratio=1/1 {hold}! queue name=vq max-size-buffers=1 max-size-time=0 max-size-bytes=0 leaky=downstream "
+                f"! {venc}! appsink name=vsink emit-signals=true {sink_sync} max-buffers=8 ")
+        if not a.no_audio:
+            if self.android:
+                asrc = ("appsrc name=tablet_audio is-live=true format=time block=true max-bytes=96000 "
+                        "caps=audio/x-raw,format=S16LE,channels=2,rate=48000,layout=interleaved ")
+            elif a.source == "screen":
+                mon = subprocess.run(["pactl", "get-default-sink"], capture_output=True, text=True).stdout.strip() + ".monitor"
+                asrc = f"pulsesrc device={mon} buffer-time=40000 latency-time=10000 provide-clock=false "
+            elif a.source == "test":
+                asrc = "audiotestsrc is-live=true wave=ticks tick-interval=1000000000 volume=0.3 "
+            else:
+                asrc = "dec. ! queue "
+            desc += (f"{asrc}! audioconvert ! audioresample ! audio/x-raw,rate=48000,channels=2,format=S16LE "
+                     f"! opusenc bitrate={a.audio_bitrate * 1000} frame-size=10 audio-type=restricted-lowdelay "
+                     f"! appsink name=asink emit-signals=true {sink_sync} max-buffers=50 ")
+        self.pipe = Gst.parse_launch(desc)
+        self.pipe.use_clock(Gst.SystemClock.obtain())        # buffer time + base time = CLOCK_MONOTONIC
+        self.enc = self.pipe.get_by_name("enc")
+        self.pipe.get_by_name("vsink").connect("new-sample", self.on_video)
+        if not a.no_audio:
+            self.pipe.get_by_name("asink").connect("new-sample", self.on_audio)
+        self.enc.get_static_pad("sink").add_probe(Gst.PadProbeType.BUFFER, self.on_raw)
+        bus = self.pipe.get_bus(); bus.add_signal_watch(); bus.connect("message", self.on_msg)
+
+    def android_reader(self, stream, which):
+        source = self.pipe.get_by_name("tablet_" + which)
+        config = b""
+        try:
+            while not self.stop.is_set():
+                flags, size = struct.unpack(">QI", recv_exact(stream, 12))
+                if not 0 < size <= 8 << 20:
+                    raise CastError("invalid scrcpy packet size")
+                data = recv_exact(stream, size)
+                if flags & (1 << 62):
+                    config = data
+                    continue
+                if config:
+                    data = config + data
+                    config = b""
+                # Both sockets use the same Android monotonic clock in microseconds.
+                pts = flags & ((1 << 61) - 1)
+                with self.android_clock_lock:
+                    if self.android_origin is None:
+                        self.android_origin = now_us() - pts
+                    host_pts = self.android_origin + pts
+                buf = self.Gst.Buffer.new_wrapped(data)
+                buf.pts = max(0, host_pts * 1000 - self.pipe.get_base_time())
+                if which == "audio":
+                    if len(data) % 4:
+                        raise CastError("incomplete Android stereo PCM frame")
+                    samples = array("h", data)
+                    if sys.byteorder != "little":
+                        samples.byteswap()
+                    self.android_stats["audio_frames"] += len(data) // 4
+                    self.android_stats["audio_peak_s16"] = max(self.android_stats["audio_peak_s16"], -min(samples), max(samples))
+                    buf.duration = len(data) * self.Gst.SECOND // (48000 * 4)
+                else:
+                    self.android_stats["video_frames"] += 1
+                if source.emit("push-buffer", buf) != self.Gst.FlowReturn.OK:
+                    break
+        except (ConnectionError, OSError, CastError) as err:
+            if not self.stop.is_set():
+                if which == "video":
+                    self.media_error = f"Android video stream ended: {err}"
+                    self.stop.set()
+                else:
+                    print(f"luxcast: Android playback audio ended: {err}", file=sys.stderr)
+        finally:
+            source.emit("end-of-stream")
+
+    # frames the link cannot carry are dropped here, before the encoder
+    def on_raw(self, pad, info):
+        self.frames_in += 1
+        now = now_us()
+        oldest = min((t for t, _ in self.sent.values()), default=now)
+        if len(self.sent) >= self.a.max_inflight or now - oldest > self.a.max_age * 1000:
+            self.inflight_drop += 1; self.drops_window += 1
+            return self.Gst.PadProbeReturn.DROP
+        buf = info.get_buffer()
+        self.capture_pts.append(self.pts_us(buf))
+        if self.idr:                         # the projector asked for a key frame (decode error)
+            self.idr = False
+            self.enc.get_static_pad("src").send_event(
+                self.GstVideo.video_event_new_upstream_force_key_unit(self.Gst.CLOCK_TIME_NONE, True, 0))
+        return self.Gst.PadProbeReturn.OK
+
+    def pts_us(self, buf):
+        return (buf.pts + self.pipe.get_base_time()) // 1000
+
+    def on_video(self, sink):
+        s = sink.emit("pull-sample"); b = s.get_buffer()
+        ok, m = b.map(self.Gst.MapFlags.READ)
+        if not ok: return self.Gst.FlowReturn.OK
+        data = bytes(m.data); b.unmap(m)
+        key = 0 if b.has_flags(self.Gst.BufferFlags.DELTA_UNIT) else 1
+        self.seq += 1
+        self.sent[self.seq] = (now_us(), len(data))
+        pts = self.capture_pts.pop(0) if self.capture_pts else now_us()
+        try:
+            self.chan.send(VFRAME, struct.pack(">IqB", self.seq, pts, key) + data)
+        except OSError:
+            self.stop.set(); return self.Gst.FlowReturn.EOS
+        return self.Gst.FlowReturn.OK
+
+    def on_audio(self, sink):
+        s = sink.emit("pull-sample"); b = s.get_buffer()
+        ok, m = b.map(self.Gst.MapFlags.READ)
+        if not ok: return self.Gst.FlowReturn.OK
+        data = bytes(m.data); b.unmap(m)
+        if len(data) > 2:                                     # skip header-ish tiny packets
+            try: self.chan.send(AFRAME, struct.pack(">q", self.pts_us(b)) + data)
+            except OSError: self.stop.set(); return self.Gst.FlowReturn.EOS
+        return self.Gst.FlowReturn.OK
+
+    def on_msg(self, bus, msg):
+        t = msg.type
+        if t == self.Gst.MessageType.ERROR:
+            err, dbg = msg.parse_error(); self.media_error = err.message; self.stop.set()
+        elif t == self.Gst.MessageType.EOS:
+            self.stop.set()
+
+    def reader(self):
+        while not self.stop.is_set():
+            try: typ, p = self.chan.recv()
+            except (OSError, ConnectionError, ValueError, Exception) as e:
+                if not self.stop.is_set(): print(f"\nluxcast: connection lost ({e})", file=sys.stderr)
+                self.stop.set(); return
+            now = now_us()
+            if typ == PONG:
+                t0, ts = struct.unpack(">qq", p[:16]); rtt = now - t0
+                if rtt < self.best_rtt * 1.5 or self.offset is None:
+                    self.best_rtt = min(self.best_rtt, rtt)
+                    off = ts - (t0 + now) // 2
+                    self.offset = off if self.offset is None else (self.offset * 7 + off) // 8
+            elif typ == ACK:
+                seq = struct.unpack(">I", p[:4])[0]
+                for k in [k for k in self.sent if k <= seq]: self.sent.pop(k, None)
+                self.acked = seq
+            elif typ == SHOWN and self.offset is not None:
+                pts, ts = struct.unpack(">qq", p[:16])
+                self.lat.append(ts - self.offset - pts)
+                self.lat = self.lat[-240:]
+            elif typ == IDR:
+                self.idr = True
+            elif typ == STATS:
+                txt = p.decode(errors="replace")
+                self.stats = dict(kv.split("=", 1) for kv in txt.split() if "=" in kv)
+                if "error" in self.stats: print(f"\nluxcast: projector: {self.stats['error']}", file=sys.stderr)
+            elif typ == SBYE:
+                why = {1: "stopped on the projector", 2: "another device took over", 3: "projector error"}.get(p[0] if p else 0, "ended")
+                print(f"\nluxcast: {why}", file=sys.stderr); self.stop.set(); return
+
+    def control(self):
+        """once a second: ping (clock), bitrate (AIMD on drops), status line + status file"""
+        last_bytes, t_last, quiet = 0, time.time(), 0
+        while not self.stop.wait(0.5):
+            try: self.chan.send(PING, struct.pack(">q", now_us()))
+            except OSError: self.stop.set(); break
+            if time.time() - t_last < 1.0: continue
+            el = time.time() - t_last; t_last = time.time()
+            kbps = (self.chan.bytes_out - last_bytes) * 8 / el / 1000; last_bytes = self.chan.bytes_out
+            if self.drops_window > 2:
+                self.bitrate = max(self.a.min_bitrate, int(self.bitrate * 0.75)); quiet = 0
+            else:
+                quiet += 1
+                if quiet >= 3: self.bitrate = min(self.a.bitrate, int(self.bitrate * 1.1))
+            self.enc.set_property("bitrate", self.bitrate)
+            self.drops_window = 0
+            lat = sorted(self.lat[-120:])
+            l50 = lat[len(lat) // 2] // 1000 if lat else -1
+            l95 = lat[int(len(lat) * .95)] // 1000 if lat else -1
+            st = {"pid": os.getpid(), "projector": self.pname, "host": self.a.host, "size": f"{self.w}x{self.h}",
+                  "fps": self.stats.get("fps", "?"), "latency_ms_p50": l50, "latency_ms_p95": l95,
+                  "kbps": int(kbps), "x264_kbps": self.bitrate, "dropped_at_source": self.inflight_drop,
+                  "rtt_ms": round(self.best_rtt / 1000, 1) if self.best_rtt < 1 << 59 else None,
+                  "projector_stats": self.stats, "t": int(time.time())}
+            if self.android:
+                st["android_source"] = self.android_stats.copy()
+            try:
+                with open(os.path.join(RUN, "status.json.tmp"), "w") as f: json.dump(st, f)
+                os.replace(os.path.join(RUN, "status.json.tmp"), os.path.join(RUN, "status.json"))
+            except OSError: pass
+            info = f"luxcast {self.w}x{self.h} x264 {self.bitrate} kbit/s"
+            if info != self.last_info:
+                try: self.chan.send(INFO, info.encode()); self.last_info = info
+                except OSError: pass
+            if self.a.fg:
+                print(f"\rluxcast: {self.stats.get('fps', '?')} fps shown, capture->screen {l50} ms (p95 {l95}), "
+                      f"{int(kbps)} kbit/s (x264 {self.bitrate}), dropped {self.inflight_drop}, "
+                      f"rtt {st['rtt_ms']} ms   ", end="", file=sys.stderr)
+
+    def run(self):
+        from gi.repository import GLib
+        a = self.a
+        self.build()
+        self.chan.send(VCONF, struct.pack(">BHHH", 1, self.w, self.h, a.fps))
+        if not a.no_audio:
+            self.chan.send(ACONF, struct.pack(">BIBB", 3, 48000, 2, 0))
+        threading.Thread(target=self.reader, daemon=True).start()
+        threading.Thread(target=self.control, daemon=True).start()
+        self.pipe.set_state(self.Gst.State.PLAYING)
+        readers = []
+        if self.android:
+            for which in ("video", "audio"):
+                stream = getattr(self.android, which)
+                if stream is not None:
+                    thread = threading.Thread(target=self.android_reader, args=(stream, which), daemon=True)
+                    thread.start()
+                    readers.append(thread)
+        loop = GLib.MainLoop()
+        started = time.monotonic()
+        announced = False
+        msg = f"luxcast: casting {self.w}x{self.h}@{a.fps} to {self.pname} ({a.host}); stop: luxcast --stop"
+        def check():
+            nonlocal announced
+            if self.android and self.android.server.poll() is not None:
+                self.media_error = "Android capture ended; check the ADB connection and scrcpy output"
+                self.stop.set()
+            if self.stop.is_set(): loop.quit(); return False
+            if not announced:
+                if not self.android or int(self.stats.get("shown", 0)) > 0:
+                    print(msg, file=sys.stderr)
+                    if self.on_ready: self.on_ready(msg)
+                    announced = True
+                elif time.monotonic() - started >= 20:
+                    self.media_error = ("no Android pictures reached the encoder in 20 seconds; check that the display is on and sharing visible content"
+                                        if not self.frames_in else "the projector did not display the encoded Android pictures within 20 seconds")
+                    self.stop.set()
+            return True
+        GLib.timeout_add(100, check)
+        for sig in (signal.SIGINT, signal.SIGTERM):
+            GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, sig, lambda *x: (self.stop.set(), False)[1])
+        loop.run()
+        if self.android:
+            for stream in (self.android.video, self.android.audio):
+                if stream is not None:
+                    try: stream.shutdown(socket.SHUT_RD)
+                    except OSError: pass
+        self.pipe.set_state(self.Gst.State.NULL)
+        for thread in readers:
+            thread.join(1)
+        try: self.chan.send(BYE, b"\x01")
+        except OSError: pass
+        if a.fg: print(file=sys.stderr)
+        if self.media_error: raise CastError(self.media_error)
+
+
+# ---------------------------------------------------------------- command line
+def pidfile(): return os.path.join(RUN, "pid")
+
+
+def running_pid():
+    try:
+        pid = int(open(pidfile()).read())
+        os.kill(pid, 0)
+        return pid
+    except (OSError, ValueError):
+        return None
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("host", nargs="?")
+    p.add_argument("--stop", action="store_true"); p.add_argument("--status", action="store_true")
+    p.add_argument("--forget", action="store_true"); p.add_argument("--fg", action="store_true")
+    src = p.add_mutually_exclusive_group()
+    src.add_argument("--source", default="screen", help="screen (default), test, or a video file")
+    src.add_argument("--android", metavar="SERIAL", help="scrcpy screen and playback audio from the device in adb devices")
+    p.add_argument("--fps", type=int, default=60)
+    p.add_argument("--size", default="1280x720", help="largest picture, at most the panel's 1280x720 (aspect kept, multiples of 16)")
+    p.add_argument("--bitrate", type=int, default=8000, help="highest x264 bitrate, kbit/s (it follows the link below that)")
+    p.add_argument("--min-bitrate", type=int, default=600, help="floor when the link is bad (shared Wi-Fi drops below 1 Mbit/s)")
+    p.add_argument("--audio-bitrate", type=int, default=128, help="Opus kbit/s")
+    p.add_argument("--no-audio", action="store_true")
+    p.add_argument("--preset", default="superfast"); p.add_argument("--threads", type=int, default=4)
+    p.add_argument("--vbv", type=int, default=120, help="x264 VBV buffer in ms (smaller: steadier frame sizes)")
+    p.add_argument("--max-inflight", type=int, default=4, help="frames sent but not yet received by the projector")
+    p.add_argument("--max-age", type=int, default=120, help="ms the oldest unreceived frame may be in flight")
+    p.add_argument("--pin", help="the PIN shown on the projector (else asked)")
+    p.add_argument("--name", default=socket.gethostname())
+    a = p.parse_args()
+    a.size = tuple(int(x) for x in a.size.lower().split("x"))
+    a.size = (min(a.size[0], 1280), min(a.size[1], 720))  # the panel is 1280x720: more only loads the network
+    os.makedirs(RUN, mode=0o700, exist_ok=True)
+
+    if a.stop or a.status:
+        pid = running_pid()
+        if a.status:
+            if not pid: print("luxcast: not casting"); return 0
+            try: print(json.dumps(json.load(open(os.path.join(RUN, "status.json"))), indent=1))
+            except (OSError, ValueError): print(f"luxcast: running (pid {pid}), no statistics yet")
+            return 0
+        if not pid: print("luxcast: not casting"); return 0
+        os.kill(pid, signal.SIGTERM)
+        for _ in range(50):
+            if not running_pid(): break
+            time.sleep(0.1)
+        print("luxcast: stopped"); return 0
+    if a.forget:
+        save("servers.json", {}); print("luxcast: pairings forgotten on this laptop"); return 0
+    if running_pid():
+        print(f"luxcast: already casting (pid {running_pid()}); luxcast --stop first", file=sys.stderr); return 1
+
+    ident = load("client.json", None)
+    if not ident:
+        ident = {"cid": os.urandom(16).hex(), "name": a.name}; save("client.json", ident)
+    ident["name"] = a.name
+    if not a.host:
+        last = load("last.json", {}).get("host")
+        hosts = [last] if last else []
+        found = discover()
+        hosts += [ip for ip, _, _ in found if ip not in hosts]
+        for h in hosts:
+            try:
+                socket.create_connection((h, PORT), timeout=2).close(); a.host = h; break
+            except OSError:
+                continue
+        if not a.host:
+            print("luxcast: no projector found (broadcasts may be blocked here): luxcast IP", file=sys.stderr); return 1
+
+    def ask_pin(pname):
+        if a.pin: return a.pin
+        if not sys.stdin.isatty(): raise CastError("the projector shows a PIN: run luxcast in a terminal (or --pin)")
+        return input(f"luxcast: {pname} shows a 6-digit PIN; type it here: ").strip().replace(" ", "")
+
+    try:
+        sock, chan, pname = handshake(a.host, ident, ask_pin)
+    except (CastError, OSError) as e:
+        print(f"luxcast: {e}", file=sys.stderr); return 1
+    save("last.json", {"host": a.host})
+
+    if not a.fg:
+        r, w = os.pipe()
+        pid = os.fork()
+        if pid:
+            os.close(w)
+            msg = os.read(r, 512).decode(errors="replace")
+            print(msg or "luxcast: the background process ended at once (see luxcast.log)", file=sys.stderr)
+            return 0 if msg.startswith("luxcast: casting") else 1
+        os.close(r); os.setsid()
+        log = open(os.path.join(RUN, "luxcast.log"), "w")
+        os.dup2(log.fileno(), 1); os.dup2(log.fileno(), 2)
+        sys.stdin = open(os.devnull)
+        ready_fd = w
+    else:
+        ready_fd = None
+    with open(pidfile(), "w") as f: f.write(str(os.getpid()))
+    cast = Cast(a, chan, pname)
+    if ready_fd is not None:
+        def ready(msg):
+            os.write(ready_fd, msg.encode()); os.close(ready_fd)
+        cast.on_ready = ready
+    try:
+        with android_capture(a) if a.android else nullcontext() as capture:
+            cast.android = capture
+            cast.run()
+    except (CastError, OSError) as e:
+        print(f"luxcast: {e}", file=sys.stderr)
+        return 1
+    finally:
+        try: os.unlink(pidfile())
+        except OSError: pass
+        sock.close()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

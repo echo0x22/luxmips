@@ -1,0 +1,80 @@
+# luxcast: lxui (the shared overlay) and luxcastd (pairing screens, the phone page)
+# Format: key = value (UTF-8; # comments; \n is a line break). English is the source; every
+# language LuxMenu offers has a file with the same keys (luxmips/tools/luxi18n.py check).
+@code = en
+@name = English
+@rtl = 0
+
+# lxui, the overlay over a cast and the prompt screens of every receiver
+ui.cast = Cast
+ui.cancel = Cancel
+ui.return = Return
+ui.stop_casting = Stop casting
+ui.live = LIVE
+# luxplay: the controls over a local film
+ui.player.video = Video
+ui.player.paused = Paused
+ui.player.play = Play
+ui.player.pause = Pause
+ui.player.seek = 10 s back / forward
+ui.player.stop = Stop
+ui.player.speed = Speed
+ui.player.done = Done
+
+# luxcastd: a laptop or phone app pairs (PIN screen)
+pair.caps = Cast  ·  pairing
+pair.title = New device wants to cast
+pair.line1 = Enter this PIN on the sender to allow casting. It will be remembered.
+pair.line2 = Only someone who can see this screen can pair a device.
+
+# luxcastd: the one-time code for a phone browser (%s: the phone's address)
+code.caps = Cast  ·  ScreenStream
+code.title = Cast from a phone
+code.who = A phone browser  ·  %s
+code.line1 = Type this code on the page that is open on the phone.
+code.line2 = It works once. Only someone who can see this screen can use it.
+
+# luxcastd: the phone page (http://luxmips.local:7380/), shown in the phone's browser
+web.title = Cast to %s
+web.cap = cast
+web.home.title = Cast to this projector
+web.home.text = For an Android screen, start ScreenStream in Local (MJPEG) or RTSP Server (H.264) mode. You can also paste an HTTP video link.
+web.home.code = Use the code on the projector to connect.
+web.home.show_code = Show a code on the projector
+web.link.text = Paste the address from ScreenStream (Local MJPEG or RTSP Server with H.264), or an HTTP video link.
+web.link.expired = This link has expired
+web.link.rescan = Scan the code on the projector again.
+web.form.addr = Stream address (HTTP or RTSP)
+web.form.addr_hint = http://… or rtsp://…
+web.form.sspin = ScreenStream PIN (Local MJPEG only)
+web.form.sspin_hint = 4-digit PIN…
+web.form.audio = Play AAC or Opus audio
+web.form.play = Play on the projector
+web.form.code = Code from the projector
+web.code.title = Look at the projector
+web.code.text = Type the 6-digit code it shows.
+web.stop = Stop casting
+web.back = Back
+web.retry = Try again
+web.notnow = Not now
+web.noanswer = The projector did not answer.
+web.bad_addr.title = Check the address
+web.bad_addr.text = Paste the HTTP or RTSP address from the sender.
+web.failed = That did not work
+web.busy.title = Projector busy
+web.busy.text = Try again after the current app closes.
+web.noplay.title = Could not play this stream
+web.noplay.text = No picture received. Check the stream address, mode and PIN.
+web.casting.title = Casting
+web.casting.text = Hold BACK on the projector remote to finish.
+web.stopped = Stopped
+web.nothing = Nothing from this phone is on the projector
+web.notfound = Not here
+# why the projector said no (%s: the name of the open app)
+web.deny.other_phone = Another phone is asking right now.
+web.deny.off = Pairing is switched off on the projector.
+web.deny.wait = Too many attempts. Wait a few minutes.
+web.deny.casting = A cast is running. Stop it first.
+web.deny.airplay = Screen Mirroring is active on the projector.
+web.deny.app = %s is open on the projector.
+web.deny.code = Wrong or expired code.

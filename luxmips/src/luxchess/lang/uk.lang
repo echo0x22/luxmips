@@ -1,0 +1,87 @@
+# luxchess texts: Українська (uk), translated from en.lang (the source; same keys)
+# Format: key = value (UTF-8); "#" starts a comment; "\n" is a line break. Installed in
+# /usr/share/luxmips/lang/luxchess/ and read through luxmips/src/luxi18n.h (domain "luxchess").
+# Check after an edit: python3 luxmips/tools/luxi18n.py check luxmips/src/luxchess/lang
+@code = uk
+@rtl = 0
+
+# The panel: title and what is being played
+title = Шахи
+mode.vs_ai = Проти комп’ютера
+mode.pvp = Удвох
+
+# The players' cards
+player.you = Ви
+player.computer = Комп’ютер
+side.white = Білі
+side.black = Чорні
+status.your_move = Ваш хід
+status.to_move = Хід
+status.thinking = Думає
+status.hinting = Шукаю підказку
+# after "Your move · "
+status.check = шах!
+status.winner = Перемога
+status.lost = Поразка
+
+# The result card: a title and a line under it
+result.checkmate = Мат
+result.stalemate = Пат
+result.draw = Нічия
+result.white_wins = Білі перемогли
+result.black_wins = Чорні перемогли
+result.you_win = Ви перемогли!
+result.computer_wins = Переміг комп’ютер
+result.repetition = Триразове повторення
+result.fifty = Правило 50 ходів
+result.material = Недостатньо фігур для мату
+
+# Key hints: what the remote's keys OK, BACK, PLAY and the arrows do
+key.move = Хід
+key.cancel = Скасувати
+key.menu = Меню
+key.change = Змінити
+key.choose = Вибрати
+key.close = Закрити
+key.start = Почати
+# back to the board from the result card
+key.board = До дошки
+
+# The game menu
+menu.title = Меню партії
+menu.resume = Продовжити
+menu.new = Нова партія…
+menu.undo = Скасувати хід
+menu.hint = Підказка
+menu.level = Складність
+menu.rotate = Поворот дошки
+menu.flip = Перевернути дошку
+menu.theme = Дошка
+menu.quit = Вийти
+value.auto = Авто
+value.off = Вимк
+
+# The new-game card
+new.title = Нова партія
+new.opponent = Суперник
+new.computer = Комп’ютер
+new.friend = Друг поруч
+new.colour = Мій колір
+new.random = Випадково
+new.start = Почати партію
+new.rotate_note = Після ходу дошка повертається до того, чий хід
+
+# Difficulty levels: 1-3 our own engine, 4-8 Stockfish (Master and Grandmaster are the top two)
+level.1 = Новачок
+level.2 = Учень
+level.3 = Любитель
+level.4 = 3-й розряд
+level.5 = 2-й розряд
+level.6 = 1-й розряд
+level.7 = Майстер
+level.8 = Гросмейстер
+
+# Board colours
+theme.wood = Дерево
+theme.tournament = Турнір
+theme.ice = Лід

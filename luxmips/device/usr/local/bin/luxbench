@@ -1,0 +1,215 @@
+#!/bin/sh
+# luxbench — LuxMIPS benchmark & stress suite for VF320 / HC16xx D3100.
+#
+# Runs on the device (Debian mipsel, busybox present). Every run writes a
+# timestamped log directory under /var/log/luxbench/ with one file per test
+# and a machine-readable summary.tsv. Designed to be run detached (nohup)
+# because heavy loads starve the WiFi RX path and can drop SSH.
+#
+# Usage: luxbench {all|sysinfo|cpu|mem|storage|fb|wifi|boot|stress} [outdir]
+set -u
+
+TS=$(date -u +%Y%m%d-%H%M%S)
+SUITE="${1:-all}"
+OUT="${2:-/var/log/luxbench/$TS}"
+mkdir -p "$OUT"
+SUM="$OUT/summary.tsv"
+TMPF="/root/.luxbench.tmp"
+
+log() { echo "[luxbench] $*"; }
+summary() { printf '%s\t%s\t%s\n' "$1" "$2" "$3" >> "$SUM"; }
+
+# monotonic-ish millisecond clock from /proc/uptime (100Hz kernel => 10ms res)
+mono_ms() { awk '{printf "%d", $1*1000}' /proc/uptime; }
+
+t_run() { # t_run <label> <cmd...>  -> echoes elapsed ms, logs to stdout caller redirects
+	_lbl=$1; shift
+	_t0=$(mono_ms)
+	"$@"
+	_rc=$?
+	_t1=$(mono_ms)
+	echo "ELAPSED_MS $_lbl $(( _t1 - _t0 )) RC $_rc"
+	return $_rc
+}
+
+do_sysinfo() {
+	f="$OUT/sysinfo.log"
+	{
+		uname -a
+		cat /proc/cmdline
+		grep -E 'cpu model|BogoMIPS' /proc/cpuinfo
+		grep -E 'MemTotal|MemAvailable' /proc/meminfo
+		cat /proc/swaps
+		cat /proc/loadavg
+		date -u
+	} > "$f" 2>&1
+	summary sysinfo MemTotal_kB "$(awk '/MemTotal/{print $2}' /proc/meminfo)"
+}
+
+do_cpu() {
+	f="$OUT/cpu.log"
+	log "cpu: openssl sha256/aes, gzip, sha256sum"
+	{
+		echo "== openssl speed sha256 (3s blocks 1024/8192) =="
+		openssl speed -seconds 3 -bytes 8192 sha256 2>&1 | tail -4
+		echo "== openssl speed aes-128-cbc =="
+		openssl speed -seconds 3 -bytes 8192 aes-128-cbc 2>&1 | tail -4
+		echo "== gzip 8MiB of urandom-seeded data =="
+		dd if=/dev/urandom of=$TMPF.rnd bs=1M count=8 2>/dev/null
+		t_run gzip sh -c "gzip -c $TMPF.rnd > $TMPF.gz"
+		echo "== gzip 8MiB of zeros (compressible) =="
+		dd if=/dev/zero of=$TMPF.z bs=1M count=8 2>/dev/null
+		t_run gzipz sh -c "gzip -c $TMPF.z > $TMPF.zgz"
+		echo "== sha256sum 16MiB =="
+		dd if=/dev/zero of=$TMPF.sha bs=1M count=16 2>/dev/null
+		t_run sha256 sha256sum $TMPF.sha
+		rm -f $TMPF.rnd $TMPF.gz $TMPF.z $TMPF.zgz $TMPF.sha
+	} > "$f" 2>&1
+	s=$(awk '/^sha256 /{print $NF}' "$f" | head -1)
+	summary cpu openssl_sha256_8k "${s:-see-log}"
+}
+
+do_mem() {
+	f="$OUT/mem.log"
+	log "mem: membw + memlat (DDR bandwidth/latency)"
+	{
+		# 2x8MiB buffers: fits the ~20MB-available box without swap thrash
+		sync; echo 3 > /proc/sys/vm/drop_caches
+		if command -v membw >/dev/null; then
+			membw 8 3
+		else
+			echo "membw ABSENT (deploy luxmips/device tree)"
+		fi
+		if command -v memlat >/dev/null; then
+			memlat 8
+		else
+			echo "memlat ABSENT"
+		fi
+	} > "$f" 2>&1
+	bw=$(awk '$1=="memcpy"{v=$4} END{print v}' "$f")
+	lat=$(awk 'END{print $2}' "$f")
+	summary mem memcpy_MBs "${bw:-n/a}"
+	summary mem latmax_ns "${lat:-n/a}"
+}
+
+do_storage() {
+	f="$OUT/storage.log"
+	log "storage: dd write fsync + read-back + md5 verify (rootfs f2fs on USB)"
+	{
+		echo "== write 16MiB conv=fsync =="
+		t_run wr16 dd if=/dev/zero of=$TMPF bs=1M count=16 conv=fsync
+		echo "== write 4MiB conv=fsync =="
+		t_run wr4 dd if=/dev/zero of=$TMPF.4 bs=1M count=4 conv=fsync
+		echo "== md5 of written file (cold: drop caches) =="
+		sync; echo 3 > /proc/sys/vm/drop_caches
+		t_run rd16 md5sum $TMPF
+		echo "== fsync latency: 128x 4KiB write+fsync =="
+		t_run fsync128 sh -c 'i=0; while [ $i -lt 128 ]; do dd if=/dev/zero of='"$TMPF"'.s bs=4k count=1 conv=fsync 2>/dev/null; i=$((i+1)); done'
+		rm -f $TMPF $TMPF.4 $TMPF.s
+	} > "$f" 2>&1
+	w=$(awk '$1=="ELAPSED_MS" && $2=="wr16"{print $3}' "$f")
+	r=$(awk '$1=="ELAPSED_MS" && $2=="rd16"{print $3}' "$f")
+	fs=$(awk '$1=="ELAPSED_MS" && $2=="fsync128"{print $3}' "$f")
+	[ -n "$w" ] && [ "$w" -gt 0 ] && summary storage write16M_MBs "$(( 16000 / w )).$(( (16000 % w) * 10 / w ))"
+	[ -n "$r" ] && [ "$r" -gt 0 ] && summary storage read16M_MBs "$(( 16000 / r )).$(( (16000 % r) * 10 / r ))"
+	[ -n "$fs" ] && [ "$fs" -gt 0 ] && summary storage fsync_ms_each "$(( fs / 128 )).$(( (fs % 128) * 10 / 128 ))"
+}
+
+do_fb() {
+	f="$OUT/fb.log"
+	log "fb: full-frame fill via /dev/fb0"
+	{
+		# return, not exit: exit ended the whole suite before DONE (lux bench then waits 10 min)
+		if [ ! -e /dev/fb0 ]; then echo "no /dev/fb0"; return 0; fi
+		stride=$(cat /sys/class/graphics/fb0/stride)
+		vs=$(cat /sys/class/graphics/fb0/virtual_size)
+		h=${vs#*,}
+		bytes=$(( stride * h ))
+		echo "frame bytes: $bytes (stride=$stride h=$h)"
+		echo "== 30 frame-fills from /dev/zero =="
+		t_run fbfill sh -c 'i=0; while [ $i -lt 30 ]; do dd if=/dev/zero of=/dev/fb0 bs='"$bytes"' count=1 2>/dev/null; i=$((i+1)); done'
+		echo "== 30 frame-fills from cached pattern =="
+		dd if=/dev/urandom of=/dev/shm/frame bs=$bytes count=1 2>/dev/null
+		t_run fbblit sh -c 'i=0; while [ $i -lt 30 ]; do dd if=/dev/shm/frame of=/dev/fb0 bs='"$bytes"' count=1 2>/dev/null; i=$((i+1)); done'
+		rm -f /dev/shm/frame
+	} > "$f" 2>&1
+	ms=$(awk '$1=="ELAPSED_MS" && $2=="fbfill"{print $3}' "$f")
+	if [ -n "$ms" ] && [ "$ms" -gt 0 ]; then
+		summary fb fill_fps_x10 "$(( 300000 / ms ))"
+	fi
+}
+
+do_wifi() {
+	f="$OUT/wifi.log"
+	log "wifi: ping gateway + link stats"
+	{
+		gw=$(ip route | awk '/default/{print $3; exit}')
+		echo "gateway: $gw"
+		busybox ping -c 20 -i 0.3 "$gw" 2>&1 | tail -3
+		iw dev 2>/dev/null | grep -E 'Interface|channel'
+		for i in /sys/class/net/wl*/statistics; do
+			echo "$i: rx=$(cat $i/rx_bytes) tx=$(cat $i/tx_bytes) rxerr=$(cat $i/rx_errors) drop=$(cat $i/rx_dropped)"
+		done
+	} > "$f" 2>&1
+	avg=$(awk -F'= ' '/rtt|round-trip/{split($2,a,"/"); print a[2]}' "$f")
+	summary wifi ping_avg_ms "${avg:-n/a}"
+}
+
+do_boot() {
+	f="$OUT/boot.log"
+	log "boot: parse dmesg milestones"
+	{
+		dmesg | sed -n \
+			-e 's/^\[ *\([0-9.]*\)\] Run \/init as init.*/init_start \1/p' \
+			-e 's/^\[ *\([0-9.]*\)\] F2FS-fs (sda3): Mounted with checkpoint.*/rootfs_f2fs \1/p' \
+			-e 's/^\[ *\([0-9.]*\)\].*renamed from wlan0.*/wifi_iface \1/p' \
+			-e 's/^\[ *\([0-9.]*\)\] Console: switching to colour frame.*/fb_console \1/p' \
+			-e 's/^\[ *\([0-9.]*\)\] Adding \([0-9]*\)k swap.*/swap_add \1/p'
+		echo "--- timings above = seconds since kernel start ---"
+		uptime
+	} > "$f" 2>&1
+	fbt=$(awk '/^fb_console/{print $2}' "$f")
+	summary boot fb_console_s "${fbt:-n/a}"
+}
+
+do_stress() {
+	f="$OUT/stress.log"
+	log "stress: 60s combined cpu+storage+mem while pinging gateway (WATCH SSH)"
+	{
+		gw=$(ip route | awk '/default/{print $3; exit}')
+		( busybox ping -c 60 -i 1 "$gw" > "$OUT/stress-ping.log" 2>&1 ) &
+		pp=$!
+		( end=$(( $(mono_ms) + 60000 )); while [ "$(mono_ms)" -lt $end ]; do
+			dd if=/dev/zero of=$TMPF bs=1M count=8 conv=fsync 2>/dev/null
+		done; rm -f $TMPF ) &
+		dp=$!
+		( end=$(( $(mono_ms) + 60000 )); while [ "$(mono_ms)" -lt $end ]; do
+			gzip -c /usr/bin/openssl > /dev/null
+		done ) &
+		gp=$!
+		wait $dp $gp $pp
+		echo "== survivors check =="
+		cat /proc/loadavg
+		tail -2 "$OUT/stress-ping.log"
+	} > "$f" 2>&1
+	loss=$(awk -F, '/packet loss/{gsub(/ /,"",$3); print $3}' "$OUT/stress-ping.log" 2>/dev/null)
+	summary stress ping_loss_underload "${loss:-n/a}"
+}
+
+log "suite=$SUITE out=$OUT"
+: > "$SUM"
+case "$SUITE" in
+	all)     do_sysinfo; do_cpu; do_mem; do_storage; do_fb; do_wifi; do_boot ;;
+	sysinfo) do_sysinfo ;;
+	cpu)     do_sysinfo; do_cpu ;;
+	mem)     do_sysinfo; do_mem ;;
+	storage) do_sysinfo; do_storage ;;
+	fb)      do_sysinfo; do_fb ;;
+	wifi)    do_sysinfo; do_wifi ;;
+	boot)    do_sysinfo; do_boot ;;
+	stress)  do_sysinfo; do_stress ;;
+	*) echo "usage: luxbench {all|sysinfo|cpu|mem|storage|fb|wifi|boot|stress} [outdir]"; exit 2 ;;
+esac
+touch "$OUT/DONE"
+log "done -> $OUT"
+cat "$SUM"

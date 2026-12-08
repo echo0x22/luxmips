@@ -1,0 +1,10 @@
+# luxairplay: Українська (uk); English (en.lang) is the source, the keys and printf conversions match it.
+@code = uk
+@name = Українська
+@rtl = 0
+
+air.caps = Телефон і звук
+air.who.playing = Приймаю звук
+air.who.waiting = iPhone або iPad у тій самій мережі Wi-Fi
+air.line1 = У Пункті керування відкрийте меню виведення звуку та виберіть LuxMIPS Audio.
+air.line2 = Введіть цей пароль, коли його запитають. BACK — повернення.

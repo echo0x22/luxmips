@@ -1,0 +1,13 @@
+# luxdlna: Ελληνικά (el); English (en.lang) is the source, the keys and printf conversions match it.
+@code = el
+@name = Ελληνικά
+@rtl = 0
+
+dlna.caps = Βίντεο από παίκτες
+dlna.ask.title = Αναπαραγωγή βίντεο;
+dlna.ask.line1 = Πατήστε OK για να επιτρέψετε αυτόν τον αποστολέα.
+dlna.failed = Η ροή δεν μπόρεσε να αναπαραχθεί.
+dlna.ready = Έτοιμο στο Wi-Fi
+dlna.ready.line1 = Επιλέξτε %s σε μια εφαρμογή DLNA.
+dlna.line2 = AAC / Opus στην ένταση του συστήματος. Το BACK κλείνει.
+dlna.label = Βίντεο από παίκτες

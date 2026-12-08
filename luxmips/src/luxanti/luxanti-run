@@ -1,0 +1,35 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only
+# Luanti (Minetest) as a LuxMIPS app: the engine (luxanti = Luanti 5.18 with a software
+# renderer) and Minetest Game from /usr/share/games/luxanti; games downloaded with luxcdb live in
+# /root/.local/share/luxanti/games (LuxMenu > Games > Luanti). Worlds, settings (minetest.conf)
+# and logs (debug.txt) live in /root/.local/share/luxanti. Always starts the world "world"
+# (created on first start) in singleplayer mode (player "singleplayer"), without the main menu.
+# LUXANTI_WORLD=<name> picks another world, LUXANTI_GAME=<id> the game of a new world
+# (minetest_lite: Minetest Game without the mods that need the most memory; minetest: all of
+# it); arguments are passed on to the engine.
+data=/root/.local/share/luxanti
+world="$data/worlds/${LUXANTI_WORLD:-world}"
+mkdir -p "$world" "$data/cache" && cd "$data" || exit 1
+export LUANTI_USER_PATH="$data" XDG_CACHE_HOME="$data/cache"
+if [ ! -f "$world/world.mt" ]; then
+	printf 'gameid = %s\nbackend = sqlite3\nplayer_backend = sqlite3\nauth_backend = sqlite3\nmod_storage_backend = sqlite3\ncreative_mode = true\nenable_damage = false\n' "${LUXANTI_GAME:-minetest_lite}" > "$world/world.mt"
+fi
+# The catalogue's run-time word for this world's game (a world made by luxcdb names its game in
+# world.mt): rangeNN = see NN nodes far instead of 20. A game whose camera stands farther from
+# the player than that would show only fog. LUXANTI_RANGE from the caller wins.
+catalog=${LUXANTI_CATALOG:-/usr/share/luxcdb/catalog.tsv}
+key=$(sed -n 's/^luxcdb_game_key *= *//p' "$world/world.mt" 2>/dev/null | head -n 1)
+if [ -z "${LUXANTI_RANGE:-}" ] && [ -n "$key" ] && [ -r "$catalog" ]; then
+	range=$(awk -F '\t' -v k="$key" '$1 == k { n = split($9, w, /[ ,]+/)
+		for (i = 1; i <= n; i++) if (w[i] ~ /^range[0-9]+$/) { print substr(w[i], 6); exit } }' "$catalog")
+	[ -z "$range" ] || export LUXANTI_RANGE="$range"
+fi
+# if memory ever runs out, the kernel should end the game, not the rest of the system
+echo 500 > /proc/self/oom_score_adj 2>/dev/null
+# the content lock, shared for the whole game: luxcdb (downloads from ContentDB) swaps installed
+# games only while nobody holds it. The lock stays on fd 9, which exec hands to luxanti.
+mkdir -p "$data/.luxcdb"
+exec 9>>"$data/.luxcdb/lock"
+timeout 5 flock -s 9 || { echo "luxanti-run: content update in progress" >&2; exit 75; }
+exec /usr/local/bin/luxanti --world "$world" --go "$@"

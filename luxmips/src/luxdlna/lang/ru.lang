@@ -1,0 +1,13 @@
+# luxdlna: Русский (ru); English (en.lang) is the source, the keys and printf conversions match it.
+@code = ru
+@name = Русский
+@rtl = 0
+
+dlna.caps = Видео из плееров
+dlna.ask.title = Показать это видео?
+dlna.ask.line1 = Нажмите OK, чтобы разрешить воспроизведение.
+dlna.failed = Не удалось воспроизвести поток.
+dlna.ready = Готов в сети Wi-Fi
+dlna.ready.line1 = Выберите «%s» в сетевом плеере (DLNA / UPnP).
+dlna.line2 = Звук AAC / Opus на системной громкости. BACK — выход.
+dlna.label = Видео из плееров

@@ -1,0 +1,22 @@
+# luxpad (controller setup): the prompts mkassets.py renders into the language packs; en.lang is the master.
+# "BACK" is the remote's key and stays as it is.
+@code = fi
+@rtl = 0
+title = Ohjaimen asetukset
+done = Valmis! Painikkeet on tallennettu
+footer = BACK kaukosäätimessä: lopeta
+step.triangle = Paina oikealla YLINTÄ painiketta
+step.circle = Paina oikealla OIKEAA painiketta
+step.cross = Paina oikealla ALINTA painiketta
+step.square = Paina oikealla VASENTA painiketta
+step.l1 = Ylempi olkapainike, VASEN
+step.r1 = Ylempi olkapainike, OIKEA
+step.l2 = Alempi liipaisin, VASEN (takimmainen)
+step.r2 = Alempi liipaisin, OIKEA (takimmainen)
+step.options = Pieni painike kosketuslevyn OIKEALLA
+step.create = Pieni painike kosketuslevyn VASEMMALLA
+step.ps = Pyöreä painike, jossa on logo
+step.touchpad = Paina isoa kosketuslevyä alas
+step.left_up = Vasen sauva kokonaan YLÖS
+step.right_right = Oikea sauva kokonaan OIKEALLE
+step.dpad_up = Ristiohjain vasemmalla: YLÖS

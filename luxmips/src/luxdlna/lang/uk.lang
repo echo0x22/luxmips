@@ -1,0 +1,13 @@
+# luxdlna: Українська (uk); English (en.lang) is the source, the keys and printf conversions match it.
+@code = uk
+@name = Українська
+@rtl = 0
+
+dlna.caps = Відео з плеєрів
+dlna.ask.title = Показати це відео?
+dlna.ask.line1 = Натисніть OK, щоб дозволити цьому відправнику.
+dlna.failed = Не вдалося відтворити потік.
+dlna.ready = Готовий до роботи через Wi-Fi
+dlna.ready.line1 = Виберіть %s у DLNA-застосунку.
+dlna.line2 = Звук AAC / Opus на системній гучності. BACK закриває.
+dlna.label = Відео з плеєрів

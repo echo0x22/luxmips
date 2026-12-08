@@ -1,0 +1,87 @@
+# luxchess texts: Polski (pl), translated from en.lang (the source; same keys)
+# Format: key = value (UTF-8); "#" starts a comment; "\n" is a line break. Installed in
+# /usr/share/luxmips/lang/luxchess/ and read through luxmips/src/luxi18n.h (domain "luxchess").
+# Check after an edit: python3 luxmips/tools/luxi18n.py check luxmips/src/luxchess/lang
+@code = pl
+@rtl = 0
+
+# The panel: title and what is being played
+title = Szachy
+mode.vs_ai = Z komputerem
+mode.pvp = Dwóch graczy
+
+# The players' cards
+player.you = Ty
+player.computer = Komputer
+side.white = Białe
+side.black = Czarne
+status.your_move = Twój ruch
+status.to_move = Na posunięciu
+status.thinking = Myśli
+status.hinting = Szukam podpowiedzi
+# after "Your move · "
+status.check = szach!
+status.winner = Wygrana
+status.lost = Przegrana
+
+# The result card: a title and a line under it
+result.checkmate = Mat
+result.stalemate = Pat
+result.draw = Remis
+result.white_wins = Wygrywają białe
+result.black_wins = Wygrywają czarne
+result.you_win = Zwycięstwo!
+result.computer_wins = Wygrywa komputer
+result.repetition = Trzykrotne powtórzenie
+result.fifty = Zasada 50 posunięć
+result.material = Za mało materiału do mata
+
+# Key hints: what the remote's keys OK, BACK, PLAY and the arrows do
+key.move = Ruch
+key.cancel = Anuluj
+key.menu = Menu
+key.change = Zmień
+key.choose = Wybierz
+key.close = Zamknij
+key.start = Zacznij
+# back to the board from the result card
+key.board = Do szachownicy
+
+# The game menu
+menu.title = Menu partii
+menu.resume = Wznów
+menu.new = Nowa partia…
+menu.undo = Cofnij ruch
+menu.hint = Podpowiedź
+menu.level = Poziom
+menu.rotate = Obracanie szachownicy
+menu.flip = Odwróć szachownicę
+menu.theme = Szachownica
+menu.quit = Zakończ
+value.auto = Auto
+value.off = Wył
+
+# The new-game card
+new.title = Nowa partia
+new.opponent = Przeciwnik
+new.computer = Komputer
+new.friend = Znajomy
+new.colour = Mój kolor
+new.random = Losowo
+new.start = Rozpocznij partię
+new.rotate_note = Po każdym ruchu szachownica obraca się do gracza, który ma ruch
+
+# Difficulty levels: 1-3 our own engine, 4-8 Stockfish (Master and Grandmaster are the top two)
+level.1 = Początkujący
+level.2 = Uczeń
+level.3 = Amator
+level.4 = III kategoria
+level.5 = II kategoria
+level.6 = I kategoria
+level.7 = Mistrz
+level.8 = Arcymistrz
+
+# Board colours
+theme.wood = Drewno
+theme.tournament = Turniej
+theme.ice = Lód

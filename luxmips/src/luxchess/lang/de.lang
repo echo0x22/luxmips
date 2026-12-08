@@ -1,0 +1,87 @@
+# luxchess texts: Deutsch (de), translated from en.lang (the source; same keys)
+# Format: key = value (UTF-8); "#" starts a comment; "\n" is a line break. Installed in
+# /usr/share/luxmips/lang/luxchess/ and read through luxmips/src/luxi18n.h (domain "luxchess").
+# Check after an edit: python3 luxmips/tools/luxi18n.py check luxmips/src/luxchess/lang
+@code = de
+@rtl = 0
+
+# The panel: title and what is being played
+title = Schach
+mode.vs_ai = Gegen den Computer
+mode.pvp = Zwei Spieler
+
+# The players' cards
+player.you = Du
+player.computer = Computer
+side.white = Weiß
+side.black = Schwarz
+status.your_move = Dein Zug
+status.to_move = Am Zug
+status.thinking = Denkt nach
+status.hinting = Suche einen Tipp
+# after "Your move · "
+status.check = Schach!
+status.winner = Gewonnen
+status.lost = Verloren
+
+# The result card: a title and a line under it
+result.checkmate = Schachmatt
+result.stalemate = Patt
+result.draw = Remis
+result.white_wins = Weiß gewinnt
+result.black_wins = Schwarz gewinnt
+result.you_win = Du hast gewonnen!
+result.computer_wins = Der Computer gewinnt
+result.repetition = Dreifache Stellungswiederholung
+result.fifty = 50-Züge-Regel
+result.material = Zu wenig Material zum Mattsetzen
+
+# Key hints: what the remote's keys OK, BACK, PLAY and the arrows do
+key.move = Ziehen
+key.cancel = Abbrechen
+key.menu = Menü
+key.change = Ändern
+key.choose = Wählen
+key.close = Schließen
+key.start = Starten
+# back to the board from the result card
+key.board = Zum Brett
+
+# The game menu
+menu.title = Spielmenü
+menu.resume = Weiterspielen
+menu.new = Neue Partie…
+menu.undo = Zug zurücknehmen
+menu.hint = Tipp
+menu.level = Spielstärke
+menu.rotate = Brett drehen
+menu.flip = Brett umdrehen
+menu.theme = Brett
+menu.quit = Beenden
+value.auto = Auto
+value.off = Aus
+
+# The new-game card
+new.title = Neue Partie
+new.opponent = Gegner
+new.computer = Computer
+new.friend = Freund
+new.colour = Meine Farbe
+new.random = Zufällig
+new.start = Partie starten
+new.rotate_note = Nach jedem Zug dreht sich das Brett zum Spieler am Zug
+
+# Difficulty levels: 1-3 our own engine, 4-8 Stockfish (Master and Grandmaster are the top two)
+level.1 = Anfänger
+level.2 = Einsteiger
+level.3 = Hobbyspieler
+level.4 = Aufsteiger
+level.5 = Vereinsspieler
+level.6 = Turnierspieler
+level.7 = Meister
+level.8 = Großmeister
+
+# Board colours
+theme.wood = Holz
+theme.tournament = Turnier
+theme.ice = Eis

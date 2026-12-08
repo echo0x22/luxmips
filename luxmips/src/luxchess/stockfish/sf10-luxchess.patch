@@ -1,0 +1,72 @@
+diff --color -ruN a/src/bitboard.h b/src/bitboard.h
+--- a/src/bitboard.h	2018-11-29 15:45:26.000000000 +0100
++++ b/src/bitboard.h	2026-12-05 02:47:55.125663861 +0100
+@@ -303,12 +303,23 @@
+ 
+ inline Square lsb(Bitboard b) {
+   assert(b);
++#if !defined(IS_64BIT)
++  // luxchess: 32-bit halves; a 64-bit ctz/clz is a libgcc call (__ctzdi2) on MIPS32
++  uint32_t lo = uint32_t(b);
++  return lo ? Square(__builtin_ctz(lo)) : Square(32 + __builtin_ctz(uint32_t(b >> 32)));
++#else
+   return Square(__builtin_ctzll(b));
++#endif
+ }
+ 
+ inline Square msb(Bitboard b) {
+   assert(b);
++#if !defined(IS_64BIT)
++  uint32_t hi = uint32_t(b >> 32);
++  return hi ? Square(63 ^ __builtin_clz(hi)) : Square(31 ^ __builtin_clz(uint32_t(b)));
++#else
+   return Square(63 ^ __builtin_clzll(b));
++#endif
+ }
+ 
+ #elif defined(_MSC_VER)  // MSVC
+diff --color -ruN a/src/pawns.h b/src/pawns.h
+--- a/src/pawns.h	2018-11-29 15:45:26.000000000 +0100
++++ b/src/pawns.h	2026-12-05 02:47:55.125663861 +0100
+@@ -76,7 +76,7 @@
+   int openFiles;
+ };
+ 
+-typedef HashTable<Entry, 16384> Table;
++typedef HashTable<Entry, 4096> Table;
+ 
+ void init();
+ Entry* probe(const Position& pos);
+diff --color -ruN a/src/thread.h b/src/thread.h
+--- a/src/thread.h	2018-11-29 15:45:26.000000000 +0100
++++ b/src/thread.h	2026-12-05 02:47:55.125663861 +0100
+@@ -63,7 +63,7 @@
+   size_t pvIdx, pvLast;
+   int selDepth, nmpMinPly;
+   Color nmpColor;
+-  std::atomic<uint64_t> nodes, tbHits;
++  std::atomic<uint32_t> nodes, tbHits; // luxchess: 32-bit, lock-free on MIPS32 (a 64-bit atomic goes through libatomic locks)
+ 
+   Position rootPos;
+   Search::RootMoves rootMoves;
+@@ -110,7 +110,7 @@
+ private:
+   StateListPtr setupStates;
+ 
+-  uint64_t accumulate(std::atomic<uint64_t> Thread::* member) const {
++  uint64_t accumulate(std::atomic<uint32_t> Thread::* member) const {
+ 
+     uint64_t sum = 0;
+     for (Thread* th : *this)
+diff --color -ruN a/src/ucioption.cpp b/src/ucioption.cpp
+--- a/src/ucioption.cpp	2018-11-29 15:45:26.000000000 +0100
++++ b/src/ucioption.cpp	2026-12-05 02:47:55.125663861 +0100
+@@ -62,7 +62,7 @@
+   o["Contempt"]              << Option(24, -100, 100);
+   o["Analysis Contempt"]     << Option("Both var Off var White var Black var Both", "Both");
+   o["Threads"]               << Option(1, 1, 512, on_threads);
+-  o["Hash"]                  << Option(16, 1, MaxHashMB, on_hash_size);
++  o["Hash"]                  << Option(4, 1, MaxHashMB, on_hash_size);
+   o["Clear Hash"]            << Option(on_clear_hash);
+   o["Ponder"]                << Option(false);
+   o["MultiPV"]               << Option(1, 1, 500);

@@ -1,0 +1,52 @@
+# luxsurf (the web browser): Türkçe. English (en.lang) is the master; every language has the same keys.
+# Installed as /usr/share/luxmips/lang/luxsurf/tr.lang; luxi18n.py check luxmips/src/luxsurf/lang
+@code = tr
+
+# Start page (res/start.tmpl.html, made by tools/mkstart.py)
+page.title = Yeni sekme
+
+# %s: the toolbar button's label (toolbar.block)
+page.adblock = reklam engelleme: üstteki %s düğmesi
+page.search = DuckDuckGo'da ara veya bir adres yaz
+
+# the search button (LuxMenu kb.find)
+page.search_go = Ara
+page.sites = Siteler
+# under the brand: what the browser cannot do, said before anyone tries
+page.basic = Çok basit bir tarayıcı, JavaScript yok. Makaleler, Vikipedi ve basit siteler açılır; YouTube, Reddit, sosyal ağlar ve web uygulamaları açılmaz.
+
+# the Wikipedia edition of this language (host name, not a translation)
+page.wikipedia = tr.wikipedia.org
+
+# the remote hint line: OK, BACK and PLAY are the remote's key names and stay as they are
+hint.arrows_key = Oklar
+hint.arrows = seç
+hint.ok = aç
+hint.back = geri, çıkmak için basılı tut
+hint.play = klavye
+
+# On-screen keyboard (frontend/lux_nav.c)
+osk.hint_field = Alana yazın...  (kapatmak için BACK / PLAY)
+osk.hint_address = Adres veya arama...  (kapatmak için BACK / PLAY)
+
+# key labels (the keys are 88-316 px wide at 15 px: keep them short)
+osk.shift = Shift
+osk.space = Boşluk
+
+# deletes the character before the cursor
+osk.del = Sil
+
+# opens what was typed in the address bar
+osk.go = Git
+
+# Enter in a page field (submits a form)
+osk.enter = Enter
+
+# Toolbar buttons. NOT USED YET: the labels are in NetSurf's gui.c (patches/netsurf-0001-luxsurf.patch);
+# they are here so that the patch only needs lux_text("toolbar.home") etc. (see frontend/lux_nav.h).
+toolbar.home = Ana sayfa
+toolbar.block = Engelle
+toolbar.block_off = Engelle: kapalı
+
+# %u: requests blocked on this page
+toolbar.block_count = Engelle: %u

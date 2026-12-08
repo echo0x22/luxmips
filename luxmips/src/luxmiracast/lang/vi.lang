@@ -1,0 +1,23 @@
+# luxmiracast: Tiếng Việt (vi); English (en.lang) is the source, the keys and printf conversions match it.
+@code = vi
+@name = Tiếng Việt
+@rtl = 0
+
+mc.ready.who = Sẵn sàng trên Wi-Fi. Nhấn OK để nhận kết nối.
+mc.ready.lan = PC & Android: Win+K, Màn hình không dây / LuxLink hoặc GNOME Network Displays.
+mc.p2p_state = Wi-Fi Direct %s
+mc.net_state = Mạng %s
+mc.on = bật
+mc.off = tắt
+mc.ask.title = Một thiết bị
+mc.ask.p2p = Muốn hiển thị màn hình tại đây (Wi-Fi Direct)
+mc.ask.lan = Muốn hiển thị màn hình tại đây (mạng)
+mc.ask.pin = Nhập mã PIN này trên thiết bị.
+mc.ask.ok = Nhấn OK để cho phép người gửi này.
+mc.ask.deny = BACK từ chối yêu cầu.
+mc.msg.back = BACK quay về Chiếu màn hình.
+mc.connecting.title = Đang kết nối…
+mc.ended.title = Đã kết thúc chiếu
+mc.ended.who = Sẵn sàng cho kết nối mới.
+mc.stopping.title = Đang dừng…
+mc.playing = BACK để dừng

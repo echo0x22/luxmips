@@ -1,0 +1,23 @@
+# luxmiracast: Svenska (sv); English (en.lang) is the source, the keys and printf conversions match it.
+@code = sv
+@name = Svenska
+@rtl = 0
+
+mc.ready.who = Redo på Wi-Fi. Tryck OK för att ta emot en anslutning.
+mc.ready.lan = Dator och Android: Win+K, Trådlös bildskärm / LuxLink eller GNOME Network Displays.
+mc.p2p_state = Wi-Fi Direct %s
+mc.net_state = Nätverk %s
+mc.on = på
+mc.off = av
+mc.ask.title = En enhet
+mc.ask.p2p = Vill visa sin skärm här (Wi-Fi Direct)
+mc.ask.lan = Vill visa sin skärm här (nätverk)
+mc.ask.pin = Skriv den här PIN-koden på enheten.
+mc.ask.ok = Tryck OK för att tillåta den här avsändaren.
+mc.ask.deny = BACK avvisar begäran.
+mc.msg.back = BACK går tillbaka till Casta.
+mc.connecting.title = Ansluter…
+mc.ended.title = Castningen är slut
+mc.ended.who = Redo för en ny anslutning.
+mc.stopping.title = Stoppar…
+mc.playing = BACK stoppar

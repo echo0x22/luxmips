@@ -1,0 +1,62 @@
+--- player_rx.h
++++ player_rx.h
+@@ -165,6 +165,8 @@
+ 	return ticks / hz * 1000000 + ticks % hz * 1000000 / hz;
+ }
+ 
++#include "control.h"
++
+ /* What skipping video sample i would cost the pictures after it:
+  *   0  I or P: later pictures are predicted from it, it cannot go;
+  *   1  B used as a reference: only B-frames are predicted from it, but vfh264 cannot lose it
+@@ -295,6 +297,14 @@
+ 	}
+ 	if (mp4_open(argv[1]) || rx_preflight())
+ 		return 1;
++	int64_t duration = clip_duration_ms(), next_clock = 0;
++	if (duration <= 0 || !mp.w || !mp.h || mp.w > 1280 || mp.h > 720 ||
++	    !track_within_limits(&mp.v, sizeof(au) - 512) || !track_within_limits(&mp.a, 65536))
++		return fprintf(stderr, "luxairvideo: unsupported MP4 track\n"), 1;
++	const char *fraction = getenv("AIRVIDEO_START");
++	position_ms = fraction ? (int64_t)(duration * strtod(fraction, NULL)) : 0;
++	if (fcntl(STDIN_FILENO, F_SETFL, O_NONBLOCK) || position_ms < 0 || position_ms > duration) return 1;
++	setvbuf(stdout, NULL, _IOLBF, 0);
+ 	if (mp.is_mtp)
+ 		mtp_stream_enable_prefetch(&mp.mtp);
+ 	{
+@@ -373,12 +383,14 @@
+ 			}
+ 			seek_pending = 1;
+ 		}
+-		if (pause || seek) {
++		int64_t absolute = -1;
++		air_control(paused, &pause, &absolute);
++		if (pause || seek || absolute >= 0) {
+ 			int64_t now = lxrx_now_us();
+ 			if (!paused)
+ 				position_ms = UNSC(now - origin) / 1000;
+-			if (seek) {
+-				position_ms += seek;
++			if (seek || absolute >= 0) {
++				position_ms = absolute >= 0 ? absolute : position_ms + seek;
+ 				if (position_ms < 0) position_ms = 0;
+ 				int64_t end = vpts_ms(mp.v.n - 1);
+ 				if (position_ms > end) position_ms = end;
+@@ -411,6 +423,17 @@
+ 
+ 			rx_osd_tick(paused, at < position_ms ? position_ms : at, vpts_ms(mp.v.n - 1));
+ 		}
++		if (lxrx_now_us() >= next_clock && atomic_load(&rx_shown)) {
++			lxrx_stats(rx, &st);
++			int64_t pos = paused ? position_ms : UNSC(st.last_shown_pts - origin) / 1000;
++			if (pos < 0) pos = 0;
++			if (pos > duration) pos = duration;
++			/* Decode forward from an IDR. Publish ready only when the
++			 * presenter reaches the requested position after a seek. */
++			if (paused || (st.v_shown && pos >= position_ms))
++				printf("CLOCK %lld %lld %d\n", (long long)duration, (long long)pos, !paused);
++			next_clock = lxrx_now_us() + 100000;
++		}
+ 		if (paused) { usleep(10000); continue; }
+ 		if (!logged && atomic_load(&rx_shown)) {
+ 			playback_stage("first receiver frame presented");

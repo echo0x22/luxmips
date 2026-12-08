@@ -1,0 +1,20 @@
+#!/bin/sh
+# Minecraft Classic as a LuxMIPS app: the engine (luxcube = ClassiCube) with ClassiCube's own
+# textures and sounds from /usr/share/games/classicube. Worlds and settings live in
+# /root/.local/share/luxcube. Leaving through the system panel (hold MENU, EXIT GAME) saves the
+# world to maps/autosave.cw, which the next start continues; a new world: MENU, "Generate new
+# level...". Arguments are passed on (e.g. a map file, or --singleplayer for a fresh world).
+share=/usr/share/games/classicube
+data=/root/.local/share/luxcube
+mkdir -p "$data/maps" && cd "$data" || exit 1
+for f in texpacks audio options-default.txt; do
+	[ -e "$f" ] || [ -L "$f" ] || ln -s "$share/$f" "$f"
+done
+if [ $# -eq 0 ]; then
+	if [ -f maps/autosave.cw ]; then
+		set -- maps/autosave.cw
+	else
+		set -- --singleplayer
+	fi
+fi
+exec /usr/local/bin/luxcube "$@"
