@@ -58,8 +58,8 @@ PY
 mkdir -p "$work/hero"
 (cd "$src/luxmenu" && ./luxmenu-sim --root "$work/r" --script "$work/hero.txt" --out "$work/hero" > /dev/null)
 python3 "$here/readme_tiles.py" frames "$work/hero" "$work/hero-card"
-# a key frame every 2-4 frames: lossy frames blended onto the previous one drift into blocks and ghosts
-img2webp -loop 0 -kmin 2 -kmax 4 -lossy -q 72 -m 6 -d 40 "$work"/hero-card/h*.png -o "$out/hero.webp" > /dev/null
+# every frame a key frame: lossy frames blended onto the previous one drift into blocks and ghosts
+img2webp -loop 0 -kmin 0 -kmax 1 -lossy -q 72 -m 6 -d 40 "$work"/hero-card/h*.png -o "$out/hero.webp" > /dev/null
 
 # ---- chess and the three arcade games, from their laptop builds
 make -s -C "$src/luxchess" luxchess-host
